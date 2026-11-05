@@ -1099,7 +1099,10 @@ export class App extends EventTarget {
    * @param {object} [options] The options object, can contain:
    * - requestHeaders: an array of {name, value} to use as request headers,
    * - withCredentials: boolean xhr.withCredentials flag to pass to the request,
-   * - batchSize: the size of the request url batch.
+   * - batchSize: the size of the request url batch,
+   * - timeout: the request timeout in milliseconds (default 0, no timeout),
+   * - timeoutRetries: the number of retries of a timed out request
+   *   (default 0).
    * @returns {string} The load id, '-1' if problem. The ids of the
    *   loaded data are given by the loaddata and load events.
    * @fires App#loadstart
