@@ -293,7 +293,7 @@ describe('app', () => {
           list0.add(makeSliceData(z, String(uid++), {
             [TagKeys.AcquisitionTime]: makeDataElement('TM', ['080000']),
             [TagKeys.TemporalPositionIdentifier]:
-            makeDataElement('IS', [String(tpi)])
+              makeDataElement('IS', [String(tpi)])
           }));
         }
       }
