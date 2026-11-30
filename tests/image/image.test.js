@@ -896,4 +896,66 @@ describe('image', () => {
     assert.deepEqual(res7, [], 'rgb');
   });
 
+  /**
+   * Tests for {@link Image#getVolumeIndexForImageUid}.
+   *
+   * @function module:tests/image~getVolumeIndexForImageUid
+   */
+  test('Image getVolumeIndexForImageUid', () => {
+    const spacing = new Spacing([1, 1, 1]);
+
+    // 4D: 2 slices, 3 volumes
+    const volumeIds = [0, 1, 2].map(value => ({id: {
+      source: 'TemporalPositionIdentifier',
+      value,
+      tagKey: '00200100'
+    }}));
+    const geometry4D = new Geometry(
+      [new Point3D(0, 0, 0)], new Size([2, 2, 1]), spacing,
+      undefined, volumeIds[0]);
+    geometry4D.appendOrigin(new Point3D(0, 0, 1), 1, 0);
+    for (let v = 1; v < 3; ++v) {
+      geometry4D.appendFrame(new Point3D(0, 0, 0), volumeIds[v]);
+      geometry4D.appendOrigin(new Point3D(0, 0, 1), 1, v);
+    }
+    const uids4D = ['v0s0', 'v0s1', 'v1s0', 'v1s1', 'v2s0', 'v2s1'];
+    const image4D = new Image(
+      geometry4D, new Uint8Array(4 * uids4D.length), uids4D);
+    assert.equal(image4D.getVolumeIndexForImageUid('v0s0'), 0, 'first');
+    assert.equal(image4D.getVolumeIndexForImageUid('v1s1'), 1, 'middle');
+    assert.equal(image4D.getVolumeIndexForImageUid('v2s0'), 2, 'last');
+    // consistent with getImageUid
+    for (let v = 0; v < 3; ++v) {
+      for (let k = 0; k < 2; ++k) {
+        const uid = image4D.getImageUid(new Index([0, 0, k, v]));
+        assert.equal(image4D.getVolumeIndexForImageUid(uid), v,
+          `getImageUid round trip ${k}, ${v}`);
+      }
+    }
+    assert.isUndefined(
+      image4D.getVolumeIndexForImageUid('unknown'), 'unknown 4D');
+
+    // 3D: 3 slices
+    const geometry3D = new Geometry(
+      [new Point3D(0, 0, 0)], new Size([2, 2, 1]), spacing);
+    geometry3D.appendOrigin(new Point3D(0, 0, 1), 1);
+    geometry3D.appendOrigin(new Point3D(0, 0, 2), 2);
+    const uids3D = ['s0', 's1', 's2'];
+    const image3D = new Image(
+      geometry3D, new Uint8Array(4 * uids3D.length), uids3D);
+    for (const uid of uids3D) {
+      assert.equal(image3D.getVolumeIndexForImageUid(uid), 0, `3D ${uid}`);
+    }
+    assert.isUndefined(
+      image3D.getVolumeIndexForImageUid('unknown'), 'unknown 3D');
+
+    // single uid for all slices (multi-frame)
+    const imageSingle = new Image(
+      geometry3D, new Uint8Array(4 * 3), ['single']);
+    assert.equal(
+      imageSingle.getVolumeIndexForImageUid('single'), 0, 'single uid');
+    assert.isUndefined(
+      imageSingle.getVolumeIndexForImageUid('unknown'), 'unknown single');
+  });
+
 });
