@@ -421,7 +421,7 @@ export class AnnotationService {
       InstanceNumber: 123,
       SeriesInstanceUID: getUID(),
       SeriesNumber: 123,
-      SeriesDescription: 'Annnotation made with dwv',
+      SeriesDescription: 'Annotation made with dwv',
     };
     const dicomElements = factory.toDicom(annotationGroup, extraTags);
     const writer = new DicomWriter();
