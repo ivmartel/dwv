@@ -65,7 +65,10 @@ describe('dicom', () => {
 
     const tm13 = getTimeObj({value: ['193610.012345']});
     const tmTheo13 = {
-      hours: 19, minutes: 36, seconds: 10, milliseconds: 12.345
+      hours: 19,
+      minutes: 36,
+      seconds: 10,
+      milliseconds: 12.345
     };
     assert.deepEqual(tm13, tmTheo13, 'test time #13');
 

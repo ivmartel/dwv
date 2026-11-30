@@ -347,13 +347,13 @@ describe('dicom', () => {
    * @function module:tests/dicom~getDicomPlaneOrientationItem
    */
   test('getDicomPlaneOrientationItem', () => {
-    /* eslint-disable @stylistic/js/array-element-newline */
+    /* eslint-disable @stylistic/js/list-style */
     const matrix = new Matrix33([
       1, 0, 0,
       0, 1, 0,
       0, 0, 1
     ]);
-    /* eslint-enable @stylistic/js/array-element-newline */
+    /* eslint-enable @stylistic/js/list-style */
     const item = getDicomPlaneOrientationItem(matrix);
 
     expect(item).toBeDefined();

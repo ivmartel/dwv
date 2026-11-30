@@ -274,7 +274,9 @@ export class ViewController {
         new Vector3D(res.get(0), res.get(1), res.get(2))
       );
       res = new Index([
-        vector.getX(), vector.getY(), vector.getZ()
+        vector.getX(),
+        vector.getY(),
+        vector.getZ()
       ]);
     }
     return res;

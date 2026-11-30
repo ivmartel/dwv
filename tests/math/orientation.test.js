@@ -29,9 +29,7 @@ describe('math', () => {
    * @function module:tests/math~orientationMatrixFactories
    */
   test('orientation matrix factories', () => {
-    const theo00 = new Matrix33([
-      1, 0, 0, 0, 1, 0, 0, 0, 1
-    ]);
+    const theo00 = new Matrix33([1, 0, 0, 0, 1, 0, 0, 0, 1]);
 
     // test #01
     const m01 = getMatrixFromName(Orientation.Axial);
@@ -39,16 +37,12 @@ describe('math', () => {
 
     // test #02
     const m02 = getMatrixFromName(Orientation.Coronal);
-    const theo02 = new Matrix33([
-      1, 0, 0, 0, 0, 1, 0, -1, 0
-    ]);
+    const theo02 = new Matrix33([1, 0, 0, 0, 0, 1, 0, -1, 0]);
     assert.ok(m02.equals(theo02), 'Matrix33 factory coronal');
 
     // test #03
     const m03 = getMatrixFromName(Orientation.Sagittal);
-    const theo03 = new Matrix33([
-      0, 0, -1, 1, 0, 0, 0, -1, 0
-    ]);
+    const theo03 = new Matrix33([0, 0, -1, 1, 0, 0, 0, -1, 0]);
     assert.ok(m03.equals(theo03), 'Matrix33 factory sagittal');
 
     // test #04
@@ -176,13 +170,13 @@ describe('math', () => {
   /**
    * All the axis aligned orientation codes.
    */
-  /* eslint-disable @stylistic/js/array-element-newline */
+  /* eslint-disable @stylistic/js/list-style */
   const allCodes = [
     'LPS', 'LAI', 'RPI', 'RAS', 'ALS', 'ARI', 'PLI', 'PRS',
     'LSA', 'LIP', 'RSP', 'RIA', 'ILA', 'IRP', 'SLP', 'SRA',
     'PSL', 'PIR', 'ASR', 'AIL', 'IAR', 'IPL', 'SAL', 'SPR'
   ];
-  /* eslint-enable @stylistic/js/array-element-newline */
+  /* eslint-enable @stylistic/js/list-style */
 
   /**
    * View target orientation names (undefined for none).

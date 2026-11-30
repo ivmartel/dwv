@@ -978,7 +978,10 @@ describe('dicom', () => {
 
     test('uses Philips dimension index b-value', () => {
       const dimensionIndexValues = [
-        [1, 1, 1, 1], [1, 2, 1, 1], [1, 1, 2, 1], [1, 2, 2, 1]
+        [1, 1, 1, 1],
+        [1, 2, 1, 1],
+        [1, 1, 2, 1],
+        [1, 2, 2, 1]
       ];
       const philipsElements = {
         ...enhancedMRElements,

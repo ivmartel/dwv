@@ -353,7 +353,10 @@ describe('app', () => {
     // TemporalPositionIdentifier (volumes appended while loading),
     // acquisition time per slice
     const items = [
-      [0, 1, '080000'], [1, 1, '080001'], [0, 2, '080010'], [1, 2, '080011']
+      [0, 1, '080000'],
+      [1, 1, '080001'],
+      [0, 2, '080010'],
+      [1, 2, '080011']
     ];
     const dc0 = new DataController();
     const dataId = '0';
@@ -536,10 +539,16 @@ describe('app', () => {
       pixelData: true
     });
     const image1 = makeObjectMeta({
-      sop: '1.2', series: '1', modality: 'CT', pixelData: true
+      sop: '1.2',
+      series: '1',
+      modality: 'CT',
+      pixelData: true
     });
     const otherSeries = makeObjectMeta({
-      sop: '2.1', series: '2', modality: 'CT', pixelData: true
+      sop: '2.1',
+      series: '2',
+      modality: 'CT',
+      pixelData: true
     });
     const localizer = makeObjectMeta({
       sop: '1.3',
@@ -551,7 +560,10 @@ describe('app', () => {
     const sr0 = makeObjectMeta({sop: '3.1', series: '3', modality: 'SR'});
     const sr1 = makeObjectMeta({sop: '3.2', series: '3', modality: 'SR'});
     const seg = makeObjectMeta({
-      sop: '4.1', series: '4', modality: 'SEG', pixelData: true
+      sop: '4.1',
+      series: '4',
+      modality: 'SEG',
+      pixelData: true
     });
 
     // images: per series

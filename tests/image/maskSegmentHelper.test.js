@@ -506,13 +506,13 @@ describe('image', () => {
     const imgOrigins = [new Point3D(0, 0, 0)];
     const imgSpacing = new Spacing([1, 1, 1]);
     const imgSize = new Size([4, 4, 2]);
-    /* eslint-disable @stylistic/js/array-element-newline */
+    /* eslint-disable @stylistic/js/list-style */
     const o = [
       1, 0, 0,
       0, 0, 1,
       0, 1, 0,
     ];
-    /* eslint-enable @stylistic/js/array-element-newline */
+    /* eslint-enable @stylistic/js/list-style */
     const imgOrientation = new Matrix33(o);
     const imgGeometry =
       new Geometry(
@@ -521,7 +521,7 @@ describe('image', () => {
         imgSpacing,
         imgOrientation
       );
-    /* eslint-disable @stylistic/js/array-element-newline */
+    /* eslint-disable @stylistic/js/list-style */
     const imgBuffer0 = new Uint8Array([
       1, 1, 0, 0,
       1, 1, 0, 0,
@@ -533,7 +533,7 @@ describe('image', () => {
       0, 0, 0, 3,
       0, 0, 3, 3
     ]);
-    /* eslint-enable @stylistic/js/array-element-newline */
+    /* eslint-enable @stylistic/js/list-style */
     const image0 = new Image(imgGeometry, imgBuffer0);
     image0.setMeta({
       custom: {
@@ -555,7 +555,7 @@ describe('image', () => {
     });
     const segmentHelper0 = new MaskSegmentHelper(image0);
 
-    /* eslint-disable @stylistic/js/array-element-newline */
+    /* eslint-disable @stylistic/js/list-style */
     const imgBuffer1 = new Uint8Array([
       2, 2, 3, 3,
       2, 1, 1, 3,
@@ -567,7 +567,7 @@ describe('image', () => {
       4, 1, 1, 2,
       4, 4, 2, 2
     ]);
-    /* eslint-enable @stylistic/js/array-element-newline */
+    /* eslint-enable @stylistic/js/list-style */
     const image1 = new Image(imgGeometry, imgBuffer1);
     image1.setMeta({
       custom: {

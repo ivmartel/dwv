@@ -271,13 +271,13 @@ describe('image', () => {
     () => {
     // 3×3 image: left column = 0, right column = 100
     // centre column = 0  (sharp left–right boundary)
-    /* eslint-disable @stylistic/js/array-element-newline */
+    /* eslint-disable @stylistic/js/list-style */
       const img = makeImage(3, 3, [
         0, 0, 100,
         0, 0, 100,
         0, 0, 100
       ]);
-      /* eslint-enable @stylistic/js/array-element-newline */
+      /* eslint-enable @stylistic/js/list-style */
       const f = new SobelFilter();
       f.setOriginalImage(img);
       const buf = f.update().getBuffer();

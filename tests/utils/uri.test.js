@@ -423,8 +423,10 @@ describe('utils', () => {
       const middle = '?requestType=WADO&contentType=application/dicom&';
       const theoLinkRoot = `${wadoUrl + middle}&studyUID=${ studyInstanceUID
       }&seriesUID=${seriesInstanceUID0}`;
-      const theoLink = [`${theoLinkRoot}&objectUID=${sOPInstanceUID00}`,
-        `${theoLinkRoot}&objectUID=${sOPInstanceUID01}`];
+      const theoLink = [
+        `${theoLinkRoot}&objectUID=${sOPInstanceUID00}`,
+        `${theoLinkRoot}&objectUID=${sOPInstanceUID01}`
+      ];
 
       assert.equal(res[0], theoLink[0], 'Read regular manifest link0');
       assert.equal(res[1], theoLink[1], 'Read regular manifest link1');
