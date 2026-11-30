@@ -17,7 +17,7 @@ describe('ImageContour', () => {
   test('ImageContour getDistance', () => {
 
     const imgSize0 = new Size([6, 6, 3]);
-    /* eslint-disable @stylistic/js/array-element-newline */
+    /* eslint-disable @stylistic/js/list-style */
     const imgBuffer0 = new Uint8Array([
       0, 0, 0, 0, 0, 0,
       0, 0, 1, 0, 1, 0,
@@ -40,18 +40,18 @@ describe('ImageContour', () => {
       0, 0, 0, 1, 1, 0,
       0, 0, 0, 0, 0, 0,
     ]);
-    /* eslint-enable @stylistic/js/array-element-newline */
+    /* eslint-enable @stylistic/js/list-style */
 
     const contour = new ImageContour();
     contour.initialize(imgBuffer0, imgSize0);
 
-    /* eslint-disable @stylistic/js/array-element-newline */
+    /* eslint-disable @stylistic/js/list-style */
     const o00 = [
       1, 0, 0,
       0, 1, 0,
       0, 0, 1,
     ];
-    /* eslint-enable @stylistic/js/array-element-newline */
+    /* eslint-enable @stylistic/js/list-style */
     const orientation00 = new Matrix33(o00);
 
     // looking along z (xDim=x, yDim=y): pixel (3,3,z=1) is 2 steps
@@ -72,13 +72,13 @@ describe('ImageContour', () => {
       'Expected distance from contour 1'
     );
 
-    /* eslint-disable @stylistic/js/array-element-newline */
+    /* eslint-disable @stylistic/js/list-style */
     const o01 = [
       1, 0, 0,
       0, 0, 1,
       0, 1, 0,
     ];
-    /* eslint-enable @stylistic/js/array-element-newline */
+    /* eslint-enable @stylistic/js/list-style */
     const orientation01 = new Matrix33(o01);
 
     // looking along y (xDim=z, yDim=x): pixel (4,2,z=1) is 1 step
@@ -99,13 +99,13 @@ describe('ImageContour', () => {
       'Expected distance from contour 3'
     );
 
-    /* eslint-disable @stylistic/js/array-element-newline */
+    /* eslint-disable @stylistic/js/list-style */
     const o02 = [
       0, 0, 1,
       1, 0, 0,
       0, 1, 0,
     ];
-    /* eslint-enable @stylistic/js/array-element-newline */
+    /* eslint-enable @stylistic/js/list-style */
     const orientation02 = new Matrix33(o02);
 
     // looking along x (xDim=y, yDim=z): all pixels are 1 step from a

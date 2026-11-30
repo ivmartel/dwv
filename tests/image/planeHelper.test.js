@@ -226,7 +226,9 @@ describe.each(CASES)('PlaneHelper $label', (c) => {
 
   test('getPlaneOffsetFromOffset3D inverts getOffset3DFromPlaneOffset', () => {
     const off = helper.getPlaneOffsetFromOffset3D({
-      x: c.t_230[0], y: c.t_230[1], z: c.t_230[2]
+      x: c.t_230[0],
+      y: c.t_230[1],
+      z: c.t_230[2]
     });
     assert.equal(off.x, 2, 'x');
     assert.equal(off.y, 3, 'y');
@@ -236,7 +238,9 @@ describe.each(CASES)('PlaneHelper $label', (c) => {
     const input = {x: 2, y: 3};
     const v3d = helper.getOffset3DFromPlaneOffset(input);
     const back = helper.getPlaneOffsetFromOffset3D({
-      x: v3d.getX(), y: v3d.getY(), z: v3d.getZ()
+      x: v3d.getX(),
+      y: v3d.getY(),
+      z: v3d.getZ()
     });
     assert.equal(back.x, input.x, 'x');
     assert.equal(back.y, input.y, 'y');

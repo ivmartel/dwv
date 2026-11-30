@@ -275,7 +275,7 @@ describe('utils', () => {
   str10 += '\r\n';
   str10 += '------WebKitFormBoundaryvef1fLxmoUdYZWXp--\r\n';
 
-  /* eslint-disable @stylistic/js/array-element-newline */
+  /* eslint-disable @stylistic/js/list-style */
   const multipart10 = {
     str: str10,
     parts: [
@@ -305,7 +305,7 @@ describe('utils', () => {
       }
     ]
   };
-  /* eslint-enable @stylistic/js/array-element-newline */
+  /* eslint-enable @stylistic/js/list-style */
 
   // with preamble and epilogue
   let str11 = 'preamble\r\n';

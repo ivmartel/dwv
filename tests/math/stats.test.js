@@ -28,7 +28,7 @@ describe('math', () => {
     // stdDev
     assert.equal(q0.stdDev, 1.4142135623730951, 'stdDev.0');
 
-    /* eslint-disable @stylistic/js/array-element-newline */
+    /* eslint-disable @stylistic/js/list-style */
     const arr1 = [
       9, 2, 5, 4,
       12, 7, 8, 11,
@@ -36,7 +36,7 @@ describe('math', () => {
       12, 5, 4, 10,
       9, 6, 9, 4
     ];
-    /* eslint-enable @stylistic/js/array-element-newline */
+    /* eslint-enable @stylistic/js/list-style */
     const q1 = getBasicStats(arr1);
     // min
     assert.equal(q1.min, 2, 'min.1');

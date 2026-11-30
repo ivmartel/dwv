@@ -101,13 +101,15 @@ describe('app', () => {
    */
   function recordLoadEvents(app) {
     const events = [];
-    const types = ['loadstart',
+    const types = [
+      'loadstart',
       'loaddata',
       'loaditem',
       'load',
       'loadend',
       'error',
-      'abort'];
+      'abort'
+    ];
     for (const type of types) {
       app.addEventListener(type, (event) => {
         events.push(event);
@@ -304,8 +306,10 @@ describe('app', () => {
       }
     });
     const input = getLoadInput([
-      [getConfig(syntheticImgData, 'test-img-00'),
-        dataStructures.multipleSingleSlice],
+      [
+        getConfig(syntheticImgData, 'test-img-00'),
+        dataStructures.multipleSingleSlice
+      ],
       [getConfig(syntheticImgData, 'test-img-01'), singleSliceStructure]
     ]);
     await loadAndWait(app, input);

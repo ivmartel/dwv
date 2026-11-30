@@ -766,13 +766,13 @@ describe('image', () => {
       image.setMeta({PixelRepresentation: 0});
 
       // 90 degrees rotation around Z
-      /* eslint-disable @stylistic/js/array-element-newline */
+      /* eslint-disable @stylistic/js/list-style */
       const orientation = new Matrix33([
         0, -1, 0,
         1, 0, 0,
         0, 0, 1
       ]);
-      /* eslint-enable @stylistic/js/array-element-newline */
+      /* eslint-enable @stylistic/js/list-style */
       const complete = new Promise(resolve => {
         image.addEventListener('imageresamplingcomplete', resolve);
       });

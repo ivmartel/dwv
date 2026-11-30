@@ -132,22 +132,14 @@ describe('image', () => {
       // call generate data
       view0.generateImageData(imageData);
       // TODO proper data?
-      const theoData0 = [0,
-        0,
-        0,
-        255,
-        128,
-        128,
-        128,
-        255,
-        255,
-        255,
-        255,
-        255,
-        255,
-        255,
-        255,
-        255];
+      /* eslint-disable @stylistic/js/list-style */
+      const theoData0 = [
+        0, 0, 0, 255,
+        128, 128, 128, 255,
+        255, 255, 255, 255,
+        255, 255, 255, 255
+      ];
+      /* eslint-enable @stylistic/js/list-style */
       let testContent0 = true;
       for (let i = 0; i < size0 * size0 * 4; ++i) {
         if (theoData0[i] !== imageData.data[i]) {
@@ -193,22 +185,14 @@ describe('image', () => {
       // call generate data
       view0.generateImageData(imageData);
       // TODO proper data?
-      const theoData0 = [0,
-        0,
-        0,
-        255,
-        102,
-        102,
-        102,
-        255,
-        204,
-        204,
-        204,
-        255,
-        255,
-        255,
-        255,
-        255];
+      /* eslint-disable @stylistic/js/list-style */
+      const theoData0 = [
+        0, 0, 0, 255,
+        102, 102, 102, 255,
+        204, 204, 204, 255,
+        255, 255, 255, 255
+      ];
+      /* eslint-enable @stylistic/js/list-style */
       let testContent0 = true;
       for (let i = 0; i < size0 * size0 * 4; ++i) {
         if (theoData0[i] !== imageData.data[i]) {
@@ -446,22 +430,14 @@ describe('image', () => {
       // call generate data
       view0.generateImageData(imageData);
       // check data content
-      const theoData0 = [0,
-        0,
-        0,
-        255,
-        85,
-        85,
-        85,
-        255,
-        170,
-        170,
-        170,
-        255,
-        255,
-        255,
-        255,
-        255];
+      /* eslint-disable @stylistic/js/list-style */
+      const theoData0 = [
+        0, 0, 0, 255,
+        85, 85, 85, 255,
+        170, 170, 170, 255,
+        255, 255, 255, 255
+      ];
+      /* eslint-enable @stylistic/js/list-style */
       let testContent0 = true;
       for (let i = 0; i < size0 * size0 * 4; ++i) {
         if (theoData0[i] !== imageData.data[i]) {

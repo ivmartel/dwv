@@ -8,8 +8,13 @@ self.addEventListener('message', function (event) {
 
   const filter = new LabelingFilter();
   if (event.data.segmentSlice) {
-    const {segmentSlice: {segNumber, slices},
-      totalSize, unitVectors, sizes, spacing} = event.data;
+    const {
+      segmentSlice: {segNumber, slices},
+      totalSize,
+      unitVectors,
+      sizes,
+      spacing
+    } = event.data;
     const sliceSize = unitVectors[unitVectors.length - 1];
     const buf = new Uint8Array(totalSize);
     for (const {sliceIndex, data} of slices) {
