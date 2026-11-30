@@ -74,17 +74,26 @@ const TagKeys = {
  * targets (Table A.35.13-2).
  */
 const BASE_TARGETS = [
-  'TEXT', 'CODE', 'NUM', 'DATETIME', 'DATE', 'TIME', 'UIDREF', 'PNAME'
+  'TEXT',
+  'CODE',
+  'NUM',
+  'DATETIME',
+  'DATE',
+  'TIME',
+  'UIDREF',
+  'PNAME'
 ];
 const Constraints = {
   CONTAINS: {
     sources: ['CONTAINER'],
-    targets: BASE_TARGETS.concat(['SCOORD',
+    targets: BASE_TARGETS.concat([
+      'SCOORD',
       'TCOORD',
       'COMPOSITE',
       'IMAGE',
       'WAVEFORM',
-      'CONTAINER']),
+      'CONTAINER'
+    ]),
     targets3D: ['SCOORD3D']
   },
   'HAS OBS CONTEXT': {
@@ -99,22 +108,26 @@ const Constraints = {
   },
   'HAS PROPERTIES': {
     sources: ['TEXT', 'CODE', 'NUM'],
-    targets: BASE_TARGETS.concat(['IMAGE',
+    targets: BASE_TARGETS.concat([
+      'IMAGE',
       'WAVEFORM',
       'COMPOSITE',
       'SCOORD',
       'TCOORD',
-      'CONTAINER']),
+      'CONTAINER'
+    ]),
     targets3D: ['SCOORD3D']
   },
   'INFERRED FROM': {
     sources: ['TEXT', 'CODE', 'NUM'],
-    targets: BASE_TARGETS.concat(['IMAGE',
+    targets: BASE_TARGETS.concat([
+      'IMAGE',
       'WAVEFORM',
       'COMPOSITE',
       'SCOORD',
       'TCOORD',
-      'CONTAINER']),
+      'CONTAINER'
+    ]),
     targets3D: ['SCOORD3D']
   },
   'SELECTED FROM': {
@@ -277,12 +290,16 @@ describe('annotation', () => {
     arrow.referencePoints = [new Point2D(15, 16)];
     // protractor
     const protractor = getAnnotation(new Protractor([
-      new Point2D(0, 0), new Point2D(10, 0), new Point2D(10, 10)
+      new Point2D(0, 0),
+      new Point2D(10, 0),
+      new Point2D(10, 10)
     ]));
     protractor.quantification = {angle: {value: 90, unit: 'unit.degree'}};
     // bidimensional
     const bline = new BidimensionalLine(
-      new Point2D(10, 10), new Point2D(30, 10));
+      new Point2D(10, 10),
+      new Point2D(30, 10)
+    );
     bline.shortAxisCenter = new Point2D(20, 10);
     bline.shortAxisLength = 8;
     const bidimensional = getAnnotation(bline);
@@ -516,7 +533,9 @@ describe('annotation', () => {
      */
     function setPlane(annotation) {
       annotation.planePoints = [
-        new Point3D(0, -10, 0), new Point3D(1, 0, 0), new Point3D(0, 0, -1)
+        new Point3D(0, -10, 0),
+        new Point3D(1, 0, 0),
+        new Point3D(0, 0, -1)
       ];
       annotation.getPlanePositions = toPatient;
       annotation.getFrameOfReferenceUID = function () {
@@ -551,9 +570,14 @@ describe('annotation', () => {
     const circleRegion = findByConcept(groups[0], '111030')[0];
     assert.equal(circleRegion.valueType, ValueTypes.scoord3d, 'SCOORD3D');
     assert.equal(circleRegion.value.graphicType, 'ELLIPSE', 'circle type');
+    /* eslint-disable @stylistic/js/list-style */
     assert.deepEqual(circleRegion.value.graphicData, [
-      5, -10, 16, 5, -10, 24, 4, -10, 20, 6, -10, 20
+      5, -10, 16,
+      5, -10, 24,
+      4, -10, 20,
+      6, -10, 20
     ], 'circle points');
+    /* eslint-enable @stylistic/js/list-style */
     assert.equal(circleRegion.value.referencedFrameOfReferenceUID,
       '1.2.3.4.200', 'frame of reference');
     // label position as SCOORD3D
@@ -604,7 +628,9 @@ describe('annotation', () => {
 
     const annotation = getAnnotation(new Point2D(1, 2));
     annotation.planePoints = [
-      new Point3D(0, 0, 0), new Point3D(1, 0, 0), new Point3D(0, 0, -1)
+      new Point3D(0, 0, 0),
+      new Point3D(1, 0, 0),
+      new Point3D(0, 0, -1)
     ];
     const factory = new AnnotationGroupFactory();
     assert.throws(() => {
@@ -678,7 +704,9 @@ describe('annotation', () => {
       arrow.textExpr = 'arrow';
 
       const protractor = getAnnotation(new Protractor([
-        new Point2D(0, 0), new Point2D(10, 0), new Point2D(10, 10)
+        new Point2D(0, 0),
+        new Point2D(10, 0),
+        new Point2D(10, 10)
       ]));
       protractor.quantification = {angle: {value: 90, unit: 'unit.degree'}};
 
@@ -698,7 +726,9 @@ describe('annotation', () => {
         new Rectangle(new Point2D(1, 2), new Point2D(11, 22)));
       const ellipse = getAnnotation(new Ellipse(new Point2D(40, 40), 5, 9));
       const roi = getAnnotation(new ROI([
-        new Point2D(0, 0), new Point2D(10, 0), new Point2D(5, 8)
+        new Point2D(0, 0),
+        new Point2D(10, 0),
+        new Point2D(5, 8)
       ]));
 
       const inputs = [

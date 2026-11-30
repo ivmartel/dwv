@@ -171,14 +171,16 @@ export function getDicomCodeItem(code) {
  */
 export const DcmCodes = {
   MRSignalIntensity: {
-    value: '110852', meaning: 'MR signal intensity'
+    value: '110852',
+    meaning: 'MR signal intensity'
   },
   CADProcessingAndFindingsSummary: {
     value: '111017',
     meaning: 'CAD Processing and Findings Summary'
   },
   ImageLibrary: {
-    value: '111028', meaning: 'Image Library'
+    value: '111028',
+    meaning: 'Image Library'
   },
   ImageRegion: {
     value: '111030',
@@ -205,7 +207,8 @@ export const DcmCodes = {
     meaning: 'Response Evaluation'
   },
   AttenuationCoefficient: {
-    value: '112031', meaning: 'Attenuation Coefficient'
+    value: '112031',
+    meaning: 'Attenuation Coefficient'
   },
   ResponseEvaluationMethod: {
     value: '112021',
@@ -252,42 +255,52 @@ export const DcmCodes = {
     meaning: 'Segmentation'
   },
   ObserverType: {
-    value: '121005', meaning: 'Observer Type'
+    value: '121005',
+    meaning: 'Observer Type'
   },
   Device: {
-    value: '121007', meaning: 'Device'
+    value: '121007',
+    meaning: 'Device'
   },
   DeviceObserverUID: {
-    value: '121012', meaning: 'Device Observer UID'
+    value: '121012',
+    meaning: 'Device Observer UID'
   },
   DeviceObserverName: {
-    value: '121013', meaning: 'Device Observer Name'
+    value: '121013',
+    meaning: 'Device Observer Name'
   },
   DeviceObserverManufacturer: {
-    value: '121014', meaning: 'Device Observer Manufacturer'
+    value: '121014',
+    meaning: 'Device Observer Manufacturer'
   },
   DeviceObserverModelName: {
-    value: '121015', meaning: 'Device Observer Model Name'
+    value: '121015',
+    meaning: 'Device Observer Model Name'
   },
   LanguageOfContentItemAndDescendants: {
-    value: '121049', meaning: 'Language of Content Item and Descendants'
+    value: '121049',
+    meaning: 'Language of Content Item and Descendants'
   },
   Path: {
     value: '121055',
     meaning: 'Path'
   },
   ProcedureReported: {
-    value: '121058', meaning: 'Procedure reported'
+    value: '121058',
+    meaning: 'Procedure reported'
   },
   Finding: {
-    value: '121071', meaning: 'Finding'
+    value: '121071',
+    meaning: 'Finding'
   },
   Comment: {
     value: '121106',
     meaning: 'Comment'
   },
   SourceOfMeasurement: {
-    value: '121112', meaning: 'Source of Measurement'
+    value: '121112',
+    meaning: 'Source of Measurement'
   },
   Height: {
     value: '121207',
@@ -302,7 +315,8 @@ export const DcmCodes = {
     meaning: 'Source Image'
   },
   Derivation: {
-    value: '121401', meaning: 'Derivation'
+    value: '121401',
+    meaning: 'Derivation'
   },
   ReferencePoints: {
     value: '122438',
@@ -325,10 +339,12 @@ export const DcmCodes = {
     meaning: 'Imaging Measurements'
   },
   ImageLibraryGroup: {
-    value: '126200', meaning: 'Image Library Group'
+    value: '126200',
+    meaning: 'Image Library Group'
   },
   SUVbw: {
-    value: '126401', meaning: 'SUVbw'
+    value: '126401',
+    meaning: 'SUVbw'
   },
   ReferenceGeometry: {
     value: '128773',
@@ -408,22 +424,27 @@ export const DWV_CODING_SCHEME_DESIGNATOR = '99DWV';
  */
 export const DwvCodes = {
   Colour: {
-    value: 'COLOUR', meaning: 'Colour'
+    value: 'COLOUR',
+    meaning: 'Colour'
   },
   LabelPosition: {
-    value: 'LABEL_POSITION', meaning: 'Label position'
+    value: 'LABEL_POSITION',
+    meaning: 'Label position'
   },
   ReferencePoints: {
-    value: 'REFERENCE_POINTS', meaning: 'Reference points'
+    value: 'REFERENCE_POINTS',
+    meaning: 'Reference points'
   },
   // plane of an annotation drawn on a non acquisition plane
   PlanePoints: {
-    value: 'PLANE_POINTS', meaning: 'Plane points'
+    value: 'PLANE_POINTS',
+    meaning: 'Plane points'
   },
   // intensity measured property when no CID 7180 concept fits
   // the referenced image
   PixelValue: {
-    value: 'PIXEL_VALUE', meaning: 'Pixel value'
+    value: 'PIXEL_VALUE',
+    meaning: 'Pixel value'
   }
 };
 
