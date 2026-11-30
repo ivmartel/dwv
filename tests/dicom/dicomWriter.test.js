@@ -17,13 +17,11 @@ import {
   dictionary,
   transferSyntaxKeywords
 } from '../../src/dicom/dictionary.js';
+import {generateSliceBuffers} from '../../dev/dicom/dicomGenerator.js';
 import {
-  addDates,
-  addInstanceIds,
-  addPatientInfo,
-  generateDataElements,
-  generateSliceBuffers
-} from '../../dev/dicom/dicomGenerator.js';
+  getStructureElementsList,
+  singleSliceStructure
+} from '../../dev/dicom/dataStructures.js';
 import {b64urlToArrayBuffer} from './utils.js';
 
 /**
@@ -143,16 +141,20 @@ describe('dicom', () => {
       // rules with different levels: tag key and group key
       const rules = {
         default: {
-          action: 'copy', value: null
+          action: 'copy',
+          value: null
         },
         '00100010': {
-          action: 'replace', value: patientsNameAnonymised
+          action: 'replace',
+          value: patientsNameAnonymised
         },
         '00100020': {
-          action: 'replace', value: patientsIdAnonymised
+          action: 'replace',
+          value: patientsIdAnonymised
         },
         '0010': {
-          action: 'remove', value: null
+          action: 'remove',
+          value: null
         }
       };
 
@@ -648,7 +650,8 @@ describe('dicom', () => {
     const rules = {
       default: {action: WriterRuleActions.copy, value: null},
       '00100010': {
-        action: WriterRuleActions.replace, value: 'anonymise-name'
+        action: WriterRuleActions.replace,
+        value: 'anonymise-name'
       },
       '00100020': {action: WriterRuleActions.clear, value: null},
       '0010': {action: WriterRuleActions.remove, value: null}
@@ -693,21 +696,26 @@ describe('dicom', () => {
       // rule with tag keys and non existing tag
       const rules = {
         default: {
-          action: 'copy', value: null
+          action: 'copy',
+          value: null
         },
         '00104000': {
-          action: 'replace', value: patientComments
+          action: 'replace',
+          value: patientComments
         },
         // IssuerOfPatientID
         '00100021': {
-          action: 'replace', value: issuerOfPatientID
+          action: 'replace',
+          value: issuerOfPatientID
         },
         // PatientBirthDateInAlternativeCalendar
         '00100033': {
-          action: 'replace', value: null
+          action: 'replace',
+          value: null
         },
         BADKEY00: {
-          action: 'replace', value: ''
+          action: 'replace',
+          value: ''
         }
       };
 
@@ -841,18 +849,8 @@ describe('dicom', () => {
         useUnVrForPrivateSq = config.useUnVrForPrivateSq;
       }
     }
-    // pass tags clone to avoid modifications (for ex by padElement)
-    const jsonTags = structuredClone(config.tags);
-    // default patient tags, instance ids and dates (not in the configs)
-    addPatientInfo(jsonTags);
-    addInstanceIds(jsonTags);
-    addDates(jsonTags);
-
-    // generate buffer
-    const genOptions = {};
-    if (typeof config.segmentSquares !== 'undefined') {
-      genOptions.segmentSquares = config.segmentSquares;
-    }
+    // generate the data elements the way the synthetic data page does
+    // (default patient tags, instance ids and dates, not in the configs)
     const writerOptions = {useUnVrForPrivateSq};
     if (typeof writerRules !== 'undefined') {
       writerOptions.writerRules = writerRules;
@@ -861,8 +859,8 @@ describe('dicom', () => {
     let dicomBuffer;
     try {
       // data elements
-      const dataElementsList = generateDataElements(
-        jsonTags, genOptions
+      const dataElementsList = getStructureElementsList(
+        config, config.tags.TransferSyntaxUID, singleSliceStructure
       );
       // buffer (only one)
       dicomBuffer = generateSliceBuffers(
@@ -914,19 +912,24 @@ describe('dicom', () => {
     return {
       rules: translateWriterRules({
         default: {
-          action: 'copy', value: null
+          action: 'copy',
+          value: null
         },
         OtherPatientNames: {
-          action: 'remove', value: null
+          action: 'remove',
+          value: null
         },
         PatientID: {
-          action: 'clear', value: null
+          action: 'clear',
+          value: null
         },
         PatientName: {
-          action: 'replace', value: result.tags.PatientName
+          action: 'replace',
+          value: result.tags.PatientName
         },
         ReferringPhysicianName: {
-          action: 'replace', value: result.tags.ReferringPhysicianName
+          action: 'replace',
+          value: result.tags.ReferringPhysicianName
         },
         ReferringPhysicianIdentificationSequence: {
           action: 'replace',

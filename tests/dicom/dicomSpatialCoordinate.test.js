@@ -811,7 +811,16 @@ describe('dicom', () => {
         // 5 points: 4 non-orthogonal corners with first point
         // repeated (closed but not rectangle)
         scoord.graphicData = [
-          '10', '10', '25', '15', '30', '25', '15', '30', '10', '10'
+          '10',
+          '10',
+          '25',
+          '15',
+          '30',
+          '25',
+          '15',
+          '30',
+          '10',
+          '10'
         ];
 
         const shape = getShapeFromScoord(scoord);

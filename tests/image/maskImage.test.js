@@ -239,13 +239,13 @@ describe('MaskImage', () => {
       'contour initialized after initializeContour'
     );
 
-    /* eslint-disable @stylistic/js/array-element-newline */
+    /* eslint-disable @stylistic/js/list-style */
     const orientation = new Matrix33([
       1, 0, 0,
       0, 1, 0,
       0, 0, 1,
     ]);
-    /* eslint-enable @stylistic/js/array-element-newline */
+    /* eslint-enable @stylistic/js/list-style */
 
     assert.equal(
       typeof mask.getContour().getDistance(4, orientation),

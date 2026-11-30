@@ -55,7 +55,9 @@ describe('image', () => {
       const index = new Index(testData0[i].vals);
 
       const theoPoint = new Point([
-        testData0[i].vals[0], testData0[i].vals[1], testData0[i].vals[2]
+        testData0[i].vals[0],
+        testData0[i].vals[1],
+        testData0[i].vals[2]
       ]);
       const resPoint = imgGeometry0.indexToWorld(index);
       assert.ok(theoPoint.equals(resPoint), `indexToWorld #0-${i}`);
@@ -93,7 +95,9 @@ describe('image', () => {
       const index = new Index(testData1[i].vals);
 
       const theoPoint = new Point([
-        testData1[i].pvals[0], testData1[i].pvals[1], testData1[i].pvals[2]
+        testData1[i].pvals[0],
+        testData1[i].pvals[1],
+        testData1[i].pvals[2]
       ]);
       const resPoint = imgGeometry1.indexToWorld(index);
       assert.ok(theoPoint.equals(resPoint), `indexToWorld #1-${i}`);
@@ -900,7 +904,9 @@ describe('image', () => {
     // orientation's normal (3rd column) - not necessarily along raw
     // world Z, X or Y taken alone
     const normal = [
-      orientation.get(0, 2), orientation.get(1, 2), orientation.get(2, 2)
+      orientation.get(0, 2),
+      orientation.get(1, 2),
+      orientation.get(2, 2)
     ];
     const projectOnNormal = (point) => point.getX() * normal[0] +
       point.getY() * normal[1] + point.getZ() * normal[2];

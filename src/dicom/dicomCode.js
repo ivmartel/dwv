@@ -174,64 +174,82 @@ export const DcmCodes = {
     value: '110852', meaning: 'MR signal intensity'
   },
   CADProcessingAndFindingsSummary: {
-    value: '111017', meaning: 'CAD Processing and Findings Summary'
+    value: '111017',
+    meaning: 'CAD Processing and Findings Summary'
   },
   ImageLibrary: {
     value: '111028', meaning: 'Image Library'
   },
   ImageRegion: {
-    value: '111030', meaning: 'Image Region'
+    value: '111030',
+    meaning: 'Image Region'
   },
   SingleImageFinding: {
-    value: '111059', meaning: 'Single Image Finding'
+    value: '111059',
+    meaning: 'Single Image Finding'
   },
   SelectedRegion: {
-    value: '111099', meaning: 'Selected region'
+    value: '111099',
+    meaning: 'Selected region'
   },
   AllAlgorithmsSucceededWithFindings: {
-    value: '111242', meaning: 'All algorithms succeeded; with findings'
+    value: '111242',
+    meaning: 'All algorithms succeeded; with findings'
   },
   ChestCADReport: {
-    value: '112000', meaning: 'Chest CAD Report'
+    value: '112000',
+    meaning: 'Chest CAD Report'
   },
   ResponseEvaluation: {
-    value: '112020', meaning: 'Response Evaluation'
+    value: '112020',
+    meaning: 'Response Evaluation'
   },
   AttenuationCoefficient: {
     value: '112031', meaning: 'Attenuation Coefficient'
   },
   ResponseEvaluationMethod: {
-    value: '112021', meaning: 'Response Evaluation Method'
+    value: '112021',
+    meaning: 'Response Evaluation Method'
   },
   RECIST: {
-    value: '112022', meaning: 'RECIST'
+    value: '112022',
+    meaning: 'RECIST'
   },
   TrackingIdentifier: {
-    value: '112039', meaning: 'Tracking Identifier'
+    value: '112039',
+    meaning: 'Tracking Identifier'
   },
   MeasurementOfResponse: {
-    value: '112051', meaning: 'Measurement of Response'
+    value: '112051',
+    meaning: 'Measurement of Response'
   },
   TrackingUniqueIdentifier: {
-    value: '112040', meaning: 'Tracking Unique Identifier'
+    value: '112040',
+    meaning: 'Tracking Unique Identifier'
   },
   CurrentResponse: {
-    value: '112048', meaning: 'Current Response'
+    value: '112048',
+    meaning: 'Current Response'
   },
   PixelByPixelMaximum: {
-    value: '113048', meaning: 'Pixel by pixel Maximum'
+    value: '113048',
+    meaning: 'Pixel by pixel Maximum'
   },
   PixelByPixelMean: {
-    value: '113049', meaning: 'Pixel by pixel mean'
+    value: '113049',
+    meaning: 'Pixel by pixel mean'
   },
   PixelByPixelMinimum: {
-    value: '113051', meaning: 'Pixel by pixel Minimum'
+    value: '113051',
+    meaning: 'Pixel by pixel Minimum'
   },
   StandardDeviation: {
-    value: '113061', meaning: 'Standard Deviation'
+    value: '113061',
+    meaning: 'Standard Deviation'
   },
   Segmentation: {
-    value: '113076', meaning: 'Segmentation'
+    value: '113076',
+    meaning: 'Segmentation'
   },
   ObserverType: {
     value: '121005', meaning: 'Observer Type'
@@ -255,7 +273,8 @@ export const DcmCodes = {
     value: '121049', meaning: 'Language of Content Item and Descendants'
   },
   Path: {
-    value: '121055', meaning: 'Path'
+    value: '121055',
+    meaning: 'Path'
   },
   ProcedureReported: {
     value: '121058', meaning: 'Procedure reported'
@@ -264,37 +283,46 @@ export const DcmCodes = {
     value: '121071', meaning: 'Finding'
   },
   Comment: {
-    value: '121106', meaning: 'Comment'
+    value: '121106',
+    meaning: 'Comment'
   },
   SourceOfMeasurement: {
     value: '121112', meaning: 'Source of Measurement'
   },
   Height: {
-    value: '121207', meaning: 'Height'
+    value: '121207',
+    meaning: 'Height'
   },
   SourceImageForImageProcessingOperation: {
-    value: '121322', meaning: 'Source image for image processing operation'
+    value: '121322',
+    meaning: 'Source image for image processing operation'
   },
   SourceImage: {
-    value: '121324', meaning: 'Source Image'
+    value: '121324',
+    meaning: 'Source Image'
   },
   Derivation: {
     value: '121401', meaning: 'Derivation'
   },
   ReferencePoints: {
-    value: '122438', meaning: 'Reference Points'
+    value: '122438',
+    meaning: 'Reference Points'
   },
   MeasurementGroup: {
-    value: '125007', meaning: 'Measurement Group'
+    value: '125007',
+    meaning: 'Measurement Group'
   },
   ShortLabel: {
-    value: '125309', meaning: 'Short Label'
+    value: '125309',
+    meaning: 'Short Label'
   },
   ImagingMeasurementReport: {
-    value: '126000', meaning: 'Imaging Measurement Report'
+    value: '126000',
+    meaning: 'Imaging Measurement Report'
   },
   ImagingMeasurements: {
-    value: '126010', meaning: 'Imaging Measurements'
+    value: '126010',
+    meaning: 'Imaging Measurements'
   },
   ImageLibraryGroup: {
     value: '126200', meaning: 'Image Library Group'
@@ -303,7 +331,8 @@ export const DcmCodes = {
     value: '126401', meaning: 'SUVbw'
   },
   ReferenceGeometry: {
-    value: '128773', meaning: 'Reference Geometry'
+    value: '128773',
+    meaning: 'Reference Geometry'
   }
 };
 

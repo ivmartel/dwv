@@ -202,7 +202,15 @@ describe('dicom', () => {
     test('multiple', () => {
       const deGraphicData = new DataElement('OD');
       deGraphicData.value = [
-        '1.0', '2.0', '3.0', '4.0', '5.0', '6.0', '7.0', '8.0', '9.0'
+        '1.0',
+        '2.0',
+        '3.0',
+        '4.0',
+        '5.0',
+        '6.0',
+        '7.0',
+        '8.0',
+        '9.0'
       ];
 
       const deGraphicType = new DataElement('CS');
@@ -217,7 +225,15 @@ describe('dicom', () => {
 
       assert.equal(result.graphicData.length, 9);
       assert.deepEqual(result.graphicData, [
-        '1.0', '2.0', '3.0', '4.0', '5.0', '6.0', '7.0', '8.0', '9.0'
+        '1.0',
+        '2.0',
+        '3.0',
+        '4.0',
+        '5.0',
+        '6.0',
+        '7.0',
+        '8.0',
+        '9.0'
       ]);
     });
 

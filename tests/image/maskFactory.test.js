@@ -1,7 +1,4 @@
 import {describe, test, assert, vi, afterEach} from 'vitest';
-import {
-  getElementsFromSimpleTagValues
-} from '../../src/dicom/simpleTagValues.js';
 import {getReferencedSeriesUID} from '../../src/dicom/dicomImage.js';
 import {getSegment} from '../../src/dicom/dicomSegment.js';
 import {safeGet, safeGetAll} from '../../src/dicom/dataElement.js';
@@ -26,7 +23,10 @@ import {Spacing} from '../../src/image/spacing.js';
 import {Point3D} from '../../src/math/point.js';
 import * as loggerModule from '../../src/utils/logger.js';
 
-import {generateDataElements} from '../../dev/dicom/dicomGenerator.js';
+import {
+  getStructureElementsList,
+  singleSliceStructure
+} from '../../dev/dicom/dataStructures.js';
 
 import syntheticImgData from '/tests/data/synthetic-img.json';
 import syntheticSegData from '/tests/data/synthetic-seg.json';
@@ -44,13 +44,16 @@ const syntheticData = [...syntheticImgData, ...syntheticSegData];
 // ---------------------------------------------------------------------------
 
 /**
- * Parse synthetic SEG config tags into DICOM data elements.
+ * Generate the DICOM data elements of a synthetic config the way the
+ * synthetic data page does (explicit VR little endian, single slice,
+ * with the default patient, instance ids and date tags).
  *
  * @param {object} config A synthetic-data entry.
  * @returns {Record<string, object>} DICOM data elements.
  */
 function configToElements(config) {
-  return getElementsFromSimpleTagValues(structuredClone(config.tags));
+  return getStructureElementsList(
+    config, '1.2.840.10008.1.2.1', singleSliceStructure)[0];
 }
 
 /**
@@ -60,10 +63,7 @@ function configToElements(config) {
  */
 function buildRefImage() {
   const config = syntheticData.find(c => c.name === 'test-img-00');
-  const tags = config.tags;
-  tags.TransferSyntaxUID = '1.2.840.10008.1.2.1';
-  const genOptions = {pixelGeneratorName: 'string'};
-  const elements = generateDataElements(tags, genOptions)[0];
+  const elements = configToElements(config);
   const buffer = elements['7FE00010'].value;
   const factory = new ImageFactory();
   return factory.create(elements, buffer, 1);
@@ -77,10 +77,7 @@ function buildRefImage() {
  */
 function buildMaskImage(configName) {
   const config = syntheticData.find(c => c.name === configName);
-  const tags = structuredClone(config.tags);
-  tags.TransferSyntaxUID = '1.2.840.10008.1.2.1';
-  const genOptions = {segmentSquares: config.segmentSquares};
-  const elements = generateDataElements(tags, genOptions)[0];
+  const elements = configToElements(config);
   const buffer = elements['7FE00010'].value;
   const factory = new MaskFactory();
   return factory.create(elements, buffer, buildRefImage());
@@ -131,10 +128,7 @@ describe('MaskFactory', () => {
 
   test('create: throws for incomplete per-frame functional groups', () => {
     const config = syntheticData.find(c => c.name === 'test-seg-00');
-    const tags = structuredClone(config.tags);
-    tags.TransferSyntaxUID = '1.2.840.10008.1.2.1';
-    const genOptions = {segmentSquares: config.segmentSquares};
-    const elements = generateDataElements(tags, genOptions)[0];
+    const elements = configToElements(config);
     // remove the FrameContentSequence of the first per-frame item
     const perFrameSq = safeGetAll(elements, '52009230');
     delete perFrameSq[0]['00209111'];
@@ -548,9 +542,10 @@ describe('MaskFactory', () => {
   });
 
   test('toDicom: dwv dimensions without input indices', () => {
-    // test-seg-00 has no DimensionIndexSequence
+    // remove the DimensionIndexSequence of test-seg-00
     const refImage = buildRefImage();
     const image = buildMaskImage('test-seg-00');
+    delete image.getMeta().DimensionIndexSequence;
     const outElements =
       new MaskFactory().toDicom(image, undefined, refImage);
     checkDimensions(outElements, dwvOrgUID, dwvLabels);
@@ -632,9 +627,12 @@ describe('MaskFactory', () => {
   });
 
   test('toDicom: default content label and description', () => {
-    // test-seg-00 has no content label or description
+    // remove the content label and description of test-seg-00
+    const image = buildMaskImage('test-seg-00');
+    delete image.getMeta().ContentLabel;
+    delete image.getMeta().ContentDescription;
     const outElements = new MaskFactory().toDicom(
-      buildMaskImage('test-seg-00'), undefined, buildRefImage());
+      image, undefined, buildRefImage());
     assert.equal(
       safeGet(outElements, '00700080'), 'SEGMENTATION', 'content label');
     // type 2: present, empty
@@ -649,9 +647,11 @@ describe('MaskFactory', () => {
   test('toDicom: instance number and position reference indicator', () => {
     const refImage = buildRefImage();
     // test-img-00 has no position reference indicator, remove the
-    //   generator instance number from test-seg-00
+    //   generator instance number and the position reference
+    //   indicator from test-seg-00
     const noNumberImage = buildMaskImage('test-seg-00');
     delete noNumberImage.getMeta().InstanceNumber;
+    delete noNumberImage.getMeta().PositionReferenceIndicator;
     let outElements =
       new MaskFactory().toDicom(noNumberImage, undefined, refImage);
     assert.equal(
@@ -662,8 +662,10 @@ describe('MaskFactory', () => {
 
     // position reference indicator from the source image
     refImage.getMeta().PositionReferenceIndicator = 'XY';
+    const noPositionRefImage = buildMaskImage('test-seg-00');
+    delete noPositionRefImage.getMeta().PositionReferenceIndicator;
     outElements = new MaskFactory().toDicom(
-      buildMaskImage('test-seg-00'), undefined, refImage);
+      noPositionRefImage, undefined, refImage);
     assert.equal(
       safeGet(outElements, '00201040'), 'XY', 'source position reference');
 
