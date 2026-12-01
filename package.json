@@ -38,10 +38,10 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@microsoft/api-extractor": "^7.59.1",
+    "@napi-rs/canvas": "^1.2.1",
     "@stylistic/eslint-plugin": "^5.10.0",
     "@vitest/coverage-v8": "^5.1.0",
     "benchmark": "^2.1.4",
-    "canvas": "^3.2.3",
     "clean-jsdoc-theme": "^5.2.0",
     "diff": "^9.0.0",
     "diff2html": "^3.4.56",
