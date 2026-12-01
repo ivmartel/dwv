@@ -176,7 +176,8 @@ utilities) and follow its links to the `arch-*.md` pages: `arch-app`
 decompression, image construction, multi-volume data), `arch-layout`
 (stage, layer groups, layers), `arch-view-create` (LUTs and rendering),
 `arch-tools` (tools and commands), `arch-annotations` (annotations vs
-masks, DICOM SR). Read the relevant page before changing a subsystem, and
+masks, DICOM SR), `arch-segmentation` (masks, DICOM SEG and RTSTRUCT).
+Read the relevant page before changing a subsystem, and
 update it when a change makes it outdated.
 
 Conventions to follow when changing code:

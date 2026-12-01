@@ -23,7 +23,8 @@ dwv has two parallel models, both stored alongside regular pixel data in
   {@link MaskSegmentHelper}, which does *not* touch pixels itself: pixel
   edits go through undoable commands. A `MaskImage` owns a
   {@link SegmentCollection} (per segment ROI slice buffers) and an
-  {@link ImageContour} for outline style rendering.
+  {@link ImageContour} for outline style rendering. See
+  [segmentations](/tutorials/arch-segmentation).
 - **Annotations** (DICOM SR or drawing tools, stored in
   `DicomData.annotationGroup`): vector {@link Annotation}s grouped in an
   {@link AnnotationGroup}, rendered by the {@link DrawLayer} using

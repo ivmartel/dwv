@@ -6,6 +6,7 @@ This page is the entry point for the dwv architecture description. See:
 - [View creation](/tutorials/arch-view-create)
 - [Tools](/tutorials/arch-tools)
 - [Annotations](/tutorials/arch-annotations)
+- [Segmentations](/tutorials/arch-segmentation)
 
 Summary:
 
