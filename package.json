@@ -1,6 +1,6 @@
 {
   "name": "dwv",
-  "version": "0.38.0-beta.0",
+  "version": "0.38.0-beta.1",
   "description": "DICOM Web Viewer.",
   "keywords": [
     "DICOM",
@@ -39,7 +39,7 @@
     "@eslint/js": "^10.0.1",
     "@microsoft/api-extractor": "^7.59.1",
     "@napi-rs/canvas": "^1.2.1",
-    "@stylistic/eslint-plugin": "^5.10.0",
+    "@stylistic/eslint-plugin": "^6.0.1",
     "@vitest/coverage-v8": "^5.1.0",
     "benchmark": "^2.1.4",
     "clean-jsdoc-theme": "^5.2.0",

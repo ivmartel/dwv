@@ -12,7 +12,7 @@ import {DataElement} from '../../src/dicom/dataElement.js';
 const TagKeys = {
   GraphicData: '00700022',
   GraphicType: '00700023',
-  ReferencedFrameofReferenceUID: '30060024',
+  ReferencedFrameOfReferenceUID: '30060024',
   FiducialUID: '0070031A'
 };
 
@@ -33,7 +33,7 @@ describe('dicom', () => {
       const coord = new SpatialCoordinate3D();
       assert.isUndefined(coord.graphicData);
       assert.isUndefined(coord.graphicType);
-      assert.isUndefined(coord.referencedFrameofReferenceUID);
+      assert.isUndefined(coord.referencedFrameOfReferenceUID);
       assert.isUndefined(coord.fiducialUID);
     });
 
@@ -101,7 +101,7 @@ describe('dicom', () => {
         const dataElements = {
           [TagKeys.GraphicData]: deGraphicData,
           [TagKeys.GraphicType]: deGraphicType,
-          [TagKeys.ReferencedFrameofReferenceUID]: deFrameUID,
+          [TagKeys.ReferencedFrameOfReferenceUID]: deFrameUID,
           [TagKeys.FiducialUID]: deFiducialUID
         };
 
@@ -116,9 +116,9 @@ describe('dicom', () => {
         if (typeof item.GraphicType !== 'undefined') {
           coord2.graphicType = item.GraphicType;
         }
-        if (typeof item.ReferencedFrameofReferenceUID !== 'undefined') {
-          coord2.referencedFrameofReferenceUID =
-            item.ReferencedFrameofReferenceUID;
+        if (typeof item.ReferencedFrameOfReferenceUID !== 'undefined') {
+          coord2.referencedFrameOfReferenceUID =
+            item.ReferencedFrameOfReferenceUID;
         }
         if (typeof item.FiducialUID !== 'undefined') {
           coord2.fiducialUID = item.FiducialUID;
@@ -127,8 +127,8 @@ describe('dicom', () => {
         // verify round-trip
         assert.deepEqual(coord1.graphicData, coord2.graphicData);
         assert.equal(coord1.graphicType, coord2.graphicType);
-        assert.equal(coord1.referencedFrameofReferenceUID,
-          coord2.referencedFrameofReferenceUID);
+        assert.equal(coord1.referencedFrameOfReferenceUID,
+          coord2.referencedFrameOfReferenceUID);
         assert.equal(coord1.fiducialUID, coord2.fiducialUID);
       }
     );
@@ -157,7 +157,7 @@ describe('dicom', () => {
       const dataElements = {
         [TagKeys.GraphicData]: deGraphicData,
         [TagKeys.GraphicType]: deGraphicType,
-        [TagKeys.ReferencedFrameofReferenceUID]: deFrameUID,
+        [TagKeys.ReferencedFrameOfReferenceUID]: deFrameUID,
         [TagKeys.FiducialUID]: deFiducialUID
       };
 
@@ -165,7 +165,7 @@ describe('dicom', () => {
 
       assert.deepEqual(result.graphicData, ['1.0', '2.0', '3.0']);
       assert.equal(result.graphicType, 'POINT');
-      assert.equal(result.referencedFrameofReferenceUID, '1.2.3.4.5');
+      assert.equal(result.referencedFrameOfReferenceUID, '1.2.3.4.5');
       assert.equal(result.fiducialUID, '1.2.3.4.6');
     });
 
@@ -190,7 +190,7 @@ describe('dicom', () => {
 
       assert.deepEqual(result.graphicData, ['1.0', '2.0', '3.0']);
       assert.equal(result.graphicType, 'POLYLINE');
-      assert.isUndefined(result.referencedFrameofReferenceUID);
+      assert.isUndefined(result.referencedFrameOfReferenceUID);
       assert.isUndefined(result.fiducialUID);
     });
 
@@ -202,7 +202,15 @@ describe('dicom', () => {
     test('multiple', () => {
       const deGraphicData = new DataElement('OD');
       deGraphicData.value = [
-        '1.0', '2.0', '3.0', '4.0', '5.0', '6.0', '7.0', '8.0', '9.0'
+        '1.0',
+        '2.0',
+        '3.0',
+        '4.0',
+        '5.0',
+        '6.0',
+        '7.0',
+        '8.0',
+        '9.0'
       ];
 
       const deGraphicType = new DataElement('CS');
@@ -217,7 +225,15 @@ describe('dicom', () => {
 
       assert.equal(result.graphicData.length, 9);
       assert.deepEqual(result.graphicData, [
-        '1.0', '2.0', '3.0', '4.0', '5.0', '6.0', '7.0', '8.0', '9.0'
+        '1.0',
+        '2.0',
+        '3.0',
+        '4.0',
+        '5.0',
+        '6.0',
+        '7.0',
+        '8.0',
+        '9.0'
       ]);
     });
 
@@ -231,14 +247,14 @@ describe('dicom', () => {
       deFrameUID.value = ['1.2.3.4.5'];
 
       const dataElements = {
-        [TagKeys.ReferencedFrameofReferenceUID]: deFrameUID
+        [TagKeys.ReferencedFrameOfReferenceUID]: deFrameUID
       };
 
       const result = getSpatialCoordinate3D(dataElements);
 
       assert.isUndefined(result.graphicData);
       assert.isUndefined(result.graphicType);
-      assert.equal(result.referencedFrameofReferenceUID, '1.2.3.4.5');
+      assert.equal(result.referencedFrameOfReferenceUID, '1.2.3.4.5');
       assert.isUndefined(result.fiducialUID);
     });
 
@@ -259,7 +275,7 @@ describe('dicom', () => {
 
       assert.isUndefined(result.graphicData);
       assert.isUndefined(result.graphicType);
-      assert.isUndefined(result.referencedFrameofReferenceUID);
+      assert.isUndefined(result.referencedFrameOfReferenceUID);
       assert.equal(result.fiducialUID, '1.2.3.4.6');
     });
 
@@ -273,7 +289,7 @@ describe('dicom', () => {
 
       assert.isUndefined(result.graphicData);
       assert.isUndefined(result.graphicType);
-      assert.isUndefined(result.referencedFrameofReferenceUID);
+      assert.isUndefined(result.referencedFrameOfReferenceUID);
       assert.isUndefined(result.fiducialUID);
     });
 
@@ -308,14 +324,14 @@ describe('dicom', () => {
       const coord = new SpatialCoordinate3D();
       coord.graphicData = ['1.0', '2.0', '3.0'];
       coord.graphicType = 'POINT';
-      coord.referencedFrameofReferenceUID = '1.2.3.4.5';
+      coord.referencedFrameOfReferenceUID = '1.2.3.4.5';
       coord.fiducialUID = '1.2.3.4.6';
 
       const item = getDicomSpatialCoordinate3DItem(coord);
 
       assert.deepEqual(item.GraphicData, ['1.0', '2.0', '3.0']);
       assert.equal(item.GraphicType, 'POINT');
-      assert.equal(item.ReferencedFrameofReferenceUID, '1.2.3.4.5');
+      assert.equal(item.ReferencedFrameOfReferenceUID, '1.2.3.4.5');
       assert.equal(item.FiducialUID, '1.2.3.4.6');
     });
 
@@ -333,7 +349,7 @@ describe('dicom', () => {
 
       assert.deepEqual(item.GraphicData, ['1.0', '2.0', '3.0']);
       assert.equal(item.GraphicType, 'POLYLINE');
-      assert.isUndefined(item.ReferencedFrameofReferenceUID);
+      assert.isUndefined(item.ReferencedFrameOfReferenceUID);
       assert.isUndefined(item.FiducialUID);
     });
 
@@ -351,7 +367,7 @@ describe('dicom', () => {
 
       assert.isUndefined(item.GraphicData);
       assert.equal(item.GraphicType, 'POINT');
-      assert.isUndefined(item.ReferencedFrameofReferenceUID);
+      assert.isUndefined(item.ReferencedFrameOfReferenceUID);
       assert.equal(item.FiducialUID, '1.2.3.4.6');
     });
 

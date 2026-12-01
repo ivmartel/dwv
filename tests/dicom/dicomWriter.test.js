@@ -17,10 +17,11 @@ import {
   dictionary,
   transferSyntaxKeywords
 } from '../../src/dicom/dictionary.js';
+import {generateSliceBuffers} from '../../dev/dicom/dicomGenerator.js';
 import {
-  generateDataElements,
-  generateSliceBuffers
-} from '../../dev/dicom/dicomGenerator.js';
+  getStructureElementsList,
+  singleSliceStructure
+} from '../../dev/dicom/dataStructures.js';
 import {b64urlToArrayBuffer} from './utils.js';
 
 /**
@@ -34,13 +35,15 @@ import syntheticImgData from '/tests/data/synthetic-img.json';
 import syntheticSegData from '/tests/data/synthetic-seg.json';
 import syntheticRtssData from '/tests/data/synthetic-rtss.json';
 import syntheticKosData from '/tests/data/synthetic-kos.json';
+import syntheticSrData from '/tests/data/synthetic-sr.json';
 
 // this suite iterates over all synthetic entries regardless of modality
 const syntheticData = [
   ...syntheticImgData,
   ...syntheticSegData,
   ...syntheticRtssData,
-  ...syntheticKosData
+  ...syntheticKosData,
+  ...syntheticSrData
 ];
 
 /**
@@ -55,27 +58,21 @@ describe('dicom', () => {
    * @function module:tests/dicom~getuid
    */
   test('getUID', () => {
-    // check size
-    const uid00 = getUID('mytag');
-    assert.ok(uid00.length <= 64, 'uid length #0');
-    const uid01 = getUID('mysuperlongtagthatneverfinishes');
-    assert.ok(uid01.length <= 64, 'uid length #1');
+    // UUID derived UID: 2.25 root and 39 digits without leading zero
+    const uid = getUID();
+    assert.match(uid, /^2\.25\.[1-9]\d{38}$/, 'uid format');
+    assert.equal(uid.length, 44, 'uid length');
 
-    // consecutive for same tag are different
-    const uid10 = getUID('mytag');
-    const uid11 = getUID('mytag');
-    assert.notEqual(uid10, uid11, 'Consecutive getUID');
+    // consecutive are different
+    assert.notEqual(getUID(), getUID(), 'consecutive getUID');
 
-    // groups do not start with 0
-    const parts = uid10.split('.');
-    let count = 0;
-    for (let i = 0; i < parts.length; ++i) {
-      const part = parts[i];
-      if (part[0] === '0' && part.length !== 1) {
-        ++count;
-      }
+    // no duplicates in a batch
+    const nUids = 10000;
+    const uids = new Set();
+    for (let i = 0; i < nUids; ++i) {
+      uids.add(getUID());
     }
-    assert.ok(count === 0, 'Zero at start of part');
+    assert.equal(uids.size, nUids, 'no duplicates');
   });
 
   /**
@@ -144,16 +141,20 @@ describe('dicom', () => {
       // rules with different levels: tag key and group key
       const rules = {
         default: {
-          action: 'copy', value: null
+          action: 'copy',
+          value: null
         },
         '00100010': {
-          action: 'replace', value: patientsNameAnonymised
+          action: 'replace',
+          value: patientsNameAnonymised
         },
         '00100020': {
-          action: 'replace', value: patientsIdAnonymised
+          action: 'replace',
+          value: patientsIdAnonymised
         },
         '0010': {
-          action: 'remove', value: null
+          action: 'remove',
+          value: null
         }
       };
 
@@ -649,7 +650,8 @@ describe('dicom', () => {
     const rules = {
       default: {action: WriterRuleActions.copy, value: null},
       '00100010': {
-        action: WriterRuleActions.replace, value: 'anonymise-name'
+        action: WriterRuleActions.replace,
+        value: 'anonymise-name'
       },
       '00100020': {action: WriterRuleActions.clear, value: null},
       '0010': {action: WriterRuleActions.remove, value: null}
@@ -694,21 +696,26 @@ describe('dicom', () => {
       // rule with tag keys and non existing tag
       const rules = {
         default: {
-          action: 'copy', value: null
+          action: 'copy',
+          value: null
         },
         '00104000': {
-          action: 'replace', value: patientComments
+          action: 'replace',
+          value: patientComments
         },
         // IssuerOfPatientID
         '00100021': {
-          action: 'replace', value: issuerOfPatientID
+          action: 'replace',
+          value: issuerOfPatientID
         },
         // PatientBirthDateInAlternativeCalendar
         '00100033': {
-          action: 'replace', value: null
+          action: 'replace',
+          value: null
         },
         BADKEY00: {
-          action: 'replace', value: ''
+          action: 'replace',
+          value: ''
         }
       };
 
@@ -842,14 +849,8 @@ describe('dicom', () => {
         useUnVrForPrivateSq = config.useUnVrForPrivateSq;
       }
     }
-    // pass tags clone to avoid modifications (for ex by padElement)
-    const jsonTags = structuredClone(config.tags);
-
-    // generate buffer
-    const genOptions = {};
-    if (typeof config.segmentSquares !== 'undefined') {
-      genOptions.segmentSquares = config.segmentSquares;
-    }
+    // generate the data elements the way the synthetic data page does
+    // (default patient tags, instance ids and dates, not in the configs)
     const writerOptions = {useUnVrForPrivateSq};
     if (typeof writerRules !== 'undefined') {
       writerOptions.writerRules = writerRules;
@@ -858,8 +859,8 @@ describe('dicom', () => {
     let dicomBuffer;
     try {
       // data elements
-      const dataElementsList = generateDataElements(
-        jsonTags, genOptions
+      const dataElementsList = getStructureElementsList(
+        config, config.tags.TransferSyntaxUID, singleSliceStructure
       );
       // buffer (only one)
       dicomBuffer = generateSliceBuffers(
@@ -911,19 +912,24 @@ describe('dicom', () => {
     return {
       rules: translateWriterRules({
         default: {
-          action: 'copy', value: null
+          action: 'copy',
+          value: null
         },
         OtherPatientNames: {
-          action: 'remove', value: null
+          action: 'remove',
+          value: null
         },
         PatientID: {
-          action: 'clear', value: null
+          action: 'clear',
+          value: null
         },
         PatientName: {
-          action: 'replace', value: result.tags.PatientName
+          action: 'replace',
+          value: result.tags.PatientName
         },
         ReferringPhysicianName: {
-          action: 'replace', value: result.tags.ReferringPhysicianName
+          action: 'replace',
+          value: result.tags.ReferringPhysicianName
         },
         ReferringPhysicianIdentificationSequence: {
           action: 'replace',
@@ -1081,6 +1087,52 @@ describe('dicom', () => {
       'pixel spacing value 0');
     assert.equal(Number(tags['00280030'].value[1]), 12.5,
       'pixel spacing value 1');
+  });
+
+  /**
+   * Tests for {@link DicomWriter} and {@link DicomParser} float
+   *   'O*' VRs (OF, OD).
+   *
+   * @function module:tests/dicom~writeReadFloatOtherVr
+   */
+  test('Write-read OF and OD', () => {
+    const ofValues = [1.5, -2.25, 3.125, 1e-3];
+    const odValues = [1.5, -2.25, 1 / 3];
+
+    const syntaxes = [
+      transferSyntaxKeywords.ExplicitVRLittleEndian,
+      transferSyntaxKeywords.ImplicitVRLittleEndian,
+      transferSyntaxKeywords.ExplicitVRBigEndian
+    ];
+    for (const syntax of syntaxes) {
+      const parser = new DicomParser();
+      parser.parse(b64urlToArrayBuffer(dwvTestAnonymise));
+      const elements = parser.getDicomElements();
+      elements['00020010'].value = [syntax];
+      // PointCoordinatesData (OF)
+      const pointCoords = new DataElement('OF');
+      pointCoords.tag = getTagFromKey('00660016');
+      pointCoords.value = new Float32Array(ofValues);
+      elements['00660016'] = pointCoords;
+      // DoublePointCoordinatesData (OD), as a number array
+      const doublePointCoords = new DataElement('OD');
+      doublePointCoords.tag = getTagFromKey('00660022');
+      doublePointCoords.value = odValues;
+      elements['00660022'] = doublePointCoords;
+
+      const newParser = new DicomParser();
+      newParser.parse(new DicomWriter().getBuffer(elements));
+      const tags = newParser.getDicomElements();
+
+      const ofRead = tags['00660016'].value;
+      assert.ok(ofRead instanceof Float32Array, `OF type (${syntax})`);
+      assert.deepEqual(Array.from(ofRead), Array.from(pointCoords.value),
+        `OF values (${syntax})`);
+      const odRead = tags['00660022'].value;
+      assert.ok(odRead instanceof Float64Array, `OD type (${syntax})`);
+      assert.deepEqual(Array.from(odRead), odValues,
+        `OD values (${syntax})`);
+    }
   });
 
 });

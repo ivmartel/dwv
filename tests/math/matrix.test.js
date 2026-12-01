@@ -22,7 +22,7 @@ describe('math', () => {
   test('Matrix33 class', () => {
     const m0 = new getIdentityMat33();
     const m1 = new getIdentityMat33();
-    /* eslint-disable @stylistic/js/array-element-newline */
+    /* eslint-disable @stylistic/js/list-style */
     const m2 = new Matrix33([
       1, 2, 3,
       4, 5, 6,
@@ -38,7 +38,7 @@ describe('math', () => {
       4.002, 5.002, 6.002,
       7.002, 8.002, 9.002
     ]);
-    /* eslint-enable @stylistic/js/array-element-newline */
+    /* eslint-enable @stylistic/js/list-style */
 
     // equals
     assert.equal(m0.equals(m1), true, 'equals true');
@@ -63,13 +63,13 @@ describe('math', () => {
    * @function module:tests/math~matrix33ToString
    */
   test('Matrix33 tostring', () => {
-    /* eslint-disable @stylistic/js/array-element-newline */
+    /* eslint-disable @stylistic/js/list-style */
     const m0 = new Matrix33([
       1, 2, 3,
       4, 5, 6,
       7, 8, 9
     ]);
-    /* eslint-enable @stylistic/js/array-element-newline */
+    /* eslint-enable @stylistic/js/list-style */
     const str0 = '[1, 2, 3, \n 4, 5, 6, \n 7, 8, 9]';
     assert.equal(m0.toString(), str0, 'Matrix toString');
   });
@@ -93,9 +93,7 @@ describe('math', () => {
     assert.ok(id.multiplyIndex3D(i00).equals(resI00), 'id multiply index');
 
     // zero
-    const m00 = new Matrix33([
-      0, 0, 0, 0, 0, 0, 0, 0, 0
-    ]);
+    const m00 = new Matrix33([0, 0, 0, 0, 0, 0, 0, 0, 0]);
     const resArr01 = [0, 0, 0];
     assert.deepEqual(m00.multiplyArray3D(arr00), resArr01,
       'zero multiply array');
@@ -107,9 +105,7 @@ describe('math', () => {
     assert.ok(m00.multiplyIndex3D(i01).equals(resI01), 'zero multiply index');
 
     // test #10
-    const m10 = new Matrix33([
-      1, 2, 3, 4, 5, 6, 7, 8, 9
-    ]);
+    const m10 = new Matrix33([1, 2, 3, 4, 5, 6, 7, 8, 9]);
     const resArr10 = [14, 32, 50];
     assert.deepEqual(m10.multiplyArray3D(arr00), resArr10,
       'multiply array #10');
@@ -133,23 +129,15 @@ describe('math', () => {
     assert.ok(idid.equals(id), 'multiply id');
 
     // zero
-    const m00 = new Matrix33([
-      0, 0, 0, 0, 0, 0, 0, 0, 0
-    ]);
+    const m00 = new Matrix33([0, 0, 0, 0, 0, 0, 0, 0, 0]);
     const m00id = m00.multiply(id);
     assert.ok(m00id.equals(m00), 'multiply #0');
 
     // test #10
-    const m10 = new Matrix33([
-      1, 2, 3, 4, 5, 6, 7, 8, 9
-    ]);
-    const m11 = new Matrix33([
-      2, 3, 4, 5, 6, 7, 8, 9, 10
-    ]);
+    const m10 = new Matrix33([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    const m11 = new Matrix33([2, 3, 4, 5, 6, 7, 8, 9, 10]);
     const m10m11 = m10.multiply(m11);
-    const res10 = new Matrix33([
-      36, 42, 48, 81, 96, 111, 126, 150, 174
-    ]);
+    const res10 = new Matrix33([36, 42, 48, 81, 96, 111, 126, 150, 174]);
     assert.ok(m10m11.equals(res10), 'multiply #1');
   });
 
@@ -169,9 +157,7 @@ describe('math', () => {
     assert.ok(invinvid.equals(id), 'inverse id twice');
 
     // test #10
-    const m10 = new Matrix33([
-      1, 4, 5, 7, 2, 6, 8, 9, 3
-    ]);
+    const m10 = new Matrix33([1, 4, 5, 7, 2, 6, 8, 9, 3]);
     const invm10 = m10.getInverse();
     const res10 = new Matrix33([
       -48 / 295,
@@ -197,12 +183,8 @@ describe('math', () => {
    * @function module:tests/math~matrix33Abs
    */
   test('Matrix33 abs', () => {
-    const m00 = new Matrix33([
-      -1, -2, -3, -4, -5, -6, -7, -8, -9
-    ]);
-    const theo00 = new Matrix33([
-      1, 2, 3, 4, 5, 6, 7, 8, 9
-    ]);
+    const m00 = new Matrix33([-1, -2, -3, -4, -5, -6, -7, -8, -9]);
+    const theo00 = new Matrix33([1, 2, 3, 4, 5, 6, 7, 8, 9]);
     assert.ok(m00.getAbs().equals(theo00), 'Matrix33 abs');
   });
 
@@ -213,21 +195,13 @@ describe('math', () => {
    */
   test('Matrix33 asOneAndZeros', () => {
     // test #00
-    const m00 = new Matrix33([
-      1, 2, 3, 4, 5, 6, 7, 8, 9
-    ]);
-    const theo00 = new Matrix33([
-      0, 0, 1, 0, 0, 1, 0, 0, 1
-    ]);
+    const m00 = new Matrix33([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    const theo00 = new Matrix33([0, 0, 1, 0, 0, 1, 0, 0, 1]);
     assert.ok(m00.asOneAndZeros().equals(theo00), 'Matrix33 asOneAndZeros #00');
 
     // test #01
-    const m01 = new Matrix33([
-      3, 2, 1, 100, 99, 98, 5.5, 5.6, 5.4
-    ]);
-    const theo01 = new Matrix33([
-      1, 0, 0, 1, 0, 0, 0, 1, 0
-    ]);
+    const m01 = new Matrix33([3, 2, 1, 100, 99, 98, 5.5, 5.6, 5.4]);
+    const theo01 = new Matrix33([1, 0, 0, 1, 0, 0, 0, 1, 0]);
     assert.ok(m01.asOneAndZeros().equals(theo01), 'Matrix33 asOneAndZeros #01');
   });
 
@@ -239,9 +213,7 @@ describe('math', () => {
   test('Matrix33 factories', () => {
     // test #00
     const m00 = getIdentityMat33();
-    const theo00 = new Matrix33([
-      1, 0, 0, 0, 1, 0, 0, 0, 1
-    ]);
+    const theo00 = new Matrix33([1, 0, 0, 0, 1, 0, 0, 0, 1]);
     assert.ok(m00.equals(theo00), 'Matrix33 factory id');
 
     assert.ok(isIdentityMat33(m00), 'Matrix33 factory id isIdentity');

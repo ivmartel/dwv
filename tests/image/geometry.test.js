@@ -55,7 +55,9 @@ describe('image', () => {
       const index = new Index(testData0[i].vals);
 
       const theoPoint = new Point([
-        testData0[i].vals[0], testData0[i].vals[1], testData0[i].vals[2]
+        testData0[i].vals[0],
+        testData0[i].vals[1],
+        testData0[i].vals[2]
       ]);
       const resPoint = imgGeometry0.indexToWorld(index);
       assert.ok(theoPoint.equals(resPoint), `indexToWorld #0-${i}`);
@@ -93,7 +95,9 @@ describe('image', () => {
       const index = new Index(testData1[i].vals);
 
       const theoPoint = new Point([
-        testData1[i].pvals[0], testData1[i].pvals[1], testData1[i].pvals[2]
+        testData1[i].pvals[0],
+        testData1[i].pvals[1],
+        testData1[i].pvals[2]
       ]);
       const resPoint = imgGeometry1.indexToWorld(index);
       assert.ok(theoPoint.equals(resPoint), `indexToWorld #1-${i}`);
@@ -160,6 +164,63 @@ describe('image', () => {
     // null/undefined are not similar
     assert.notOk(geom.isSimilar(null), 'null is not similar');
     assert.notOk(geom.isSimilar(undefined), 'undefined is not similar');
+  });
+
+  /**
+   * Tests for {@link Geometry#intersects}.
+   *
+   * @function module:tests/image~geometryIntersects
+   */
+  test('Geometry intersects', () => {
+    const spacing = new Spacing([1, 1, 1]);
+    const getOrigins = (z0, nSlices) => {
+      const origins = [];
+      for (let k = 0; k < nSlices; ++k) {
+        origins.push(new Point3D(0, 0, z0 + k));
+      }
+      return origins;
+    };
+    // base: 4x4x10, slices at z 0 to 9
+    const base = new Geometry(
+      getOrigins(0, 10), new Size([4, 4, 10]), spacing);
+
+    // itself
+    assert.ok(base.intersects(base), 'intersects itself');
+    // sub volume
+    const sub = new Geometry(
+      getOrigins(3, 2), new Size([4, 4, 2]), spacing);
+    assert.ok(base.intersects(sub), 'intersects sub volume');
+    assert.ok(sub.intersects(base), 'sub volume intersects');
+    // single slice inside
+    const single = new Geometry(
+      getOrigins(5, 1), new Size([4, 4, 1]), spacing);
+    assert.ok(base.intersects(single), 'intersects single slice');
+    // partial overlap along the slice axis
+    const partial = new Geometry(
+      getOrigins(8, 5), new Size([4, 4, 5]), spacing);
+    assert.ok(base.intersects(partial), 'intersects partial overlap');
+
+    // after the last slice: only touches
+    const after = new Geometry(
+      getOrigins(10, 5), new Size([4, 4, 5]), spacing);
+    assert.notOk(base.intersects(after), 'touching slices');
+    assert.notOk(after.intersects(base), 'touching slices (inverse)');
+    // far along the slice axis
+    const far = new Geometry(
+      getOrigins(50, 5), new Size([4, 4, 5]), spacing);
+    assert.notOk(base.intersects(far), 'far slices');
+    // same slice but shifted in plane
+    const shifted = new Geometry(
+      [new Point3D(10, 0, 0)], new Size([4, 4, 1]), spacing);
+    assert.notOk(base.intersects(shifted), 'in plane shift');
+
+    // other orientation, crossing the base
+    const crossing = new Geometry(
+      [new Point3D(1, 0, 0)],
+      new Size([4, 10, 1]),
+      spacing,
+      new Matrix33([0, 0, 1, 1, 0, 0, 0, 1, 0]));
+    assert.ok(base.intersects(crossing), 'crossing orientation');
   });
 
   /**
@@ -843,7 +904,9 @@ describe('image', () => {
     // orientation's normal (3rd column) - not necessarily along raw
     // world Z, X or Y taken alone
     const normal = [
-      orientation.get(0, 2), orientation.get(1, 2), orientation.get(2, 2)
+      orientation.get(0, 2),
+      orientation.get(1, 2),
+      orientation.get(2, 2)
     ];
     const projectOnNormal = (point) => point.getX() * normal[0] +
       point.getY() * normal[1] + point.getZ() * normal[2];

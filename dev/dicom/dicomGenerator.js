@@ -9,7 +9,8 @@ import {
   getElementsFromSimpleTagValues
 } from '../../src/dicom/simpleTagValues.js';
 import {
-  DicomWriter
+  DicomWriter,
+  getUID
 } from '../../src/dicom/dicomWriter.js';
 import {transferSyntaxKeywords} from '../../src/dicom/dictionary.js';
 
@@ -379,7 +380,7 @@ export function getImageDataData(image) {
 export function isImageModality(modality) {
   let res = false;
   if (typeof modality !== 'undefined') {
-    res = modality !== 'KO' && modality !== 'RTSTRUCT';
+    res = modality !== 'KO' && modality !== 'RTSTRUCT' && modality !== 'SR';
   }
   return res;
 }
@@ -490,7 +491,13 @@ function generateSingleFileDataElements(tags0, genOptions) {
     };
 
   } else {
-    tags.ImagePositionPatient = getIpp(genOptions.sliceNumber);
+    // non image data (for ex RTSTRUCT) has no position and enhanced
+    //   multi-frame data (for ex SEG) holds the positions in its
+    //   per-frame functional groups, a top level one is not in their IOD
+    if (isImageModality(tags.Modality) &&
+      typeof tags.PerFrameFunctionalGroupsSequence === 'undefined') {
+      tags.ImagePositionPatient = getIpp(genOptions.sliceNumber);
+    }
     if (typeof genOptions.frameNumber !== 'undefined' &&
       typeof genOptions.numberOfFrames !== 'undefined' &&
       genOptions.numberOfFrames > 1
@@ -618,13 +625,17 @@ export function zipBuffers(
 }
 
 /**
- * Add dates to input tags.
+ * Add a date and time to input tags if not present:
+ * study, series and content date and time (structure set date and
+ * time for an RTSTRUCT).
  *
  * @param {Record<string, SimpleTagValue>} tags The tags.
+ * @param {Date} [now] Optional date to use, defaults to the current date.
  */
-export function addDates(tags) {
-  // set study date
-  const now = new Date();
+export function addDates(tags, now) {
+  if (typeof now === 'undefined') {
+    now = new Date();
+  }
   const dateStr = now.getFullYear().toString() +
     (now.getMonth() + 1).toString().padStart(2, '0') +
     now.getDate().toString().padStart(2, '0');
@@ -640,11 +651,86 @@ export function addDates(tags) {
     tags.StudyTime = timeStr;
   }
 
-  // study
+  // series
   if (typeof tags.SeriesDate === 'undefined') {
     tags.SeriesDate = dateStr;
   }
   if (typeof tags.SeriesTime === 'undefined') {
     tags.SeriesTime = timeStr;
+  }
+
+  // content: an RT structure set has no content date and time,
+  //   its own date and time are in the Structure Set Module
+  // https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_C.8.8.5.html
+  if (tags.Modality === 'RTSTRUCT') {
+    if (typeof tags.StructureSetDate === 'undefined') {
+      tags.StructureSetDate = dateStr;
+    }
+    if (typeof tags.StructureSetTime === 'undefined') {
+      tags.StructureSetTime = timeStr;
+    }
+  } else {
+    if (typeof tags.ContentDate === 'undefined') {
+      tags.ContentDate = dateStr;
+    }
+    if (typeof tags.ContentTime === 'undefined') {
+      tags.ContentTime = timeStr;
+    }
+  }
+}
+
+/**
+ * Default patient related tags: patient names, id, birth date and sex
+ * from the Patient Module
+ * {@link https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_C.7.html#sect_C.7.1.1},
+ * and the referring physician name from the General Study Module
+ * {@link https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_C.7.2.html#sect_C.7.2.1}.
+ */
+export const defaultPatientInfo = {
+  PatientName: 'dwv^PatientName',
+  PatientID: '0123456',
+  PatientBirthDate: '19700101',
+  PatientSex: 'O',
+  OtherPatientNames: 'dwv^PatientOtherName',
+  ReferringPhysicianName: 'dwv^ReferringPhysicianName'
+};
+
+/**
+ * Add default patient related tags to input tags if not present.
+ *
+ * @param {Record<string, SimpleTagValue>} tags The tags.
+ */
+export function addPatientInfo(tags) {
+  for (const [name, value] of Object.entries(defaultPatientInfo)) {
+    if (typeof tags[name] === 'undefined') {
+      tags[name] = value;
+    }
+  }
+}
+
+/**
+ * Add default instance identifiers to input tags if not present:
+ * a StudyID, a SeriesNumber, a new SOPInstanceUID and
+ * a MediaStorageSOPInstanceUID equal to it, and a MediaStorageSOPClassUID
+ * equal to the SOPClassUID.
+ *
+ * @param {Record<string, SimpleTagValue>} tags The tags.
+ */
+export function addInstanceIds(tags) {
+  if (typeof tags.StudyID === 'undefined') {
+    tags.StudyID = '1';
+  }
+  if (typeof tags.SeriesNumber === 'undefined') {
+    tags.SeriesNumber = 1;
+  }
+  if (typeof tags.SOPInstanceUID === 'undefined') {
+    tags.SOPInstanceUID = getUID();
+  }
+  if (typeof tags.MediaStorageSOPInstanceUID === 'undefined') {
+    tags.MediaStorageSOPInstanceUID = tags.SOPInstanceUID;
+  }
+  if (typeof tags.MediaStorageSOPClassUID === 'undefined' &&
+    typeof tags.SOPClassUID !== 'undefined') {
+    tags.MediaStorageSOPClassUID = tags.SOPClassUID;
   }
 }

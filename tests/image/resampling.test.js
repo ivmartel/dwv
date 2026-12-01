@@ -24,7 +24,7 @@ describe('image', () => {
    * @function module:tests/image~resamplingfilterClass
    */
   test('ResamplingFilter class', () => {
-    /* eslint-disable @stylistic/js/array-element-newline */
+    /* eslint-disable @stylistic/js/list-style */
     const resamplingFilter = new ResamplingFilter();
 
     const imgSize0 = new Size([3, 3, 2]);
@@ -375,7 +375,7 @@ describe('image', () => {
       'Expected 90° 4D resampled geometry to match expected geometry'
     );
 
-    /* eslint-enable @stylistic/js/array-element-newline */
+    /* eslint-enable @stylistic/js/list-style */
   });
 
   /**

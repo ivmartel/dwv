@@ -24,7 +24,7 @@ import {Image} from '../../src/image/image.js';
 
 describe('image', () => {
 
-  /* eslint-disable @stylistic/js/array-element-newline */
+  /* eslint-disable @stylistic/js/list-style */
   const dataIterator0 = {
     ncols: 3,
     nrows: 2,
@@ -160,7 +160,7 @@ describe('image', () => {
       [5, 15, 25, 35, 2, 12, 22, 32]
     ]
   };
-  /* eslint-enable @stylistic/js/array-element-newline */
+  /* eslint-enable @stylistic/js/list-style */
 
   /**
    * Run an input iterator and store values.
@@ -486,7 +486,9 @@ describe('image', () => {
     const testData0 = dataIterator0;
 
     const imgSize00 = new Size([
-      testData0.ncols, testData0.nrows, 1
+      testData0.ncols,
+      testData0.nrows,
+      1
     ]);
     const imgSpacing0 = new Spacing([1, 1, 1]);
     const imgOrigin0 = new Point3D(0, 0, 0);
@@ -512,13 +514,13 @@ describe('image', () => {
     viewOrientation = getIdentityMat33();
     checkIterator(getAxIter(viewOrientation), testData0.valuesAx, 'axial');
     // axial: yxz
-    /* eslint-disable @stylistic/js/array-element-newline */
+    /* eslint-disable @stylistic/js/list-style */
     viewOrientation = new Matrix33([
       0, 1, 0,
       1, 0, 0,
       0, 0, 1
     ]);
-    /* eslint-enable @stylistic/js/array-element-newline */
+    /* eslint-enable @stylistic/js/list-style */
     checkIterator(getAxIter(viewOrientation), testData0.valuesAx2, 'axial2');
 
     // coronal
@@ -534,13 +536,13 @@ describe('image', () => {
     viewOrientation = getMatrixFromName('coronal');
     checkIterator(getCoroIter(viewOrientation), testData0.valuesCo, 'coronal');
     // coronal: zxy
-    /* eslint-disable @stylistic/js/array-element-newline */
+    /* eslint-disable @stylistic/js/list-style */
     viewOrientation = new Matrix33([
       0, 1, 0,
       0, 0, 1,
       1, 0, 0
     ]);
-    /* eslint-enable @stylistic/js/array-element-newline */
+    /* eslint-enable @stylistic/js/list-style */
     checkIterator(getCoroIter(viewOrientation), testData0.valuesCo2,
       'coronal2');
 
@@ -557,13 +559,13 @@ describe('image', () => {
     viewOrientation = getMatrixFromName('sagittal');
     checkIterator(getSagIter(viewOrientation), testData0.valuesSa, 'sagittal');
     // sagittal: zyx
-    /* eslint-disable @stylistic/js/array-element-newline */
+    /* eslint-disable @stylistic/js/list-style */
     viewOrientation = new Matrix33([
       0, 0, 1,
       0, 1, 0,
       1, 0, 0
     ]);
-    /* eslint-enable @stylistic/js/array-element-newline */
+    /* eslint-enable @stylistic/js/list-style */
     checkIterator(getSagIter(viewOrientation), testData0.valuesSa2,
       'sagittal2');
   });
