@@ -763,6 +763,7 @@ class Image_2 extends EventTarget {
     getValue(i: number, j: number, k: number, f?: number): number;
     getValueAtIndex(index: Index): number;
     getValueAtOffset(offset: number): number;
+    getVolumeIndexForImageUid(uid: string): number | undefined;
     hasValues(values: any[]): boolean[];
     includesImageUid(uid: string): boolean;
     isConstantRSI(): boolean;

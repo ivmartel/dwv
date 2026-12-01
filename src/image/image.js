@@ -362,6 +362,27 @@ export class Image extends EventTarget {
   }
 
   /**
+   * Get the volume index (4th dimension) of the image with the input UID.
+   * An image with a single UID for all its slices returns 0.
+   *
+   * @param {string} uid The image UID (SOP Instance UID).
+   * @returns {number|undefined} The volume index, undefined if the
+   *   UID is not part of this image.
+   */
+  getVolumeIndexForImageUid(uid) {
+    let volumeIndex;
+    const uidIndex = this.#imageUids.indexOf(uid);
+    if (uidIndex !== -1) {
+      // the uid index is a secondary offset (slice and above),
+      // divide it by the number of slices of a volume
+      const size = this.#geometry.getSize();
+      const numberOfSlices = size.length() > 2 ? size.get(2) : 1;
+      volumeIndex = Math.floor(uidIndex / numberOfSlices);
+    }
+    return volumeIndex;
+  }
+
+  /**
    * Check if the image includes an UID.
    *
    * @param {string} uid The UID.
