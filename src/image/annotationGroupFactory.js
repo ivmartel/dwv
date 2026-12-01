@@ -183,6 +183,16 @@ function isPatientCoordinates(obj) {
  */
 
 /**
+ * Geometry items of a read measurement group.
+ *
+ * @typedef {object} ReadGeometry
+ * @property {DicomSRContent} shape The shape item, the long axis
+ *   for a bidimensional measurement.
+ * @property {DicomSRContent} [shortAxis] The short axis item of a
+ *   bidimensional measurement.
+ */
+
+/**
  * Get the geometry to write of an annotation: from its math shape, or
  * from its patient geometry if it was read from a SCOORD3D and has not
  * been set on a view plane.
@@ -882,8 +892,7 @@ export class AnnotationGroupFactory {
    * - TID 1501: a group level scoord (row 10c).
    *
    * @param {DicomSRContent} group The measurement group.
-   * @returns {{shape: DicomSRContent, shortAxis?: DicomSRContent}|undefined}
-   *   The geometry items.
+   * @returns {ReadGeometry|undefined} The geometry items.
    */
   #getGroupGeometry(group) {
     const items = group.contentSequence;
