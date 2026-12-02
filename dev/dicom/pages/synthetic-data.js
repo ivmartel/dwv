@@ -5,9 +5,24 @@ import {
 import {
   dataStructures,
   getStructureBuffers,
+  getStructureElementsList,
   getStructureNumberOfFiles,
   singleSliceStructure
 } from '../dataStructures.js';
+
+/**
+ * Structures of the referenced image of the SR variants: besides the
+ * single slice one, each SR is also generated for a multi-slice
+ * (one file per slice), a multi-frame (one file, one frame per
+ * slice) and a multi-volume multi-frame (one file, one frame per
+ * slice and volume) referenced image, see
+ * {@link getStructureSrConfig}.
+ */
+const srReferenceStructures = [
+  dataStructures.multipleSingleSlice,
+  dataStructures.multiframeMultiSlice,
+  dataStructures.multiframeMultiVolume
+];
 
 /**
  * Setup.
@@ -152,16 +167,16 @@ function getReferencedSeriesUid(config) {
 }
 
 /**
- * Get the single slice buffers of the image referenced by a derived
+ * Get the configuration of the image referenced by a derived
  * data (SEG, RTSTRUCT or SR) configuration.
  *
  * @param {object} config The data configuration.
  * @param {Array} configs The list of configurations to search the
  *   referenced image in.
- * @returns {ArrayBuffer[]|undefined} The buffers of the referenced
+ * @returns {object|undefined} The configuration of the referenced
  *   image, undefined if not found or not derived data.
  */
-function getReferencedBuffers(config, configs) {
+function getReferencedConfig(config, configs) {
   const refUid = getReferencedSeriesUid(config);
   if (typeof refUid === 'undefined') {
     return undefined;
@@ -171,16 +186,204 @@ function getReferencedBuffers(config, configs) {
     item.tags.SeriesInstanceUID === refUid);
   if (typeof refConfig === 'undefined') {
     console.warn(`No referenced image for ${config.name}`);
+  }
+  return refConfig;
+}
+
+/**
+ * Get the buffers of an image configuration for a given structure.
+ *
+ * @param {object} config The image configuration.
+ * @param {object} structure The data structure, see
+ *   {@link singleSliceStructure} and {@link dataStructures}.
+ * @returns {ArrayBuffer[]|undefined} The buffers, undefined if the
+ *   config is undefined or in case of error.
+ */
+function getImageBuffers(config, structure) {
+  if (typeof config === 'undefined') {
     return undefined;
   }
   let res;
   try {
     res = getStructureBuffers(
-      refConfig, refConfig.tags.TransferSyntaxUID, singleSliceStructure);
+      config, config.tags.TransferSyntaxUID, structure);
   } catch (error) {
-    console.log('data:', refConfig.name);
+    console.log('data:', config.name);
     console.error(error);
   }
+  return res;
+}
+
+/**
+ * Get the image references of an image configuration for a given
+ * structure: one per file or per frame, in file then frame order.
+ *
+ * @param {object} config The image configuration.
+ * @param {object} structure The data structure, see
+ *   {@link dataStructures}.
+ * @returns {object[]} The list of references as
+ *   {sopClassUid, sopInstanceUid, frameNumber, position}, with
+ *   a 1-based frame number for multi-frame data.
+ */
+function getImageReferences(config, structure) {
+  const elementsList = getStructureElementsList(
+    config, config.tags.TransferSyntaxUID, structure);
+  const res = [];
+  for (const elements of elementsList) {
+    const sopClassUid = elements['00080016'].value[0];
+    const sopInstanceUid = elements['00080018'].value[0];
+    // PerFrameFunctionalGroupsSequence
+    const perFrame = elements['52009230'];
+    if (typeof perFrame !== 'undefined') {
+      for (let i = 0; i < perFrame.value.length; ++i) {
+        // PlanePositionSequence: ImagePositionPatient
+        const position = perFrame.value[i]['00209113']
+          .value[0]['00200032'].value;
+        res.push({sopClassUid, sopInstanceUid, frameNumber: i + 1, position});
+      }
+    } else {
+      // ImagePositionPatient
+      const position = elements['00200032'].value;
+      res.push({sopClassUid, sopInstanceUid, position});
+    }
+  }
+  return res;
+}
+
+/**
+ * Get the SR content items with a graphic (SCOORD or SCOORD3D),
+ * grouped by their closest CONTAINER parent (for ex a measurement
+ * group): the graphics of a group describe the same annotation.
+ *
+ * @param {object[]} items The content items.
+ * @param {object} [container] The parent container of the items.
+ * @param {Map} [res] The result map to add to.
+ * @returns {object[][]} The list of graphic content item groups.
+ */
+function getSrGraphicGroups(items, container, res = new Map()) {
+  for (const item of items) {
+    if (item.ValueType === 'SCOORD' || item.ValueType === 'SCOORD3D') {
+      if (!res.has(container)) {
+        res.set(container, []);
+      }
+      res.get(container).push(item);
+    }
+    if (typeof item.ContentSequence !== 'undefined') {
+      getSrGraphicGroups(item.ContentSequence.value,
+        item.ValueType === 'CONTAINER' ? item : container, res);
+    }
+  }
+  return [...res.values()];
+}
+
+/**
+ * Replace the image library entries (IMAGE items with a CONTAINS
+ * relationship) of SR content items with one entry per instance.
+ *
+ * @param {object[]} items The content items, modified in place.
+ * @param {object[]} instanceItems The referenced SOP sequence items
+ *   of the instances.
+ */
+function setSrImageLibrary(items, instanceItems) {
+  for (const item of items) {
+    if (typeof item.ContentSequence !== 'undefined') {
+      const content = item.ContentSequence.value;
+      item.ContentSequence.value = content.flatMap((child) => {
+        if (child.ValueType === 'IMAGE' &&
+          child.RelationshipType === 'CONTAINS') {
+          return instanceItems.map((instanceItem) => ({
+            ...structuredClone(child),
+            ReferencedSOPSequence: {value: [instanceItem]}
+          }));
+        }
+        return [child];
+      });
+      setSrImageLibrary(item.ContentSequence.value, instanceItems);
+    }
+  }
+}
+
+/**
+ * Get the configuration of a SR referencing an image in a given
+ * structure, from the configuration of a SR referencing its single
+ * slice image.
+ *
+ * The graphics (SCOORD and SCOORD3D) are spread over the slices
+ * (or frames) of the image, per group (see
+ * {@link getSrGraphicGroups}): a SCOORD references the instance
+ * (and frame for multi-frame data) of its slice, a SCOORD3D is
+ * translated to the position of its slice (it cannot tell volumes
+ * apart).
+ * The image library and the evidence list all the referenced
+ * instances. The SR gets new UIDs.
+ *
+ * @param {object} config The SR configuration.
+ * @param {object} refConfig The configuration of the referenced image.
+ * @param {object} structure The structure of the referenced image,
+ *   see {@link dataStructures}.
+ * @param {number} index The structure index, used to create the UIDs.
+ * @returns {object} The SR configuration.
+ */
+function getStructureSrConfig(config, refConfig, structure, index) {
+  const res = structuredClone(config);
+  const tags = res.tags;
+  const refs = getImageReferences(refConfig, structure);
+  const getSopItem = (ref, withFrame) => {
+    const item = {
+      ReferencedSOPClassUID: ref.sopClassUid,
+      ReferencedSOPInstanceUID: ref.sopInstanceUid
+    };
+    if (withFrame && typeof ref.frameNumber !== 'undefined') {
+      item.ReferencedFrameNumber = ref.frameNumber;
+    }
+    return item;
+  };
+  const instanceItems = refs
+    .filter((ref, i) => refs.findIndex((item) =>
+      item.sopInstanceUid === ref.sopInstanceUid) === i)
+    .map((ref) => getSopItem(ref, false));
+
+  // new UIDs
+  const suffix = `.${index + 1}`;
+  tags.SOPInstanceUID += suffix;
+  tags.MediaStorageSOPInstanceUID = tags.SOPInstanceUID;
+  tags.SeriesInstanceUID += suffix;
+  tags.SeriesDescription += ` [${structure.name}]`;
+
+  // evidence
+  tags.CurrentRequestedProcedureEvidenceSequence.value[0]
+    .ReferencedSeriesSequence.value[0]
+    .ReferencedSOPSequence.value = instanceItems;
+
+  // spread the graphic groups over the slices
+  const origin = refConfig.tags.ImagePositionPatient ?? [0, 0, 0];
+  const groups = getSrGraphicGroups(tags.ContentSequence.value);
+  const numberOfRefs = refs.length;
+  const numberOfGroups = groups.length;
+  for (let i = 0; i < numberOfGroups; ++i) {
+    const refIndex = numberOfGroups === 1
+      ? Math.floor((numberOfRefs - 1) / 2)
+      : Math.round(i * (numberOfRefs - 1) / (numberOfGroups - 1));
+    const ref = refs[refIndex];
+    for (const item of groups[i]) {
+      if (item.ValueType === 'SCOORD') {
+        // the frame number is part of the referenced SOP item, see
+        // the Image Reference Macro (PS3.3 table C.18.4-1)
+        for (const child of item.ContentSequence?.value ?? []) {
+          if (child.ValueType === 'IMAGE') {
+            child.ReferencedSOPSequence = {value: [getSopItem(ref, true)]};
+          }
+        }
+      } else {
+        item.GraphicData = item.GraphicData.map((value, j) =>
+          value + ref.position[j % 3] - origin[j % 3]);
+      }
+    }
+  }
+
+  // image library
+  setSrImageLibrary(tags.ContentSequence.value, instanceItems);
+
   return res;
 }
 
@@ -197,8 +400,25 @@ function getConfigsHtmlList(configs) {
     const li = document.createElement('li');
     li.appendChild(document.createTextNode(
       `${config.name}: ${config.tags.SeriesDescription}: `));
+    const refConfig = getReferencedConfig(config, configs);
     appendStructureLinks(li, config, singleSliceStructure,
-      getReferencedBuffers(config, configs));
+      getImageBuffers(refConfig, singleSliceStructure));
+    if (config.tags.Modality === 'SR' && typeof refConfig !== 'undefined') {
+      for (let i = 0; i < srReferenceStructures.length; ++i) {
+        const structure = srReferenceStructures[i];
+        li.appendChild(document.createTextNode(', '));
+        try {
+          const srConfig =
+            getStructureSrConfig(config, refConfig, structure, i);
+          appendStructureLinks(li, srConfig,
+            {short: structure.short, genOptions: {}},
+            getImageBuffers(refConfig, structure));
+        } catch (error) {
+          console.log('data:', config.name, structure.short);
+          console.error(error);
+        }
+      }
+    }
     if (isMultiSliceModality(config.tags.Modality)) {
       for (const structure of Object.values(dataStructures)) {
         li.appendChild(document.createTextNode(', '));
