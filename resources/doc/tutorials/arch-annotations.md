@@ -78,7 +78,13 @@ instance share their UID, the frame number gives the annotation slice
 (and time). Annotations on single frame instances have no frame number:
 the UID gives their slice and time, a frame number read for them is
 dropped. An annotation on a multi-frame instance without frame number
-is located on its frame with the lowest number.
+is located on its frame with the lowest number. The frame number is
+written in the Referenced SOP Sequence item, as the
+[Image Reference Macro](https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_C.18.4.html#table_C.18.4-1)
+defines it. dwv up to v0.38.0-beta.2 wrote it (and the
+`Referenced Segment Number`) one level up, in the IMAGE content item:
+when reading, it is taken from the Referenced SOP Sequence item and,
+if not there, from the content item.
 
 dwv up to v0.38.0-beta.2 wrote the time index plus one as frame number
 for images with a time dimension, single or multi-frame, and no frame

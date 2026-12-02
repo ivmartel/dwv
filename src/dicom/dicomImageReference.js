@@ -54,6 +54,36 @@ export class ImageReference {
 };
 
 /**
+ * Get the first value of an element of the referenced SOP item
+ * or, as a fallback, of the image reference item.
+ *
+ * The Referenced Frame Number and Referenced Segment Number belong
+ * to the Referenced SOP Sequence item but dwv (until v0.38.0-beta.2)
+ * wrote them in the image reference item.
+ *
+ * @param {Record<string, DataElement>} dataElements The image
+ *   reference item.
+ * @param {Record<string, DataElement>|undefined} sopItem The
+ *   referenced SOP item.
+ * @param {string} key The element key.
+ * @returns {string|undefined} The element first value.
+ */
+function getReferenceValue(dataElements, sopItem, key) {
+  let element;
+  if (typeof sopItem !== 'undefined') {
+    element = sopItem[key];
+  }
+  if (typeof element === 'undefined') {
+    element = dataElements[key];
+  }
+  let res;
+  if (typeof element !== 'undefined') {
+    res = element.value[0];
+  }
+  return res;
+}
+
+/**
  * Get a reference object from a dicom element.
  *
  * @param {Record<string, DataElement>} dataElements The dicom element.
@@ -62,17 +92,20 @@ export class ImageReference {
 export function getImageReference(dataElements) {
   const ref = new ImageReference();
 
-  if (typeof dataElements[TagKeys.ReferencedFrameNumber] !== 'undefined') {
-    ref.referencedFrameNumber =
-      dataElements[TagKeys.ReferencedFrameNumber].value[0];
-  }
+  let sopItem;
   if (typeof dataElements[TagKeys.ReferencedSOPSequence] !== 'undefined') {
-    ref.referencedSOPSequence = getSopInstanceReference(
-      dataElements[TagKeys.ReferencedSOPSequence].value[0]);
+    sopItem = dataElements[TagKeys.ReferencedSOPSequence].value[0];
+    ref.referencedSOPSequence = getSopInstanceReference(sopItem);
   }
-  if (typeof dataElements[TagKeys.ReferencedSegmentNumber] !== 'undefined') {
-    ref.referencedSegmentNumber =
-      dataElements[TagKeys.ReferencedSegmentNumber].value[0];
+  const frameNumber = getReferenceValue(
+    dataElements, sopItem, TagKeys.ReferencedFrameNumber);
+  if (typeof frameNumber !== 'undefined') {
+    ref.referencedFrameNumber = frameNumber;
+  }
+  const segmentNumber = getReferenceValue(
+    dataElements, sopItem, TagKeys.ReferencedSegmentNumber);
+  if (typeof segmentNumber !== 'undefined') {
+    ref.referencedSegmentNumber = segmentNumber;
   }
 
   return ref;
@@ -89,17 +122,19 @@ export function getDicomImageReferenceItem(ref) {
   /** @type {SimpleTagValues} */
   const item = {};
 
-  if (typeof ref.referencedFrameNumber !== 'undefined') {
-    item.ReferencedFrameNumber = ref.referencedFrameNumber;
-  }
+  // the frame and segment numbers are part of the referenced SOP item
   if (typeof ref.referencedSOPSequence !== 'undefined') {
+    const sopItem =
+      getDicomSopInstanceReferenceItem(ref.referencedSOPSequence);
+    if (typeof ref.referencedFrameNumber !== 'undefined') {
+      sopItem.ReferencedFrameNumber = ref.referencedFrameNumber;
+    }
+    if (typeof ref.referencedSegmentNumber !== 'undefined') {
+      sopItem.ReferencedSegmentNumber = ref.referencedSegmentNumber;
+    }
     item.ReferencedSOPSequence = {
-      value: [getDicomSopInstanceReferenceItem(ref.referencedSOPSequence)]
+      value: [sopItem]
     };
-  }
-  if (typeof ref.referencedSegmentNumber !== 'undefined') {
-    item.ReferencedSegmentNumber =
-      ref.referencedSegmentNumber;
   }
 
   // return

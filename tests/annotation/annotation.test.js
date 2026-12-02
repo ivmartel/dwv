@@ -598,7 +598,9 @@ describe('annotation', () => {
    * Tests for the referenced frame number of an {@link Annotation}:
    * 1-based, 0-based for data written by dwv up to v0.37.0-beta.17,
    * the time index (plus one) for data written by dwv up to
-   * v0.38.0-beta.2.
+   * v0.38.0-beta.2. The frame number is read in the referenced SOP
+   * item and, as a fallback, in the image reference item (where dwv
+   * wrote it up to v0.38.0-beta.2).
    *
    * @function module:tests/annotation~readReferencedFrameNumber
    */
@@ -608,15 +610,20 @@ describe('annotation', () => {
      *
      * @param {object} elements The data elements.
      * @param {string} frameNumber The frame number.
+     * @param {boolean} inImageItem True to add it to the image
+     *   reference item (as dwv did up to v0.38.0-beta.2), false to
+     *   add it to the referenced SOP item (as in the standard).
      */
-    function addFrameNumber(elements, frameNumber) {
+    function addFrameNumber(elements, frameNumber, inImageItem) {
       for (const element of Object.values(elements)) {
         if (element.vr === 'SQ') {
           for (const item of element.value) {
             if (typeof item['00081199'] !== 'undefined') {
-              item['00081160'] = {vr: 'IS', value: [frameNumber]};
+              const target = inImageItem
+                ? item : item['00081199'].value[0];
+              target['00081160'] = {vr: 'IS', value: [frameNumber]};
             }
-            addFrameNumber(item, frameNumber);
+            addFrameNumber(item, frameNumber, inImageItem);
           }
         }
       }
@@ -641,9 +648,16 @@ describe('annotation', () => {
       {
         name: 'new dwv',
         classUid: `${dwvUidPrefix}.0.38.0.99.3`,
-        frameNumber: '3'
+        frameNumber: '3',
+        inSopItem: true
       },
-      {name: 'non dwv', classUid: '1.2.3.4', frameNumber: '3'}
+      {
+        name: 'non dwv',
+        classUid: '1.2.3.4',
+        frameNumber: '3',
+        inSopItem: true
+      },
+      {name: 'non dwv in image item', classUid: '1.2.3.4', frameNumber: '3'}
     ];
     for (const testCase of cases) {
       const dicomParser = new DicomParser();
@@ -652,7 +666,7 @@ describe('annotation', () => {
       if (typeof testCase.classUid !== 'undefined') {
         tags['00020012'].value = [testCase.classUid];
       }
-      addFrameNumber(tags, testCase.frameNumber);
+      addFrameNumber(tags, testCase.frameNumber, !testCase.inSopItem);
       const group = new AnnotationGroupFactory().create(tags);
       for (const annotation of group.getList()) {
         if (testCase.legacy) {
