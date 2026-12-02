@@ -158,6 +158,19 @@ export class ViewController {
   }
 
   /**
+   * Get the DICOM frame number, in its multi-frame instance, of the
+   * image at a position.
+   *
+   * @param {Point} position The position.
+   * @returns {number|undefined} The 1-based frame number, undefined
+   *   for a single frame instance.
+   */
+  getImageFrameNumberFromPosition(position) {
+    return this.#view.getImage().getImageFrameNumber(
+      this.getIndexFromPosition(position));
+  }
+
+  /**
    * Get the image frame of reference UID.
    *
    * @returns {string|undefined} The uid.
@@ -265,10 +278,54 @@ export class ViewController {
    * Get the image origin for a image UID.
    *
    * @param {string} uid The UID.
+   * @param {number} [frameNumber] The 1-based DICOM frame number,
+   *   to find the frame of a multi-frame instance.
    * @returns {Point3D|undefined} The origin.
    */
-  getOriginForImageUid(uid) {
-    return this.#view.getOriginForImageUid(uid);
+  getOriginForImageUid(uid, frameNumber) {
+    return this.#view.getOriginForImageUid(uid, frameNumber);
+  }
+
+  /**
+   * Check if the input UID and, for multi-frame instances, frame number
+   * reference a single image of the view image. False if the UID is
+   * repeated over slices (not DICOM conformant) or not present.
+   *
+   * @param {string} uid The image UID (SOP Instance UID).
+   * @param {number} [frameNumber] The 1-based DICOM frame number.
+   * @returns {boolean} True if the reference is unique.
+   */
+  isImageUidUnique(uid, frameNumber) {
+    return this.#view.getImage().isImageUidUnique(uid, frameNumber);
+  }
+
+  /**
+   * Get the DICOM frame number of the image with the input UID:
+   * the lowest frame number of the UID images, in the input volume
+   * if provided.
+   *
+   * @param {string} uid The image UID (SOP Instance UID).
+   * @param {number} [volumeIndex] The volume index (4th dimension).
+   * @returns {number|undefined} The 1-based frame number, undefined
+   *   for a single frame instance or if the UID is not part of
+   *   the image.
+   */
+  getImageFrameNumberForImageUid(uid, volumeIndex) {
+    return this.#view.getImage().getImageFrameNumberForImageUid(
+      uid, volumeIndex);
+  }
+
+  /**
+   * Get the volume index (4th dimension) of the image with the input UID.
+   *
+   * @param {string} uid The image UID (SOP Instance UID).
+   * @param {number} [frameNumber] The 1-based DICOM frame number,
+   *   to find the frame of a multi-frame instance.
+   * @returns {number|undefined} The volume index, undefined if the
+   *   UID is not part of the image.
+   */
+  getVolumeIndexForImageUid(uid, frameNumber) {
+    return this.#view.getImage().getVolumeIndexForImageUid(uid, frameNumber);
   }
 
   /**

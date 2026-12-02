@@ -958,4 +958,99 @@ describe('image', () => {
       imageSingle.getVolumeIndexForImageUid('unknown'), 'unknown single');
   });
 
+  /**
+   * Tests for {@link Image#getImageFrameNumber} and the frame number
+   * of {@link Image#getOriginForImageUid}: frames of a multi-frame
+   * instance share their UID.
+   *
+   * @function module:tests/image~multiFrameImageUid
+   */
+  test('Image frame numbers of a multi-frame instance', () => {
+    const spacing = new Spacing([1, 1, 1]);
+    const sliceSize = new Size([2, 2, 1]);
+    /**
+     * Get one frame image.
+     *
+     * @param {number} z The frame z position.
+     * @param {number} frameNumber The 1-based frame number.
+     * @returns {Image} The frame image.
+     */
+    const getFrame = function (z, frameNumber) {
+      const frame = new Image(
+        new Geometry([new Point3D(0, 0, z)], sliceSize, spacing),
+        new Uint8Array(4), ['mf']);
+      frame.setImageFrameNumbers([frameNumber]);
+      frame.setMeta({sliceCapacity: 3});
+      return frame;
+    };
+    // frames are not stored in slice order:
+    // frame 1 at z=2, frame 2 at z=0, frame 3 at z=1
+    const image = getFrame(2, 1);
+    image.appendSlice(getFrame(0, 2));
+    image.appendSlice(getFrame(1, 3));
+
+    const expectedFrameNumbers = [2, 3, 1];
+    for (let k = 0; k < 3; ++k) {
+      const index = new Index([0, 0, k]);
+      assert.equal(image.getImageUid(index), 'mf', `uid ${k}`);
+      assert.equal(image.getImageFrameNumber(index),
+        expectedFrameNumbers[k], `frame number ${k}`);
+    }
+    for (const [frameNumber, z] of [[1, 2], [2, 0], [3, 1]]) {
+      assert.ok(
+        image.getOriginForImageUid('mf', frameNumber).equals(
+          new Point3D(0, 0, z)),
+        `origin of frame ${frameNumber}`);
+      assert.equal(image.getVolumeIndexForImageUid('mf', frameNumber), 0,
+        `volume index of frame ${frameNumber}`);
+    }
+    // no frame number: lowest frame number
+    assert.ok(image.getOriginForImageUid('mf').equals(new Point3D(0, 0, 2)),
+      'origin without frame number');
+    assert.equal(image.getImageFrameNumberForImageUid('mf'), 1,
+      'frame number for uid');
+    assert.isUndefined(image.getImageFrameNumberForImageUid('unknown'),
+      'frame number for unknown uid');
+    // clone keeps the frame numbers
+    const clone = image.clone();
+    assert.equal(clone.getImageFrameNumber(new Index([0, 0, 2])), 1,
+      'clone frame number');
+    // clone does not share the frame numbers
+    clone.setMeta({sliceCapacity: 4});
+    clone.appendSlice(getFrame(3, 4));
+    assert.equal(clone.getImageFrameNumber(new Index([0, 0, 3])), 4,
+      'clone appended frame number');
+    for (let k = 0; k < 3; ++k) {
+      assert.equal(image.getImageFrameNumber(new Index([0, 0, k])),
+        expectedFrameNumbers[k], `original frame number after clone ${k}`);
+    }
+
+    // video: frames appended as buffers share the image UID
+    const video = new Image(
+      new Geometry([new Point3D(0, 0, 0)], sliceSize, spacing,
+        undefined, {id: {value: 0}}),
+      new Uint8Array(4), ['video']);
+    video.setImageFrameNumbers([1]);
+    video.setMeta({sliceCapacity: 3});
+    video.appendFrameBuffer(new Uint8Array(4), 1);
+    video.appendFrameBuffer(new Uint8Array(4), 2);
+    for (let t = 0; t < 3; ++t) {
+      const index = new Index([0, 0, 0, t]);
+      assert.equal(video.getImageUid(index), 'video', `video uid ${t}`);
+      assert.equal(video.getImageFrameNumber(index), t + 1,
+        `video frame number ${t}`);
+      assert.equal(video.getVolumeIndexForImageUid('video', t + 1), t,
+        `video volume index ${t}`);
+      assert.equal(video.getImageFrameNumberForImageUid('video', t), t + 1,
+        `video frame number for volume ${t}`);
+    }
+
+    // single frame instances: no frame number
+    const single = new Image(
+      new Geometry([new Point3D(0, 0, 0)], sliceSize, spacing),
+      new Uint8Array(4), ['sf']);
+    assert.isUndefined(single.getImageFrameNumber(new Index([0, 0, 0])),
+      'single frame');
+  });
+
 });

@@ -74,12 +74,23 @@ export class Annotation {
 
   /**
    * Referenced frame number, 1-based as the DICOM
-   * Referenced Frame Number: frame number 1 is
-   * the first frame (time index 0).
+   * Referenced Frame Number: the frame of the referenced
+   * multi-frame instance, undefined for a single frame instance.
    *
    * @type {number|undefined}
    */
   referencedFrameNumber;
+
+  /**
+   * Legacy referenced time index: the 0-based time index of the
+   * referenced image read from a file written by dwv up to
+   * v0.38.0-beta.2, that wrote it plus one as Referenced Frame Number.
+   * It is replaced by the referenced frame number (if any) when the
+   * annotation is associated to a view controller.
+   *
+   * @type {number|undefined}
+   */
+  legacyTimeIndex;
 
   /**
    * Mathematical shape.
@@ -158,6 +169,14 @@ export class Annotation {
    * @type {ViewController|undefined}
    */
   #viewController;
+
+  /**
+   * Time index (fourth dimension index) of the referenced image,
+   * undefined if the image has no time dimension.
+   *
+   * @type {number|undefined}
+   */
+  #timeIndex;
 
   /**
    * Annotation meta data. Array of {concept:DicomCode, value:DicomCode}
@@ -268,6 +287,22 @@ export class Annotation {
   }
 
   /**
+   * Get the time index of the current position of a view controller.
+   *
+   * @param {ViewController} viewController The view controller.
+   * @param {Point} position The position.
+   * @returns {number|undefined} The time index, undefined if the
+   *   image has no time dimension.
+   */
+  #getTimeIndexFromPosition(viewController, position) {
+    let timeIndex;
+    if (position.length() > 3) {
+      timeIndex = viewController.getIndexFromPosition(position).get(3);
+    }
+    return timeIndex;
+  }
+
+  /**
    * Get the frame of reference UID of the referenced image.
    *
    * @returns {string|undefined} The UID, undefined if there is no
@@ -293,15 +328,14 @@ export class Annotation {
     // set UID
     this.referencedSopInstanceUID = viewController.getCurrentImageUid();
     this.referencedSopClassUID = viewController.getSopClassUid();
-    if (currentPosition.length() > 3) {
-      // the position can hold a volume id, use the index
-      const currentIndex =
-        viewController.getIndexFromPosition(currentPosition);
-      this.referencedFrameNumber = currentIndex.get(3) + 1;
-    }
-    // set plane origin (not saved with file)
-    this.planeOrigin =
-      viewController.getOriginForImageUid(this.referencedSopInstanceUID);
+    this.referencedFrameNumber =
+      viewController.getImageFrameNumberFromPosition(currentPosition);
+    this.#timeIndex =
+      this.#getTimeIndexFromPosition(viewController, currentPosition);
+    // set plane origin (not saved with file), backup: the origin
+    // at the drawing position
+    this.planeOrigin = viewController.getOrigin(currentPosition);
+    this.#setPlaneOrigin(viewController);
     // set plane points if not aquisition orientation
     // (planePoints are saved with file if present)
     if (!viewController.isAquisitionOrientation()) {
@@ -405,9 +439,50 @@ export class Annotation {
       }
     }
 
+    const uid = this.referencedSopInstanceUID;
+    if (typeof this.legacyTimeIndex !== 'undefined') {
+      // legacy file: the time index gives the frame of a multi-frame
+      // instance (the frame of its first slice in that volume)
+      this.referencedFrameNumber =
+        viewController.getImageFrameNumberForImageUid(
+          uid, this.legacyTimeIndex);
+    } else if (typeof this.referencedFrameNumber !== 'undefined' &&
+      typeof viewController.getImageFrameNumberForImageUid(uid) ===
+      'undefined') {
+      // no frame number for a single frame instance
+      this.referencedFrameNumber = undefined;
+    }
+
+    // time index (not saved with file)
+    if (viewController.getCurrentPosition().length() > 3) {
+      if (typeof this.legacyTimeIndex !== 'undefined') {
+        this.#timeIndex = this.legacyTimeIndex;
+      } else if (typeof this.#timeIndex === 'undefined') {
+        this.#timeIndex = viewController.getVolumeIndexForImageUid(
+          uid, this.referencedFrameNumber);
+      }
+    }
+    this.legacyTimeIndex = undefined;
+
     // set plane origin (not saved with file)
-    this.planeOrigin =
-      viewController.getOriginForImageUid(this.referencedSopInstanceUID);
+    this.#setPlaneOrigin(viewController);
+  }
+
+  /**
+   * Set the plane origin: the origin of the referenced image. If the
+   * reference is not unique (UID repeated over slices), keep the
+   * existing plane origin if defined (set from the drawing position),
+   * use the first image with the reference otherwise.
+   *
+   * @param {ViewController} viewController The view controller.
+   */
+  #setPlaneOrigin(viewController) {
+    const uid = this.referencedSopInstanceUID;
+    if (typeof this.planeOrigin === 'undefined' ||
+      viewController.isImageUidUnique(uid, this.referencedFrameNumber)) {
+      this.planeOrigin = viewController.getOriginForImageUid(
+        uid, this.referencedFrameNumber);
+    }
   }
 
   /**
@@ -523,11 +598,12 @@ export class Annotation {
     if (typeof this.referencedSopInstanceUID === 'undefined') {
       this.referencedSopInstanceUID =
         viewController.getImageUidFromPosition(position);
-      if (position.length() > 3) {
-        // the position can hold a volume id, use the index
-        this.referencedFrameNumber =
-          viewController.getIndexFromPosition(position).get(3) + 1;
-      }
+      this.referencedFrameNumber =
+        viewController.getImageFrameNumberFromPosition(position);
+      this.#timeIndex =
+        this.#getTimeIndexFromPosition(viewController, position);
+      // plane origin backup, see #setPlaneOrigin
+      this.planeOrigin = viewController.getOrigin(position);
     }
     if (typeof this.referencedSopClassUID === 'undefined') {
       this.referencedSopClassUID = viewController.getSopClassUid();
@@ -554,8 +630,9 @@ export class Annotation {
         origin = this.planePoints[0];
       }
       const values = [origin.getX(), origin.getY(), origin.getZ()];
-      if (typeof this.referencedFrameNumber !== 'undefined') {
-        values.push(this.#getFramePositionValue());
+      const timeIndex = this.getTimeIndex();
+      if (typeof timeIndex !== 'undefined') {
+        values.push(this.#getTimePositionValue(timeIndex));
       }
       const originPoint = new Point(values);
       res = this.#viewController.getIndexFromPosition(originPoint);
@@ -580,10 +657,11 @@ export class Annotation {
       // shape center converted to 3D
       const planePoint = this.mathShape.getCentroid();
       res = this.#viewController.getPositionFromPlanePoint(planePoint, k);
-      // add frame number if defined
-      if (typeof this.referencedFrameNumber !== 'undefined') {
+      // add time if defined
+      const timeIndex = this.getTimeIndex();
+      if (typeof timeIndex !== 'undefined') {
         const values = res.getValues();
-        values[3] = this.#getFramePositionValue();
+        values[3] = this.#getTimePositionValue(timeIndex);
         res = new Point(values);
       }
     }
@@ -591,14 +669,31 @@ export class Annotation {
   }
 
   /**
-   * Get the fourth dimension position value of the referenced frame:
-   *   the volume id if the image has some, the frame index otherwise.
+   * Get the time index (fourth dimension index) of the referenced
+   * image.
    *
+   * @returns {number|undefined} The index, undefined if there is no
+   *   associated view controller or if the image has no time dimension.
+   *   Set from the drawing position or, for a read annotation, from
+   *   the referenced image.
+   */
+  getTimeIndex() {
+    if (typeof this.#viewController === 'undefined') {
+      return undefined;
+    }
+    return this.#timeIndex;
+  }
+
+  /**
+   * Get the fourth dimension position value of a time index:
+   *   the volume id if the image has some, the index otherwise.
+   *
+   * @param {number} timeIndex The time index.
    * @returns {number} The position value.
    */
-  #getFramePositionValue() {
+  #getTimePositionValue(timeIndex) {
     const values = this.#viewController.getCurrentIndex().getValues();
-    values[3] = this.referencedFrameNumber - 1;
+    values[3] = timeIndex;
     return this.#viewController.getPositionFromIndex(
       new Index(values)).get(3);
   }

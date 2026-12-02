@@ -318,6 +318,14 @@ export class AnnotationGroupFactory {
   #isZeroBasedFrameNumber = false;
 
   /**
+   * Flag to know if the referenced frame numbers of the
+   * input data are time indices (plus one).
+   *
+   * @type {boolean}
+   */
+  #isTimeFrameNumber = false;
+
+  /**
    * Get a warning string if elements are not as expected.
    * Created by checkElements.
    *
@@ -358,6 +366,25 @@ export class AnnotationGroupFactory {
     return isDwv034 &&
       typeof contentTemplate === 'undefined' &&
       rootConcept === DcmCodes.MeasurementGroup.value;
+  }
+
+  /**
+   * Check if input elements were written by a dwv version that used
+   * the time index (plus one) as referenced frame number
+   * (up to v0.38.0-beta.2).
+   *
+   * @param {Record<string, DataElement>} dataElements The DICOM data elements.
+   * @returns {boolean} True if the frame numbers are time indices.
+   */
+  #hasTimeFrameNumber(dataElements) {
+    const classUID =
+      safeGet(dataElements, TagKeys.ImplementationClassUID);
+    let dwvVersion;
+    if (typeof classUID !== 'undefined') {
+      dwvVersion = getDwvVersionFromImplementationClassUID(classUID);
+    }
+    return typeof dwvVersion !== 'undefined' &&
+      isVersionInBounds(dwvVersion, '0.34.0', '0.38.0-beta.2');
   }
 
   /**
@@ -474,7 +501,12 @@ export class AnnotationGroupFactory {
         if (this.#isZeroBasedFrameNumber) {
           frameNumber += 1;
         }
-        annotation.referencedFrameNumber = frameNumber;
+        if (this.#isTimeFrameNumber) {
+          // backwards compatibility: time index plus one
+          annotation.legacyTimeIndex = frameNumber - 1;
+        } else {
+          annotation.referencedFrameNumber = frameNumber;
+        }
       }
     }
   }
@@ -1488,6 +1520,7 @@ export class AnnotationGroupFactory {
   create(dataElements) {
     this.#isZeroBasedFrameNumber =
       this.#hasZeroBasedFrameNumber(dataElements);
+    this.#isTimeFrameNumber = this.#hasTimeFrameNumber(dataElements);
     const srContent = getSRContent(dataElements);
 
     let annotationGroup;
@@ -1532,6 +1565,7 @@ export class AnnotationGroupFactory {
   createCADReport(dataElements) {
     this.#isZeroBasedFrameNumber =
       this.#hasZeroBasedFrameNumber(dataElements);
+    this.#isTimeFrameNumber = this.#hasTimeFrameNumber(dataElements);
     const srContent = getSRContent(dataElements);
 
     // get the summary

@@ -232,7 +232,12 @@ function writeAndParse(group) {
   const buffer = new DicomWriter().getBuffer(elements);
   const parser = new DicomParser();
   parser.parse(buffer);
-  return parser.getDicomElements();
+  const parsed = parser.getDicomElements();
+  // mark as written by a dwv version after the ones that wrote the
+  // time index as frame number (the current version can be one of
+  // them until the next release)
+  parsed['00020012'].value = ['1.2.826.0.1.3680043.9.7278.1.0.38.0.99.3'];
+  return parsed;
 }
 
 /**
@@ -847,11 +852,14 @@ describe('annotation', () => {
         getFrameOfReferenceUID: () => forUid,
         getCurrentPosition: () => viewPosition,
         getImageUidFromPosition: () => REF_UID,
+        getImageFrameNumberFromPosition: () => undefined,
         getSopClassUid: () => CT_SOP_CLASS,
         isAquisitionOrientation: () => false,
         getPlanePoints: (position) => planeHelper.getPlanePoints(position),
         includesImageUid: (uid) => uid === REF_UID,
         getOriginForImageUid: () => new Point3D(0, 0, 0),
+        getOrigin: () => new Point3D(0, 0, 0),
+        isImageUidUnique: () => true,
         getIndexFromPosition: (position) =>
           imageGeometry.worldToIndex(position)
       };
@@ -1041,11 +1049,14 @@ describe('annotation', () => {
       getFrameOfReferenceUID: () => forUid,
       getCurrentPosition: () => viewPosition,
       getImageUidFromPosition: () => REF_UID,
+      getImageFrameNumberFromPosition: () => undefined,
       getSopClassUid: () => CT_SOP_CLASS,
       isAquisitionOrientation: () => false,
       getPlanePoints: (position) => planeHelper.getPlanePoints(position),
       includesImageUid: (uid) => uid === REF_UID,
       getOriginForImageUid: () => new Point3D(10, 20, 30),
+      getOrigin: () => new Point3D(10, 20, 30),
+      isImageUidUnique: () => true,
       getIndexFromPosition: (position) =>
         imageGeometry.worldToIndex(position)
     };

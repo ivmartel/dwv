@@ -165,6 +165,15 @@ export class Image extends EventTarget {
   #imageUids;
 
   /**
+   * Image frame numbers: 1-based DICOM frame number, in its multi-frame
+   * instance, of the slice with the same index in the image UIDs,
+   * undefined for single frame instances.
+   *
+   * @type {Array<number|undefined>|undefined}
+   */
+  #imageFrameNumbers;
+
+  /**
    * Constant rescale slope and intercept (default).
    *
    * @type {RescaleSlopeAndIntercept}
@@ -346,14 +355,140 @@ export class Image extends EventTarget {
   }
 
   /**
+   * Get the DICOM frame number, in its multi-frame instance, of the
+   * image at a given index.
+   *
+   * @param {Index} [index] The index at which to get the frame number.
+   * @returns {number|undefined} The 1-based frame number, undefined
+   *   for a single frame instance.
+   */
+  getImageFrameNumber(index) {
+    if (typeof this.#imageFrameNumbers === 'undefined') {
+      return undefined;
+    }
+    let frameNumber = this.#imageFrameNumbers[0];
+    if (this.#imageFrameNumbers.length !== 1 &&
+      typeof index !== 'undefined') {
+      frameNumber = this.#imageFrameNumbers[this.getSecondaryOffset(index)];
+    }
+    return frameNumber;
+  }
+
+  /**
+   * Set the DICOM frame numbers of the images, see
+   * {@link Image#getImageFrameNumber}.
+   *
+   * @param {Array<number|undefined>} [frameNumbers] The 1-based frame
+   *   numbers indexed as the image UIDs.
+   */
+  setImageFrameNumbers(frameNumbers) {
+    this.#imageFrameNumbers = frameNumbers;
+  }
+
+  /**
+   * Get the secondary offset of the image with the input UID and,
+   * for multi-frame instances, frame number.
+   * Without a matching frame number, returns the offset of the UID
+   * image with the lowest frame number (the first one for single
+   * frame instances), in the input volume if provided.
+   *
+   * @param {string} uid The image UID (SOP Instance UID).
+   * @param {number} [frameNumber] The 1-based DICOM frame number.
+   * @param {number} [volumeIndex] The volume index (4th dimension)
+   *   to search in if there is no matching frame number.
+   * @returns {number} The offset, -1 if not found.
+   */
+  #getImageUidOffset(uid, frameNumber, volumeIndex) {
+    const frameNumbers = this.#imageFrameNumbers;
+    // single UID for all slices: no volume filter
+    const filterVolume = typeof volumeIndex !== 'undefined' &&
+      this.#imageUids.length !== 1;
+    let numberOfSlices = 1;
+    if (filterVolume) {
+      const size = this.#geometry.getSize();
+      numberOfSlices = size.length() > 2 ? size.get(2) : 1;
+    }
+    let offset = -1;
+    for (let i = 0; i < this.#imageUids.length; ++i) {
+      if (this.#imageUids[i] !== uid) {
+        continue;
+      }
+      const iFrameNumber = frameNumbers?.[i];
+      if (typeof frameNumber !== 'undefined' &&
+        iFrameNumber === frameNumber) {
+        return i;
+      }
+      if (filterVolume &&
+        Math.floor(i / numberOfSlices) !== volumeIndex) {
+        continue;
+      }
+      if (offset === -1 ||
+        (typeof iFrameNumber !== 'undefined' &&
+          iFrameNumber < frameNumbers[offset])) {
+        offset = i;
+      }
+    }
+    return offset;
+  }
+
+  /**
+   * Check if the input UID and, for multi-frame instances, frame number
+   * reference a single image of this image. False if the UID is
+   * repeated over slices (not DICOM conformant) or not present.
+   *
+   * @param {string} uid The image UID (SOP Instance UID).
+   * @param {number} [frameNumber] The 1-based DICOM frame number.
+   * @returns {boolean} True if the reference is unique.
+   */
+  isImageUidUnique(uid, frameNumber) {
+    // single UID for all slices
+    if (this.#imageUids.length === 1) {
+      const size = this.#geometry.getSize();
+      const numberOfImages =
+        size.getTotalSize() / size.getDimSize(2);
+      return this.#imageUids[0] === uid && numberOfImages === 1;
+    }
+    let count = 0;
+    for (let i = 0; i < this.#imageUids.length; ++i) {
+      if (this.#imageUids[i] === uid &&
+        (typeof frameNumber === 'undefined' ||
+          this.#imageFrameNumbers?.[i] === frameNumber)) {
+        ++count;
+      }
+    }
+    return count === 1;
+  }
+
+  /**
+   * Get the DICOM frame number of the image with the input UID:
+   * the lowest frame number of the UID images, in the input volume
+   * if provided.
+   *
+   * @param {string} uid The image UID (SOP Instance UID).
+   * @param {number} [volumeIndex] The volume index (4th dimension).
+   * @returns {number|undefined} The 1-based frame number, undefined
+   *   for a single frame instance or if the UID is not part of
+   *   this image.
+   */
+  getImageFrameNumberForImageUid(uid, volumeIndex) {
+    const offset = this.#getImageUidOffset(uid, undefined, volumeIndex);
+    if (offset === -1 || typeof this.#imageFrameNumbers === 'undefined') {
+      return undefined;
+    }
+    return this.#imageFrameNumbers[offset];
+  }
+
+  /**
    * Get the image origin for a image UID.
    *
    * @param {string} uid The UID.
+   * @param {number} [frameNumber] The 1-based DICOM frame number,
+   *   to find the frame of a multi-frame instance.
    * @returns {Point3D|undefined} The origin.
    */
-  getOriginForImageUid(uid) {
+  getOriginForImageUid(uid, frameNumber) {
     let origin;
-    const uidIndex = this.#imageUids.indexOf(uid);
+    const uidIndex = this.#getImageUidOffset(uid, frameNumber);
     if (uidIndex !== -1) {
       const origins = this.getGeometry().getOrigins();
       origin = origins[uidIndex % origins.length];
@@ -366,12 +501,14 @@ export class Image extends EventTarget {
    * An image with a single UID for all its slices returns 0.
    *
    * @param {string} uid The image UID (SOP Instance UID).
+   * @param {number} [frameNumber] The 1-based DICOM frame number,
+   *   to find the frame of a multi-frame instance.
    * @returns {number|undefined} The volume index, undefined if the
    *   UID is not part of this image.
    */
-  getVolumeIndexForImageUid(uid) {
+  getVolumeIndexForImageUid(uid, frameNumber) {
     let volumeIndex;
-    const uidIndex = this.#imageUids.indexOf(uid);
+    const uidIndex = this.#getImageUidOffset(uid, frameNumber);
     if (uidIndex !== -1) {
       // the uid index is a secondary offset (slice and above),
       // divide it by the number of slices of a volume
@@ -787,7 +924,8 @@ export class Image extends EventTarget {
     // the mask-specific state)
     const Ctor = /** @type {ImageConstructor} */ (this.constructor);
     const copy = new Ctor(
-      this.getGeometry().clone(), clonedBuffer, this.#imageUids);
+      this.getGeometry().clone(), clonedBuffer, this.#imageUids?.slice());
+    copy.setImageFrameNumbers(this.#imageFrameNumbers?.slice());
     // copy the RSI(s)
     if (this.isConstantRSI()) {
       copy.setRescaleSlopeAndIntercept(this.getRescaleSlopeAndIntercept());
@@ -1050,6 +1188,16 @@ export class Image extends EventTarget {
     // current number of images
     const numberOfImages = this.#imageUids.length;
 
+    // insert frame numbers
+    const rhsFrameNumber = rhs.getImageFrameNumber();
+    if (typeof this.#imageFrameNumbers === 'undefined' &&
+      typeof rhsFrameNumber !== 'undefined') {
+      this.#imageFrameNumbers = new Array(numberOfImages).fill(undefined);
+    }
+    if (typeof this.#imageFrameNumbers !== 'undefined') {
+      this.#imageFrameNumbers.splice(fullSliceIndex, 0, rhsFrameNumber);
+    }
+
     // insert sop instance UIDs
     this.#imageUids.splice(fullSliceIndex, 0, rhs.getImageUid());
 
@@ -1124,6 +1272,11 @@ export class Image extends EventTarget {
     }
     // append
     this.#buffer.set(frameBuffer, frameSize * frameIndex);
+    // frames share the image UID, the frame number references them
+    if (typeof this.#imageFrameNumbers !== 'undefined') {
+      this.#imageUids[frameIndex] = this.#imageUids[0];
+      this.#imageFrameNumbers[frameIndex] = frameIndex + 1;
+    }
     // update geometry
     this.appendFrame({id: {value: frameIndex}}, new Point3D(0, 0, 0));
   }

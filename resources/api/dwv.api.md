@@ -23,9 +23,11 @@ export class Annotation {
     getOrientationName(): string | undefined;
     getPlanePositions(points: Point2D[]): Point3D[] | undefined;
     getText(): string;
+    getTimeIndex(): number | undefined;
     init(viewController: ViewController): void;
     isCompatibleView(planeHelper: PlaneHelper): boolean;
     labelPosition: Point2D | undefined;
+    legacyTimeIndex: number | undefined;
     mathShape: object;
     patientGeometry: PatientGeometry | undefined;
     planeOrigin: Point3D | undefined;
@@ -749,11 +751,13 @@ class Image_2 extends EventTarget {
     // @deprecated
     getHasOverlap(): boolean;
     getHistogram(): ImageHistogram;
+    getImageFrameNumber(index?: Index): number | undefined;
+    getImageFrameNumberForImageUid(uid: string, volumeIndex?: number): number | undefined;
     getImageUid(index?: Index): string;
     getInitialIndex(): Index;
     getMeta(): Record<string, any>;
     getNumberOfComponents(): number;
-    getOriginForImageUid(uid: string): Point3D | undefined;
+    getOriginForImageUid(uid: string, frameNumber?: number): Point3D | undefined;
     getPaletteColourMap(): ColourMap;
     getPhotometricInterpretation(): string;
     getPlanarConfiguration(): number;
@@ -767,11 +771,12 @@ class Image_2 extends EventTarget {
     getValue(i: number, j: number, k: number, f?: number): number;
     getValueAtIndex(index: Index): number;
     getValueAtOffset(offset: number): number;
-    getVolumeIndexForImageUid(uid: string): number | undefined;
+    getVolumeIndexForImageUid(uid: string, frameNumber?: number): number | undefined;
     hasValues(values: any[]): boolean[];
     includesImageUid(uid: string): boolean;
     isConstantRSI(): boolean;
     isIdentityRSI(): boolean;
+    isImageUidUnique(uid: string, frameNumber?: number): boolean;
     // @deprecated
     isMask(): boolean;
     isMonochrome(): boolean;
@@ -780,6 +785,7 @@ class Image_2 extends EventTarget {
     resample(orientation: Matrix33, interpolated?: boolean | undefined, centerOfRotation?: Point | undefined): void;
     revert(): void;
     setComplete(flag: boolean): void;
+    setImageFrameNumbers(frameNumbers?: Array<number | undefined>): void;
     setMeta(rhs: Record<string, any>): void;
     setPaletteColourMap(map: ColourMap): void;
     setPhotometricInterpretation(interp: string): void;
@@ -1575,7 +1581,7 @@ export class View extends EventTarget {
     getImage(): Image_2;
     getOrientation(): Matrix33;
     getOrigin(position?: Point): Point3D;
-    getOriginForImageUid(uid: string): Point3D | undefined;
+    getOriginForImageUid(uid: string, frameNumber?: number): Point3D | undefined;
     getPlaybackMilliseconds(recommendedDisplayFrameRate: number): number;
     getScrollDimIndex(): number;
     getSegmentHighlight(): {
@@ -1645,6 +1651,8 @@ export class ViewController {
     getCurrentWindowPresetName(): string;
     getFillOpacity(): number;
     getFrameOfReferenceUID(): string | undefined;
+    getImageFrameNumberForImageUid(uid: string, volumeIndex?: number): number | undefined;
+    getImageFrameNumberFromPosition(position: Point): number | undefined;
     getImageRegionValues(min: Point2D, max: Point2D, index: Index): any[];
     getImageRescaledDataRange(): object;
     getImageSize(): Size;
@@ -1657,7 +1665,7 @@ export class ViewController {
     getModality(): string;
     getOffset3DFromPlaneOffset(offset2D: Scalar2D): Vector3D;
     getOrigin(position?: Point): Point3D;
-    getOriginForImageUid(uid: string): Point3D | undefined;
+    getOriginForImageUid(uid: string, frameNumber?: number): Point3D | undefined;
     getPixelUnit(): string;
     getPlaneHelper(): PlaneHelper;
     getPlanePoints(position: Point): Point3D[];
@@ -1674,11 +1682,13 @@ export class ViewController {
     } | undefined;
     getSegmentNumbersAtPosition(position: Point): number[];
     getSopClassUid(): string | undefined;
+    getVolumeIndexForImageUid(uid: string, frameNumber?: number): number | undefined;
     getWindowLevel(): WindowLevel;
     getWindowLevelPresetsNames(): string[];
     includesImageUid(uid: string): boolean;
     initialise(): void;
     isAquisitionOrientation(): boolean;
+    isImageUidUnique(uid: string, frameNumber?: number): boolean;
     isMask(): boolean;
     isMonochrome(): boolean;
     isPlaying(): boolean;

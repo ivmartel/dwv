@@ -596,7 +596,9 @@ describe('annotation', () => {
 
   /**
    * Tests for the referenced frame number of an {@link Annotation}:
-   * 1-based, 0-based for data written by dwv up to v0.37.0-beta.17.
+   * 1-based, 0-based for data written by dwv up to v0.37.0-beta.17,
+   * the time index (plus one) for data written by dwv up to
+   * v0.38.0-beta.2.
    *
    * @function module:tests/annotation~readReferencedFrameNumber
    */
@@ -623,15 +625,22 @@ describe('annotation', () => {
     const dwvUidPrefix = '1.2.826.0.1.3680043.9.7278.1';
     const cases = [
       // fixture class uid: dwv v0.35.0-beta.21
-      {name: 'old dwv', classUid: undefined, frameNumber: '2'},
+      {name: 'old dwv', classUid: undefined, frameNumber: '2', legacy: true},
       {
         name: 'last 0-based dwv',
         classUid: `${dwvUidPrefix}.0.37.0.99.17`,
-        frameNumber: '2'
+        frameNumber: '2',
+        legacy: true
+      },
+      {
+        name: 'last time dwv',
+        classUid: `${dwvUidPrefix}.0.38.0.99.2`,
+        frameNumber: '3',
+        legacy: true
       },
       {
         name: 'new dwv',
-        classUid: `${dwvUidPrefix}.0.37.0.99.18`,
+        classUid: `${dwvUidPrefix}.0.38.0.99.3`,
         frameNumber: '3'
       },
       {name: 'non dwv', classUid: '1.2.3.4', frameNumber: '3'}
@@ -646,7 +655,17 @@ describe('annotation', () => {
       addFrameNumber(tags, testCase.frameNumber);
       const group = new AnnotationGroupFactory().create(tags);
       for (const annotation of group.getList()) {
-        assert.equal(annotation.referencedFrameNumber, 3, testCase.name);
+        if (testCase.legacy) {
+          assert.isUndefined(annotation.referencedFrameNumber,
+            `${testCase.name} frame number`);
+          assert.equal(annotation.legacyTimeIndex, 2,
+            `${testCase.name} time index`);
+        } else {
+          assert.equal(annotation.referencedFrameNumber, 3,
+            `${testCase.name} frame number`);
+          assert.isUndefined(annotation.legacyTimeIndex,
+            `${testCase.name} time index`);
+        }
       }
     }
   });

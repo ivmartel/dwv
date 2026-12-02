@@ -63,6 +63,11 @@ function getDefaultImage(
   // create image
   const geometry = new Geometry([origin], imageSize, imageSpacing);
   const image = new Image(geometry, imageBuffer, [imageUid]);
+  // video frames: the frame number references them
+  // (a still image is created with one frame)
+  if (typeof numberOfFrames !== 'undefined' && numberOfFrames > 1) {
+    image.setImageFrameNumbers([1]);
+  }
   image.setPhotometricInterpretation('RGB');
   // meta information
   const meta = {};

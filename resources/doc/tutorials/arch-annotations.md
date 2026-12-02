@@ -71,6 +71,34 @@ in their point list. A bidimensional line is written as two TID 300
 measurements ('Long Axis' and 'Short Axis'), each inferred from a two point
 polyline.
 
+An annotation references the image it was drawn on with its SOP Instance
+UID and, for a frame of a multi-frame instance, the 1-based
+`Referenced Frame Number` of that frame: the frames of a multi-frame
+instance share their UID, the frame number gives the annotation slice
+(and time). Annotations on single frame instances have no frame number:
+the UID gives their slice and time, a frame number read for them is
+dropped. An annotation on a multi-frame instance without frame number
+is located on its frame with the lowest number.
+
+dwv up to v0.38.0-beta.2 wrote the time index plus one as frame number
+for images with a time dimension, single or multi-frame, and no frame
+number otherwise. When reading files from these versions, the value is
+kept as the annotation `legacyTimeIndex`: it gives the annotation time
+and, for a multi-frame instance, its frame is the one with the lowest
+number in that volume (the slice was not saved).
+
+The time index of an annotation (`Annotation.getTimeIndex()`) is set
+when it is drawn, from the drawing position, or, for a read annotation,
+from its referenced image when it is associated to a view.
+
+The annotation plane origin (`Annotation.planeOrigin`, not saved) is
+the origin of its referenced image. Data with SOP Instance UIDs
+repeated over slices (not DICOM conformant, for example from a faulty
+anonymiser) is loaded since slices are placed by position, but the
+reference does not identify one image: a drawn annotation keeps the
+origin and time of its drawing position, a read one is located on the
+first image with its UID (its time is then the one of that image).
+
 The SOP class is
 [Comprehensive SR](https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_A.35.3.html), or
 [Comprehensive 3D SR](https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_A.35.13.html)

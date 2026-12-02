@@ -6,6 +6,7 @@ import {Index} from '../../src/math/index.js';
 import {Size} from '../../src/image/size.js';
 import {Spacing} from '../../src/image/spacing.js';
 import {Geometry} from '../../src/image/geometry.js';
+import {Image} from '../../src/image/image.js';
 import {Rectangle} from '../../src/math/rectangle.js';
 import {Path} from '../../src/math/path.js';
 import * as loggerModule from '../../src/utils/logger.js';
@@ -54,6 +55,32 @@ class MockViewController {
     return this.#uid;
   }
 
+  /**
+   * @param {object} _position The position.
+   * @returns {undefined} No frame number: single frame data.
+   */
+  getImageFrameNumberFromPosition(_position) {
+    return undefined;
+  }
+
+  /**
+   * @param {string} _uid The UID to look up.
+   * @param {number} [_frameNumber] The frame number.
+   * @returns {undefined} No volume index.
+   */
+  getVolumeIndexForImageUid(_uid, _frameNumber) {
+    return undefined;
+  }
+
+  /**
+   * @param {string} _uid The UID to look up.
+   * @param {number} [_volumeIndex] The volume index.
+   * @returns {undefined} No frame number: single frame data.
+   */
+  getImageFrameNumberForImageUid(_uid, _volumeIndex) {
+    return undefined;
+  }
+
   /** @returns {string} SOP class UID. */
   getSopClassUid() {
     return '1.2.840.10008.5.1.4.1.1.2';
@@ -65,6 +92,23 @@ class MockViewController {
    */
   getOriginForImageUid(_uid) {
     return new Point3D(0, 0, 0);
+  }
+
+  /**
+   * @param {object} _position The position.
+   * @returns {Point3D} The origin at the position.
+   */
+  getOrigin(_position) {
+    return new Point3D(0, 0, 0);
+  }
+
+  /**
+   * @param {string} _uid The UID to look up.
+   * @param {number} [_frameNumber] The frame number.
+   * @returns {boolean} True: unique UIDs.
+   */
+  isImageUidUnique(_uid, _frameNumber) {
+    return true;
   }
 
   /** @returns {boolean} Whether in acquisition orientation. */
@@ -404,26 +448,22 @@ describe('image', () => {
   );
 
   /**
-   * Tests that {@link Annotation#init} sets a 1-based frame number
-   * from the position time index.
+   * Tests that {@link Annotation#init} sets the frame number of the
+   * current image and the time index from the current position.
    *
    * @function module:tests/image~annotationInitFrameNumber
    */
-  test('Annotation init sets a 1-based referencedFrameNumber', () => {
-    for (const timeIndex of [0, 2]) {
+  test('Annotation init sets the referencedFrameNumber', () => {
+    for (const frameNumber of [1, 4, undefined]) {
       const ann = new Annotation();
       const vc = new MockViewController({uid: 'sop-001'});
-      // the position holds a volume id, the index the volume index
-      vc.getCurrentPosition = () => ({
-        length: () => 4,
-        get: (i) => (i === 3 ? timeIndex * 500 : 0)
-      });
-      vc.getIndexFromPosition = (position) => ({
-        get: (i) => (i === 3 ? position.get(3) / 500 : 0)
-      });
+      vc.getCurrentPosition = () => ({length: () => 4, get: () => 0});
+      vc.getIndexFromPosition = () => ({get: (i) => (i === 3 ? 2 : 0)});
+      vc.getImageFrameNumberFromPosition = () => frameNumber;
       ann.init(vc);
-      assert.equal(ann.referencedFrameNumber, timeIndex + 1,
-        `frame number for time index ${timeIndex}`);
+      assert.equal(ann.referencedFrameNumber, frameNumber,
+        `frame number ${frameNumber}`);
+      assert.equal(ann.getTimeIndex(), 2, `time index ${frameNumber}`);
     }
   });
 
@@ -457,7 +497,8 @@ describe('image', () => {
 
     const ann = new Annotation();
     ann.init(vc);
-    assert.equal(ann.referencedFrameNumber, 3, 'frame number');
+    assert.isUndefined(ann.referencedFrameNumber, 'no frame number');
+    assert.equal(ann.getTimeIndex(), 2, 'time index');
 
     ann.mathShape = new Rectangle(new Point2D(0, 0), new Point2D(2, 2));
     // move to the first volume: the centroid stays on the third
@@ -465,6 +506,268 @@ describe('image', () => {
     const centroid = ann.getCentroid();
     assert.deepEqual(
       centroid.getValues(), [1, 1, 0, 1000], 'centroid with volume id');
+  });
+
+  /**
+   * Tests that an annotation on a multi-frame instance references
+   * the frame, and keeps its slice: the frames share their UID.
+   *
+   * @function module:tests/image~annotationMultiFrame
+   */
+  test('Annotation on a multi-frame instance keeps its slice', () => {
+    const spacing = new Spacing([1, 1, 1]);
+    const sliceSize = new Size([4, 4, 1]);
+    /**
+     * Get one frame image.
+     *
+     * @param {number} z The frame z position.
+     * @param {number} frameNumber The 1-based frame number.
+     * @returns {Image} The frame image.
+     */
+    const getFrame = function (z, frameNumber) {
+      const frame = new Image(
+        new Geometry([new Point3D(0, 0, z)], sliceSize, spacing),
+        new Uint8Array(16), ['sop-001']);
+      frame.setImageFrameNumbers([frameNumber]);
+      frame.setMeta({sliceCapacity: 3});
+      return frame;
+    };
+    // frame 1 at z=2, frame 2 at z=0, frame 3 at z=1
+    const image = getFrame(2, 1);
+    image.appendSlice(getFrame(0, 2));
+    image.appendSlice(getFrame(1, 3));
+    const geometry = image.getGeometry();
+
+    /**
+     * Get a view controller at a slice of the image.
+     *
+     * @param {number} k The slice index.
+     * @returns {MockViewController} The view controller.
+     */
+    const getViewController = function (k) {
+      const position = geometry.indexToWorld(new Index([0, 0, k]));
+      const vc = new MockViewController({uid: 'sop-001'});
+      vc.getCurrentPosition = () => position;
+      vc.getIndexFromPosition = (point) => geometry.worldToIndex(point);
+      vc.getImageFrameNumberFromPosition = (point) =>
+        image.getImageFrameNumber(geometry.worldToIndex(point));
+      vc.getOrigin = (point) =>
+        geometry.getOrigins()[geometry.worldToIndex(point).get(2)];
+      vc.getOriginForImageUid = (uid, frameNumber) =>
+        image.getOriginForImageUid(uid, frameNumber);
+      vc.isImageUidUnique = (uid, frameNumber) =>
+        image.isImageUidUnique(uid, frameNumber);
+      vc.getImageFrameNumberForImageUid = (uid, volumeIndex) =>
+        image.getImageFrameNumberForImageUid(uid, volumeIndex);
+      return vc;
+    };
+
+    // draw on the slice at z=1
+    const ann = new Annotation();
+    ann.init(getViewController(1));
+    assert.equal(ann.referencedFrameNumber, 3, 'frame number');
+    assert.ok(ann.planeOrigin.equals(new Point3D(0, 0, 1)), 'plane origin');
+    assert.isUndefined(ann.getTimeIndex(), 'no time index');
+
+    // read annotation viewed from another slice
+    const read = new Annotation();
+    read.referencedSopInstanceUID = ann.referencedSopInstanceUID;
+    read.referencedFrameNumber = ann.referencedFrameNumber;
+    read.setViewController(getViewController(0));
+    assert.isTrue(read.canView(), 'read can view');
+    assert.ok(read.planeOrigin.equals(new Point3D(0, 0, 1)),
+      'read plane origin');
+  });
+
+  /**
+   * Tests the frame number and time index of read annotations on
+   * 4D images: multi-frame, single frame and single UID.
+   *
+   * @function module:tests/image~annotationReadTimeIndex
+   */
+  test('Annotation read on a 4D image', () => {
+    const spacing = new Spacing([1, 1, 1]);
+    const sliceSize = new Size([4, 4, 1]);
+    /**
+     * Get a 4D image: 2 slices, 3 volumes.
+     *
+     * @param {Function} getUid The uid from the slice and volume indices.
+     * @param {Function} [getFrameNumber] The frame number from the slice
+     *   and volume indices.
+     * @returns {Image} The image.
+     */
+    const getImage = function (getUid, getFrameNumber) {
+      const geometry = new Geometry(
+        [new Point3D(0, 0, 0)], sliceSize, spacing, undefined,
+        {id: {value: 0}});
+      geometry.appendOrigin(new Point3D(0, 0, 1), 1, 0);
+      const uids = [];
+      const frameNumbers = [];
+      for (let t = 0; t < 3; ++t) {
+        if (t !== 0) {
+          geometry.appendFrame(new Point3D(0, 0, 0), {id: {value: t}});
+          geometry.appendOrigin(new Point3D(0, 0, 1), 1, t);
+        }
+        for (let k = 0; k < 2; ++k) {
+          uids.push(getUid(k, t));
+          frameNumbers.push(getFrameNumber?.(k, t));
+        }
+      }
+      const image = new Image(geometry, new Uint8Array(16 * 6), uids);
+      if (typeof getFrameNumber !== 'undefined') {
+        image.setImageFrameNumbers(frameNumbers);
+      }
+      return image;
+    };
+    /**
+     * Get a view controller on an image, at time 0.
+     *
+     * @param {Image} image The image.
+     * @returns {MockViewController} The view controller.
+     */
+    const getViewController = function (image) {
+      const vc = new MockViewController({uid: 'sop-001'});
+      vc.includesImageUid = (uid) => image.includesImageUid(uid);
+      vc.getCurrentPosition = () => ({length: () => 4, get: () => 0});
+      vc.getOriginForImageUid = (uid, frameNumber) =>
+        image.getOriginForImageUid(uid, frameNumber);
+      vc.isImageUidUnique = (uid, frameNumber) =>
+        image.isImageUidUnique(uid, frameNumber);
+      vc.getImageFrameNumberForImageUid = (uid, volumeIndex) =>
+        image.getImageFrameNumberForImageUid(uid, volumeIndex);
+      vc.getVolumeIndexForImageUid = (uid, frameNumber) =>
+        image.getVolumeIndexForImageUid(uid, frameNumber);
+      return vc;
+    };
+    /**
+     * Read an annotation.
+     *
+     * @param {object} values The annotation values.
+     * @param {Image} image The image to view it on.
+     * @returns {Annotation} The annotation.
+     */
+    const read = function (values, image) {
+      const ann = new Annotation();
+      Object.assign(ann, values);
+      ann.setViewController(getViewController(image));
+      return ann;
+    };
+
+    // multi-frame: frames 1..6, frame = t * 2 + k + 1
+    const multiFrame = getImage(() => 'mf', (k, t) => t * 2 + k + 1);
+    let ann = read(
+      {referencedSopInstanceUID: 'mf', referencedFrameNumber: 4},
+      multiFrame);
+    assert.equal(ann.referencedFrameNumber, 4, 'mf frame number');
+    assert.equal(ann.getTimeIndex(), 1, 'mf time index');
+    assert.ok(ann.planeOrigin.equals(new Point3D(0, 0, 1)), 'mf origin');
+    // legacy: time index, first frame of the volume
+    ann = read(
+      {referencedSopInstanceUID: 'mf', legacyTimeIndex: 2}, multiFrame);
+    assert.equal(ann.referencedFrameNumber, 5, 'mf legacy frame number');
+    assert.equal(ann.getTimeIndex(), 2, 'mf legacy time index');
+    assert.isUndefined(ann.legacyTimeIndex, 'mf legacy cleared');
+    // no frame number: lowest frame number
+    ann = read({referencedSopInstanceUID: 'mf'}, multiFrame);
+    assert.isUndefined(ann.referencedFrameNumber, 'mf no frame number');
+    assert.equal(ann.getTimeIndex(), 0, 'mf no frame time index');
+
+    // single frame instances
+    const singleFrame = getImage((k, t) => `sf-${k}-${t}`);
+    // legacy: frame number not kept
+    ann = read(
+      {referencedSopInstanceUID: 'sf-1-2', legacyTimeIndex: 2}, singleFrame);
+    assert.isUndefined(ann.referencedFrameNumber, 'sf legacy frame number');
+    assert.equal(ann.getTimeIndex(), 2, 'sf legacy time index');
+    assert.ok(ann.planeOrigin.equals(new Point3D(0, 0, 1)), 'sf origin');
+    // frame number on a single frame instance is dropped
+    ann = read(
+      {referencedSopInstanceUID: 'sf-0-1', referencedFrameNumber: 3},
+      singleFrame);
+    assert.isUndefined(ann.referencedFrameNumber, 'sf frame number');
+    assert.equal(ann.getTimeIndex(), 1, 'sf time index');
+
+    // single UID: legacy time index kept
+    const singleUid = getImage(() => 'su');
+    ann = read(
+      {referencedSopInstanceUID: 'su', legacyTimeIndex: 2}, singleUid);
+    assert.equal(ann.getTimeIndex(), 2, 'su legacy time index');
+  });
+
+  /**
+   * Tests the plane origin of an annotation on an image with a UID
+   * repeated over slices (not DICOM conformant).
+   *
+   * @function module:tests/image~annotationRepeatedUid
+   */
+  test('Annotation on an image with a repeated UID', () => {
+    const spacing = new Spacing([1, 1, 1]);
+    const sliceSize = new Size([4, 4, 1]);
+    /**
+     * Get one slice image.
+     *
+     * @param {number} z The slice z position.
+     * @param {string} uid The slice UID.
+     * @returns {Image} The slice image.
+     */
+    const getSlice = function (z, uid) {
+      const slice = new Image(
+        new Geometry([new Point3D(0, 0, z)], sliceSize, spacing),
+        new Uint8Array(16), [uid]);
+      slice.setMeta({sliceCapacity: 3});
+      return slice;
+    };
+    // slices at z=1 and z=2 share their UID
+    const image = getSlice(0, 'unique');
+    image.appendSlice(getSlice(1, 'repeated'));
+    image.appendSlice(getSlice(2, 'repeated'));
+    const geometry = image.getGeometry();
+    assert.isTrue(image.isImageUidUnique('unique'), 'unique uid');
+    assert.isFalse(image.isImageUidUnique('repeated'), 'repeated uid');
+    assert.isFalse(image.isImageUidUnique('unknown'), 'unknown uid');
+
+    /**
+     * Get a view controller at a slice of the image.
+     *
+     * @param {number} k The slice index.
+     * @returns {MockViewController} The view controller.
+     */
+    const getViewController = function (k) {
+      const position = geometry.indexToWorld(new Index([0, 0, k]));
+      const vc = new MockViewController({uid: 'repeated'});
+      vc.getCurrentPosition = () => position;
+      vc.getCurrentImageUid = () => image.getImageUid(
+        geometry.worldToIndex(position));
+      vc.includesImageUid = (uid) => image.includesImageUid(uid);
+      vc.getOrigin = (point) =>
+        geometry.getOrigins()[geometry.worldToIndex(point).get(2)];
+      vc.getOriginForImageUid = (uid, frameNumber) =>
+        image.getOriginForImageUid(uid, frameNumber);
+      vc.isImageUidUnique = (uid, frameNumber) =>
+        image.isImageUidUnique(uid, frameNumber);
+      return vc;
+    };
+
+    // drawn: keeps the drawing slice, also with a new view controller
+    const ann = new Annotation();
+    ann.init(getViewController(2));
+    assert.equal(ann.referencedSopInstanceUID, 'repeated', 'drawn uid');
+    assert.ok(ann.planeOrigin.equals(new Point3D(0, 0, 2)), 'drawn origin');
+    ann.setViewController(getViewController(0));
+    assert.ok(ann.planeOrigin.equals(new Point3D(0, 0, 2)),
+      'drawn origin after set view controller');
+
+    // read: first image with the UID
+    const read = new Annotation();
+    read.referencedSopInstanceUID = 'repeated';
+    read.setViewController(getViewController(0));
+    assert.ok(read.planeOrigin.equals(new Point3D(0, 0, 1)), 'read origin');
+
+    // unique uid: from the uid
+    const unique = new Annotation();
+    unique.init(getViewController(0));
+    assert.ok(unique.planeOrigin.equals(new Point3D(0, 0, 0)),
+      'unique origin');
   });
 
   /**

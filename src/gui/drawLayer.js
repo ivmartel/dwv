@@ -723,12 +723,7 @@ export class DrawLayer {
     }
     let posId;
     if (typeof points !== 'undefined') {
-      // 1-based frame number to 0-based time index
-      let timeIndex;
-      if (typeof annotation.referencedFrameNumber !== 'undefined') {
-        timeIndex = annotation.referencedFrameNumber - 1;
-      }
-      posId = this.#getPositionId(points, timeIndex);
+      posId = this.#getPositionId(points, annotation.getTimeIndex());
     }
     return posId;
   }

@@ -175,6 +175,9 @@ describe('image', () => {
 
     assert.ok(result.data, 'result has data');
     assert.equal(result.source, origin, 'source equals origin');
+    // still image: single frame, no frame number
+    assert.isUndefined(result.data.image.getImageFrameNumber(),
+      'no frame number');
   });
 
   /**

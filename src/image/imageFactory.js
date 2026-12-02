@@ -406,6 +406,10 @@ export class ImageFactory {
 
     // image
     const image = new Image(geometry, pixelBuffer, [sopInstanceUid]);
+    // 1-based DICOM frame number
+    if (typeof frameNumber !== 'undefined') {
+      image.setImageFrameNumbers([frameNumber + 1]);
+    }
 
     // PhotometricInterpretation
     const photo = getPhotometricInterpretation(dataElements);

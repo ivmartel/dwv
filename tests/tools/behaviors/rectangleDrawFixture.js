@@ -33,10 +33,13 @@ export function createRectangleDrawIntegrationSetup() {
       get: () => 0
     })),
     getCurrentImageUid: vi.fn(() => 'uid-test'),
+    getImageFrameNumberFromPosition: vi.fn(() => undefined),
     getSopClassUid: vi.fn(() => '1.2.840'),
     getModality: vi.fn(() => 'CT'),
     isAquisitionOrientation: vi.fn(() => true),
     getOriginForImageUid: vi.fn(() => new Point3D(0, 0, 0)),
+    getOrigin: vi.fn(() => new Point3D(0, 0, 0)),
+    isImageUidUnique: vi.fn(() => true),
     getIndexFromPosition: vi.fn(() => new Index([0, 0, 0])),
     get2DSpacing: vi.fn(() => ({x: 1, y: 1})),
     getLengthUnit: vi.fn(() => 'unit.mm'),

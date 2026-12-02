@@ -4,6 +4,7 @@ import {Geometry} from '../../src/image/geometry.js';
 import {Size} from '../../src/image/size.js';
 import {Spacing} from '../../src/image/spacing.js';
 import {Point3D} from '../../src/math/point.js';
+import {Index} from '../../src/math/index.js';
 import {
   dataStructures,
   getStructureElementsList,
@@ -68,6 +69,62 @@ function createFramesImage(
     }
   }
   return image;
+}
+
+/**
+ * Check that the image UID and frame number of each image slice
+ * reference the file frame holding the slice pixels, and locate the
+ * slice (origin and volume index).
+ *
+ * @param {object} image The image.
+ * @param {object[]} fileElementsList The files data elements.
+ * @param {boolean} isMultiFrame True if the files are multi-frame.
+ */
+function checkFrameReferences(image, fileElementsList, isMultiFrame) {
+  const geometry = image.getGeometry();
+  const size = geometry.getSize();
+  const hasTime = size.length() > 3;
+  const numberOfTimes = hasTime ? size.get(3) : 1;
+  const sliceSize = size.getDimSize(2);
+  const buffer = image.getBuffer();
+  const references = new Set();
+  for (let t = 0; t < numberOfTimes; ++t) {
+    for (let k = 0; k < size.get(2); ++k) {
+      const values = hasTime ? [0, 0, k, t] : [0, 0, k];
+      const index = new Index(values);
+      const label = `slice ${k} time ${t}`;
+      const uid = image.getImageUid(index);
+      const frameNumber = image.getImageFrameNumber(index);
+      if (isMultiFrame) {
+        assert.isNumber(frameNumber, `${label} frame number`);
+      } else {
+        assert.isUndefined(frameNumber, `${label} no frame number`);
+      }
+      references.add(`${uid}-${frameNumber}`);
+      // the referenced file frame holds the slice pixels
+      const elements = fileElementsList.find(
+        (item) => item['00080018'].value[0] === uid);
+      const fileBuffer = elements['7FE00010'].value;
+      const frameIndex = isMultiFrame ? frameNumber - 1 : 0;
+      const offset = image.getSecondaryOffset(index) * sliceSize;
+      assert.deepEqual(
+        Array.from(buffer.subarray(offset, offset + sliceSize)),
+        Array.from(fileBuffer.subarray(
+          frameIndex * sliceSize, (frameIndex + 1) * sliceSize)),
+        `${label} pixels`);
+      // the reference locates the slice
+      assert.deepEqual(
+        image.getOriginForImageUid(uid, frameNumber).getValues(),
+        geometry.getOrigins()[k].getValues(),
+        `${label} origin`);
+      assert.equal(
+        image.getVolumeIndexForImageUid(uid, frameNumber),
+        hasTime ? t : 0,
+        `${label} volume index`);
+    }
+  }
+  assert.equal(
+    references.size, size.get(2) * numberOfTimes, 'unique references');
 }
 
 // ---------------------------------------------------------------------------
@@ -308,6 +365,13 @@ describe('ImageFactory', () => {
       }
     });
 
+    test('image UID and frame number reference each slice', () => {
+      checkFrameReferences(
+        image,
+        fileElementsList,
+        typeof structure.numberOfFrames !== 'undefined');
+    });
+
     test('each file SOPInstanceUID is included as an image UID', () => {
       for (const elements of fileElementsList) {
         const uid = elements['00080018'].value[0];
@@ -388,6 +452,18 @@ describe('ImageFactory', () => {
       assert.deepEqual(
         Array.from(image.getBuffer()), Array.from(sortedBuffer),
         'sorted buffer');
+    });
+
+    test('frames image: frame numbers of the sorted slices', () => {
+      const image = createFramesImage(
+        new ImageFactory(), elements, 1, order.length);
+      for (let k = 0; k < order.length; ++k) {
+        assert.equal(
+          image.getImageFrameNumber(new Index([0, 0, k])),
+          order.indexOf(k) + 1,
+          `slice ${k} frame number`);
+      }
+      checkFrameReferences(image, [elements], true);
     });
 
     test('frame image: one slice at the frame position', () => {
@@ -513,6 +589,7 @@ describe('ImageFactory', () => {
       assert.deepEqual(
         Array.from(image.getBuffer()), Array.from(expectedBuffer),
         'buffer in volume then spatial order');
+      checkFrameReferences(image, [elements], true);
     });
 
   });
