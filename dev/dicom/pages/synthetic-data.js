@@ -12,13 +12,15 @@ import {
 
 /**
  * Structures of the referenced image of the SR variants: besides the
- * single slice one, each SR is also generated for a multi-slice
- * (one file per slice), a multi-frame (one file, one frame per
+ * single slice one, each SR is also generated for a multi-frame
+ * (one file, frames without position), a multi-slice (one file per
+ * slice), a multi-frame multi-slice (one file, one frame per
  * slice) and a multi-volume multi-frame (one file, one frame per
  * slice and volume) referenced image, see
  * {@link getStructureSrConfig}.
  */
 const srReferenceStructures = [
+  dataStructures.multiframe,
   dataStructures.multipleSingleSlice,
   dataStructures.multiframeMultiSlice,
   dataStructures.multiframeMultiVolume
@@ -244,7 +246,16 @@ function getImageReferences(config, structure) {
     } else {
       // ImagePositionPatient
       const position = elements['00200032'].value;
-      res.push({sopClassUid, sopInstanceUid, position});
+      // NumberOfFrames: frames without position share the file one
+      const numberOfFrames = elements['00280008'];
+      if (typeof numberOfFrames !== 'undefined') {
+        const count = parseInt(numberOfFrames.value[0], 10);
+        for (let i = 0; i < count; ++i) {
+          res.push({sopClassUid, sopInstanceUid, frameNumber: i + 1, position});
+        }
+      } else {
+        res.push({sopClassUid, sopInstanceUid, position});
+      }
     }
   }
   return res;
@@ -313,7 +324,7 @@ function setSrImageLibrary(items, instanceItems) {
  * {@link getSrGraphicGroups}): a SCOORD references the instance
  * (and frame for multi-frame data) of its slice, a SCOORD3D is
  * translated to the position of its slice (it cannot tell volumes
- * apart).
+ * or frames without position apart).
  * The image library and the evidence list all the referenced
  * instances. The SR gets new UIDs.
  *
