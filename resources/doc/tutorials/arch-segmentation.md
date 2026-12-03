@@ -164,4 +164,32 @@ tags.
   result gives back the same mask. An ROI with holes is written as
   `CLOSEDPLANAR_XOR`, otherwise as `CLOSED_PLANAR`.
 
+{@link SurfaceSegmentationFactory} also has a
+`toDicom(image, segments, sourceImage, extraTags, options)` method that
+writes a
+[Surface Segmentation](https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_A.57.html)
+(there is no Surface Segmentation loading):
+
+- each 26-connected component of a segment becomes one surface
+  (`src/image/maskSurface.js`): a closed mesh created with marching cubes
+  on the binary voxels padded with one background voxel, in patient
+  coordinates. The marching cubes cases are built from the cube faces,
+  the same for the two cubes that share a face, so the mesh is closed and
+  `Manifold` is checked (each edge shared by two triangles, a single fan
+  of triangles around each point),
+- the segments keep their description (Segment Description Macro); the
+  surfaces have the segment label as comment and the segment colour,
+- the patient, study and frame of reference tags come from the source
+  image, and all its images are referenced,
+- the extra tags are merged before the segments and surfaces are created,
+  so the surface generation algorithm name and version follow the
+  `ManufacturerModelName` and `SoftwareVersions` extra tags.
+
+For existing readers, the output differs from the standard: no Surface
+Points Normals Sequence (type 2) and a Segment Algorithm Name in the
+segment items. The options can make it write the retired 16 bit Triangle
+Point Index List for surfaces of at most 65535 points
+(`useTrianglePointIndexList`) and modify each Surface Sequence item before
+its conversion to DICOM elements (`surfaceItemCallback`).
+
 See `dev/viewer/src/dwvAppService.js` for an example.

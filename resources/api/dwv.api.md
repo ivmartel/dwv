@@ -1489,6 +1489,20 @@ export class StageController extends EventTarget {
 }
 
 // @public
+export type SurfaceItemCallback = (item: SimpleTagValues, segment: MaskSegment, surfaceNumber: number) => void;
+
+// @public
+export class SurfaceSegmentationFactory {
+    toDicom(image: MaskImage, segments: MaskSegment[] | undefined, sourceImage: Image_2, extraTags?: SimpleTagValues, options?: SurfaceSegmentationWriteOptions): Record<string, DataElement>;
+}
+
+// @public
+export type SurfaceSegmentationWriteOptions = {
+    useTrianglePointIndexList?: boolean;
+    surfaceItemCallback?: SurfaceItemCallback;
+};
+
+// @public
 export class Tag {
     constructor(group: string, element: string);
     equals(rhs: Tag): boolean;

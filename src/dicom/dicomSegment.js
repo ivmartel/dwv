@@ -309,18 +309,14 @@ export function isSimilarSegment(seg1, seg2) {
 }
 
 /**
- * Get a dicom simple tag from a segment object.
+ * Get the Segment Description Macro attributes of a segment object.
+ *
+ * Ref: {@link https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_C.8.20.4.html}.
  *
  * @param {MaskSegment} segment The segment object.
  * @returns {SimpleTagValues} The item as a list of (key, value) pairs.
  */
-export function getDicomSegmentItem(segment) {
-  let algoType = segment.algorithmType;
-  if (algoType === undefined) {
-    algoType = 'MANUAL';
-  }
-  // dicom item (tags are in group/element order: the writer
-  //   does not sort item elements)
+export function getDicomSegmentDescriptionItem(segment) {
   /** @type {SimpleTagValues} */
   const segmentItem = {};
   // AnatomicRegionSequence (0008,2218)
@@ -337,30 +333,7 @@ export function getDicomSegmentItem(segment) {
   }
   segmentItem.SegmentNumber = segment.number;
   segmentItem.SegmentLabel = segment.label;
-  segmentItem.SegmentAlgorithmType = algoType;
-  // SegmentAlgorithmName (type1C): required if the algorithm type
-  //   is not MANUAL
-  // https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_C.8.20.2.html
-  if (algoType !== 'MANUAL') {
-    if (typeof segment.algorithmName === 'undefined' ||
-      segment.algorithmName === '') {
-      throw new Error(
-        `Segment ${segment.number}: missing algorithm name ` +
-        `for algorithm type ${algoType}`);
-    }
-    segmentItem.SegmentAlgorithmName = segment.algorithmName;
-  }
-  // RecommendedDisplay value
-  if (segment.displayRGBValue) {
-    const cieLab = labToUintLab(srgbToCielab(segment.displayRGBValue));
-    segmentItem.RecommendedDisplayCIELabValue = [
-      Math.round(cieLab.l),
-      Math.round(cieLab.a),
-      Math.round(cieLab.b)
-    ];
-  } else {
-    segmentItem.RecommendedDisplayGrayscaleValue = segment.displayValue;
-  }
+  segmentItem.SegmentAlgorithmType = segment.algorithmType ?? 'MANUAL';
   // SegmentedPropertyTypeCodeSequence (0062,000F)
   if (segment.propertyTypeCode) {
     const typeItem = getDicomCodeItem(segment.propertyTypeCode);
@@ -381,5 +354,69 @@ export function getDicomSegmentItem(segment) {
     segmentItem.TrackingUID = segment.trackingUid;
   }
   // return
+  return segmentItem;
+}
+
+/**
+ * Get the DICOM CIELab value of a colour.
+ *
+ * @param {RGB} colour The colour.
+ * @returns {number[]} The CIELab value, as unsigned integer
+ *   L*, a* and b* values (PS3.3 C.10.7.1.1).
+ */
+export function getDicomCIELabValue(colour) {
+  const cieLab = labToUintLab(srgbToCielab(colour));
+  return [
+    Math.round(cieLab.l),
+    Math.round(cieLab.a),
+    Math.round(cieLab.b)
+  ];
+}
+
+/**
+ * Get the Segment Sequence item of a DICOM Segmentation (SEG) from a
+ *   segment object.
+ *
+ * Ref: {@link https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_C.8.20.2.html}.
+ *
+ * @param {MaskSegment} segment The segment object.
+ * @returns {SimpleTagValues} The item as a list of (key, value) pairs.
+ */
+export function getDicomSegmentItem(segment) {
+  // keep the item elements in tag order: insert the segmentation image
+  //   module attributes before the property type and tracking ones
+  const {
+    SegmentedPropertyTypeCodeSequence,
+    TrackingID,
+    TrackingUID,
+    ...segmentItem
+  } = getDicomSegmentDescriptionItem(segment);
+  // SegmentAlgorithmName (type1C): required if the algorithm type
+  //   is not MANUAL
+  const algoType = segmentItem.SegmentAlgorithmType;
+  if (algoType !== 'MANUAL') {
+    if (typeof segment.algorithmName === 'undefined' ||
+      segment.algorithmName === '') {
+      throw new Error(
+        `Segment ${segment.number}: missing algorithm name ` +
+        `for algorithm type ${algoType}`);
+    }
+    segmentItem.SegmentAlgorithmName = segment.algorithmName;
+  }
+  // RecommendedDisplay value
+  if (segment.displayRGBValue) {
+    segmentItem.RecommendedDisplayCIELabValue =
+      getDicomCIELabValue(segment.displayRGBValue);
+  } else {
+    segmentItem.RecommendedDisplayGrayscaleValue = segment.displayValue;
+  }
+  if (typeof SegmentedPropertyTypeCodeSequence !== 'undefined') {
+    segmentItem.SegmentedPropertyTypeCodeSequence =
+      SegmentedPropertyTypeCodeSequence;
+  }
+  if (typeof TrackingID !== 'undefined') {
+    segmentItem.TrackingID = TrackingID;
+    segmentItem.TrackingUID = TrackingUID;
+  }
   return segmentItem;
 }

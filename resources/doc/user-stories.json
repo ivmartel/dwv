@@ -138,6 +138,12 @@
       "description": "The user can save annotations as a DICOM Structured Report (SR) file following the TID 1500 Measurement Report template. Each annotation is saved with its shape, its label, its measures and quantifications, and a reference to the image it was drawn on."
     },
     {
+      "id": "DWV-REQ-IO-05-006",
+      "name": "Write DICOM Surface Segmentation",
+      "group": "io",
+      "description": "The user can save a segmentation as a DICOM Surface Segmentation file. Each connected region of a segment is converted to a closed triangulated surface, in the patient coordinates of the image the segmentation was created on, and the file references that image. Each segment keeps its number, label and colour."
+    },
+    {
       "id": "DWV-REQ-IO-06-001",
       "name": "Load DICOM SEG",
       "group": "io",

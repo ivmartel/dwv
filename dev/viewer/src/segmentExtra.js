@@ -180,7 +180,8 @@ export class SegmentationExtraUI {
     } else {
       fileName = 'merged-segmentation-seg';
     }
-    this.#dwvAppService.saveMaskImage(mergedImage, fileName, asRtss);
+    this.#dwvAppService.saveMaskImage(
+      mergedImage, fileName, asRtss ? 'rtss' : 'seg');
   }
 
   /**

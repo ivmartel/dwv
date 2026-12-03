@@ -564,21 +564,21 @@ export class SegmentationService {
   }
 
   /**
-   * Get a segmentation as a DICOM SEG or RTSS blob.
+   * Get a segmentation as a DICOM SEG, RTSS or Surface Segmentation blob.
    *
    * @param {number} segmentationId The segmentation id.
-   * @param {boolean} asRtss Whether to save as RTSS.
+   * @param {string} format The output format: 'seg', 'rtss' or 'surface'.
    * @returns {Blob} The DICOM blob.
    * @throws {Error} If there is no mask or the writing fails.
    */
-  getSegmentationAsDicom(segmentationId, asRtss) {
+  getSegmentationAsDicom(segmentationId, format) {
     const segmentation = this.#getSegmentation(segmentationId);
     const maskImage = this.#getMaskImage(segmentation);
     if (typeof maskImage === 'undefined') {
-      const format = asRtss ? 'RTSS' : 'SEG';
-      throw new Error(`Cannot save ${format} without mask image`);
+      throw new Error(
+        `Cannot save ${format.toUpperCase()} without mask image`);
     }
-    return this.#dwvAppService.getMaskImageAsDicom(maskImage, asRtss);
+    return this.#dwvAppService.getMaskImageAsDicom(maskImage, format);
   }
 
   // internals
