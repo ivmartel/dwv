@@ -166,17 +166,64 @@ describe('image', () => {
         getSignedVolume(flippedMeshes[0]), 1 / 6, 1e-6, 'flipped volume');
     });
 
+    test('getSegmentSurfaceMeshes: uneven slice spacing', () => {
+      // slices at z = 0, 1, 3, 6 (mean spacing 2)
+      const dims = [3, 3, 4];
+      const zs = [0, 1, 3, 6];
+      const geometry = new Geometry(
+        zs.map((z) => new Point3D(0, 0, z)), new Size(dims),
+        new Spacing([1, 1, 2]));
+      const meshes = getSegmentSurfaceMeshes(
+        getSliceBuffers(dims, [[1, 1, 2]]), geometry);
+      assert.equal(meshes.length, 1, 'one mesh');
+      const z = meshes[0].points.filter((_v, i) => i % 3 === 2);
+      // between the slice origins: (1 + 3) / 2 and (3 + 6) / 2
+      assert.closeTo(Math.min(...z), 2, 1e-6, 'min z');
+      assert.closeTo(Math.max(...z), 4.5, 1e-6, 'max z');
+      assert.isTrue(z.some((v) => Math.abs(v - 3) < 1e-6),
+        'slice origin z');
+      assert.isTrue(getSignedVolume(meshes[0]) > 0, 'outward');
+      // border slice: extrapolated with the last step
+      const last = getSegmentSurfaceMeshes(
+        getSliceBuffers(dims, [[1, 1, 3]]), geometry);
+      const lastZ = last[0].points.filter((_v, i) => i % 3 === 2);
+      assert.closeTo(Math.max(...lastZ), 7.5, 1e-6, 'extrapolated z');
+    });
+
+    test('getSegmentSurfaceMeshes: tilted slices', () => {
+      // slice origins shifted along y (gantry tilt)
+      const dims = [3, 3, 3];
+      const geometry = new Geometry(
+        [0, 1, 2].map((k) => new Point3D(0, k * 0.5, k)), new Size(dims),
+        new Spacing([1, 1, 1]));
+      const meshes = getSegmentSurfaceMeshes(
+        getSliceBuffers(dims, [[1, 1, 2]]), geometry);
+      const p = meshes[0].points;
+      // point on slice 2 at (1.5, 1, 2): y = 1 + 2 * 0.5
+      let found = false;
+      for (let i = 0; i < p.length; i += 3) {
+        if (Math.abs(p[i] - 1.5) < 1e-6 && Math.abs(p[i + 1] - 2) < 1e-6 &&
+          Math.abs(p[i + 2] - 2) < 1e-6) {
+          found = true;
+        }
+      }
+      assert.isTrue(found, 'tilted point');
+    });
+
     test('getSegmentSurfaceMeshes: connected components', () => {
       const dims = [6, 3, 3];
       // separate blobs
       let meshes = getSegmentSurfaceMeshes(
         getSliceBuffers(dims, [[0, 1, 1], [4, 1, 1]]), getGeometry(dims));
       assert.equal(meshes.length, 2, 'two blobs: two meshes');
-      // corner contact: one 26-connected component
+      assert.deepEqual(meshes[0].sliceRange, [1, 1], 'blob slice range');
+      // corner contact: one 26-connected component, with two shells
       meshes = getSegmentSurfaceMeshes(
         getSliceBuffers(dims, [[0, 0, 0], [1, 1, 1]]), getGeometry(dims));
       assert.equal(meshes.length, 1, 'corner contact: one mesh');
       assert.isTrue(meshes[0].manifold, 'corner contact: manifold');
+      assert.deepEqual(meshes[0].sliceRange, [0, 1],
+        'corner contact: slice range');
       // no voxel
       meshes = getSegmentSurfaceMeshes({}, getGeometry(dims));
       assert.equal(meshes.length, 0, 'no voxel: no mesh');

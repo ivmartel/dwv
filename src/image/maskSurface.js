@@ -16,6 +16,8 @@ import {Point3D} from '../math/point.js';
  * @property {boolean} manifold True if the mesh is a 2-manifold: each
  *   edge is shared by exactly two triangles and the triangles around
  *   each point form a single fan.
+ * @property {number[]} sliceRange The first and last slice index, in the
+ *   geometry, of the voxels of the mesh component.
  */
 
 /**
@@ -431,11 +433,27 @@ export function isManifoldMesh(triangles) {
 }
 
 /**
- * Get the affine transform from index to world coordinates of a geometry:
- *   world = origin + x * axes[0] + y * axes[1] + z * axes[2].
+ * Index to world transform: world = sliceOrigin(z) + x * axes[0] +
+ *   y * axes[1].
+ *
+ * @typedef {object} IndexToWorld
+ * @property {number[][]} axes The in-plane axes (column and row
+ *   directions scaled by the spacing) and the mean slice step.
+ * @property {function(number): number[]} getSliceOrigin Get the origin
+ *   of a possibly fractional slice index.
+ */
+
+/**
+ * Get the transform from index to world coordinates of a geometry.
+ *
+ * The slice origins are the geometry ones: the slices can be unevenly
+ *   spaced or not aligned with the orientation normal (gantry tilt).
+ *   The origin of a fractional slice index is interpolated between the
+ *   neighbouring slices, and extrapolated with the first or last slice
+ *   step outside of the geometry.
  *
  * @param {Geometry} geometry The geometry.
- * @returns {{origin: number[], axes: number[][]}} The transform.
+ * @returns {IndexToWorld} The transform.
  */
 function getIndexToWorld(geometry) {
   const toArray = (p) => [p.getX(), p.getY(), p.getZ()];
@@ -448,7 +466,36 @@ function getIndexToWorld(geometry) {
     const p = toArray(geometry.pointToWorld(unit));
     return [p[0] - origin[0], p[1] - origin[1], p[2] - origin[2]];
   });
-  return {origin, axes};
+  const origins = geometry.getOrigins().map(toArray);
+  const n = origins.length;
+  const diff = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  let firstStep = axes[2];
+  let lastStep = axes[2];
+  if (n > 1) {
+    firstStep = diff(origins[1], origins[0]);
+    lastStep = diff(origins[n - 1], origins[n - 2]);
+    // mean slice step
+    axes[2] = diff(origins[n - 1], origins[0]).map((v) => v / (n - 1));
+  }
+  const getIntegerSliceOrigin = (k) => {
+    if (k < 0) {
+      return origins[0].map((v, d) => v + k * firstStep[d]);
+    } else if (k >= n) {
+      return origins[n - 1].map((v, d) => v + (k - n + 1) * lastStep[d]);
+    }
+    return origins[k];
+  };
+  const getSliceOrigin = (z) => {
+    const k = Math.floor(z);
+    const f = z - k;
+    const o0 = getIntegerSliceOrigin(k);
+    if (f === 0) {
+      return o0;
+    }
+    const o1 = getIntegerSliceOrigin(k + 1);
+    return o0.map((v, d) => v + f * (o1[d] - v));
+  };
+  return {axes, getSliceOrigin};
 }
 
 /**
@@ -465,8 +512,7 @@ function getIndexToWorld(geometry) {
  * @param {{min: number[], max: number[]}} box The component bounding box.
  * @param {number[]} offset The index of the first label voxel in the
  *   geometry.
- * @param {{origin: number[], axes: number[][]}} toWorld The index
- *   to world transform.
+ * @param {IndexToWorld} toWorld The index to world transform.
  * @param {boolean} flip True to flip the triangle orientation (index to
  *   world transform with a negative determinant).
  * @returns {SurfaceMesh} The mesh.
@@ -500,11 +546,11 @@ function getComponentMesh(labels, dims, label, box, offset, toWorld, flip) {
       pointIndices.set(key, index);
       const p = [ex + offset[0], ey + offset[1], ez + offset[2]];
       p[axis] += 0.5;
+      const sliceOrigin = toWorld.getSliceOrigin(p[2]);
       for (let d = 0; d < 3; ++d) {
-        points.push(toWorld.origin[d] +
+        points.push(sliceOrigin[d] +
           p[0] * toWorld.axes[0][d] +
-          p[1] * toWorld.axes[1][d] +
-          p[2] * toWorld.axes[2][d]);
+          p[1] * toWorld.axes[1][d]);
       }
     }
     return index;
@@ -543,13 +589,18 @@ function getComponentMesh(labels, dims, label, box, offset, toWorld, flip) {
   return {
     points: new Float32Array(points),
     triangles: triangleArray,
-    manifold: isManifoldMesh(triangleArray)
+    manifold: isManifoldMesh(triangleArray),
+    sliceRange: [box.min[2] + offset[2], box.max[2] + offset[2]]
   };
 }
 
 /**
  * Get the surface meshes of a segment: one closed mesh per
  *   26-connected component of the segment voxels, in patient coordinates.
+ *
+ * The marching cubes cases separate the voxels that only touch at an
+ *   edge or a corner: the mesh of such a component has several closed
+ *   shells (one for each part connected by faces).
  *
  * @param {Record<number, Uint8Array>} sliceBuffers The segment slice
  *   buffers (non zero for the segment voxels), indexed by slice index.

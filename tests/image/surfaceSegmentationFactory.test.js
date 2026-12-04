@@ -31,6 +31,7 @@ const Keys = {
   ReferencedSeriesSequence: '00081115',
   ReferencedInstanceSequence: '0008114A',
   ReferencedSOPInstanceUID: '00081155',
+  ReferencedFrameNumber: '00081160',
   SeriesInstanceUID: '0020000E',
   StudyInstanceUID: '0020000D',
   FrameOfReferenceUID: '00200052',
@@ -42,6 +43,7 @@ const Keys = {
   SegmentAlgorithmType: '00620008',
   SegmentAlgorithmName: '00620009',
   SegmentedPropertyTypeCodeSequence: '0062000F',
+  RecommendedDisplayGrayscaleValue: '0062000C',
   RecommendedDisplayCIELabValue: '0062000D',
   NumberOfSurfaces: '00660001',
   SurfaceSequence: '00660002',
@@ -264,9 +266,14 @@ describe('image', () => {
         assert.equal(getValue(getValue(algorithm,
           Keys.AlgorithmFamilyCodeSequence)[0], '00080100'), '113076',
         'algorithm family');
-        assert.equal(getValue(refSurfaces[0],
-          Keys.SegmentSurfaceSourceInstanceSequence).length, 4,
-        'surface source instances');
+        // surface source instances: the slices of the surface
+        const getSourceUids = (item) =>
+          getValue(item, Keys.SegmentSurfaceSourceInstanceSequence).map(
+            (ref) => getValue(ref, Keys.ReferencedSOPInstanceUID));
+        assert.deepEqual(getSourceUids(refSurfaces[0]),
+          ['1.2.3.4.5.2', '1.2.3.4.5.3'], 'surface 1 source instances');
+        assert.deepEqual(getSourceUids(refSurfaces[1]),
+          ['1.2.3.4.5.4'], 'surface 2 source instances');
 
         // surfaces
         assert.equal(getValue(elements, Keys.NumberOfSurfaces), 3,
@@ -405,6 +412,79 @@ describe('image', () => {
         Error, 'without segments');
       assert.throws(() => factory.toDicom(mask, [segments[2]], source),
         Error, 'without segment voxels');
+      // non MANUAL segment without algorithm name
+      const noName = new MaskSegment(1, 'Gland', 'AUTOMATIC');
+      assert.throws(() => factory.toDicom(mask, [noName], source),
+        Error, 'missing algorithm name');
+    });
+
+    test('toDicom: grayscale segment', () => {
+      const {mask, source} = getTestData();
+      const segment = new MaskSegment(1, 'Gland', 'MANUAL');
+      segment.displayValue = 0;
+      let surface = roundTrip(new SurfaceSegmentationFactory().toDicom(
+        mask, [segment], source))[Keys.SurfaceSequence].value[0];
+      assert.equal(getValue(surface, Keys.RecommendedDisplayGrayscaleValue),
+        0, 'grayscale value');
+      assert.deepEqual(
+        Array.from(surface[Keys.RecommendedDisplayCIELabValue].value),
+        [0, 32896, 32896], 'black CIELab');
+      // no display value: white
+      segment.displayValue = undefined;
+      surface = new SurfaceSegmentationFactory().toDicom(
+        mask, [segment], source)[Keys.SurfaceSequence].value[0];
+      assert.equal(getValue(surface, Keys.RecommendedDisplayGrayscaleValue),
+        0xFFFF, 'default grayscale value');
+      assert.equal(
+        surface[Keys.RecommendedDisplayCIELabValue].value[0],
+        0xFFFF, 'white CIELab');
+    });
+
+    test('toDicom: character set', () => {
+      const {mask, segments, source} = getTestData();
+      source.setMeta({...source.getMeta(), SpecificCharacterSet: undefined});
+      const factory = new SurfaceSegmentationFactory();
+      // ascii: no character set
+      let elements = factory.toDicom(mask, segments, source);
+      assert.isUndefined(elements[Keys.SpecificCharacterSet],
+        'ascii: no character set');
+      // non ascii label: UTF-8
+      segments[0].label = 'Hígado';
+      elements = roundTrip(factory.toDicom(mask, segments, source));
+      assert.equal(getValue(elements, Keys.SpecificCharacterSet),
+        'ISO_IR 192', 'non ascii: UTF-8');
+      const segmentItem = getValue(elements, Keys.SegmentSequence)[0];
+      assert.equal(getValue(segmentItem, Keys.SegmentLabel), 'Hígado',
+        'non ascii label');
+    });
+
+    test('toDicom: multi-frame source', () => {
+      const {mask, segments, source} = getTestData();
+      // one instance with four frames
+      const uids = new Array(4).fill('1.2.3.4.5.1');
+      const multiFrame = new Image(source.getGeometry(),
+        new Uint16Array(source.getGeometry().getSize().getTotalSize()),
+        uids);
+      multiFrame.setMeta(source.getMeta());
+      multiFrame.setImageFrameNumbers([1, 2, 3, 4]);
+      const elements = roundTrip(new SurfaceSegmentationFactory().toDicom(
+        mask, segments, multiFrame));
+      const refInstances = getValue(
+        getValue(elements, Keys.ReferencedSeriesSequence)[0],
+        Keys.ReferencedInstanceSequence);
+      assert.equal(refInstances.length, 1, 'one referenced instance');
+      assert.deepEqual(
+        refInstances[0][Keys.ReferencedFrameNumber].value.map(Number),
+        [1, 2, 3, 4], 'all frames');
+      const refSurface = getValue(
+        getValue(elements, Keys.SegmentSequence)[0],
+        Keys.ReferencedSurfaceSequence)[0];
+      const sourceRefs = getValue(
+        refSurface, Keys.SegmentSurfaceSourceInstanceSequence);
+      assert.equal(sourceRefs.length, 1, 'one surface source instance');
+      assert.deepEqual(
+        sourceRefs[0][Keys.ReferencedFrameNumber].value.map(Number),
+        [2, 3], 'surface frames');
     });
 
     test('toDicom: does not modify the image meta', () => {

@@ -173,14 +173,22 @@ writes a
 - each 26-connected component of a segment becomes one surface
   (`src/image/maskSurface.js`): a closed mesh created with marching cubes
   on the binary voxels padded with one background voxel, in patient
-  coordinates. The marching cubes cases are built from the cube faces,
-  the same for the two cubes that share a face, so the mesh is closed and
-  `Manifold` is checked (each edge shared by two triangles, a single fan
-  of triangles around each point),
+  coordinates. The point positions use the slice origins of the geometry,
+  so unevenly spaced or tilted slices are handled. The marching cubes
+  cases are built from the cube faces, the same for the two cubes that
+  share a face, so the mesh is closed and `Manifold` is checked (each
+  edge shared by two triangles, a single fan of triangles around each
+  point). The cases separate the voxels that only touch at an edge or a
+  corner: the surface of such a component has several closed shells,
 - the segments keep their description (Segment Description Macro); the
-  surfaces have the segment label as comment and the segment colour,
+  surfaces have the segment label as comment and the segment colour (or
+  its grayscale display value, white by default),
 - the patient, study and frame of reference tags come from the source
-  image, and all its images are referenced,
+  image. All its images are referenced in the Referenced Series Sequence,
+  each surface references the source images of its slices; a multi-frame
+  instance is referenced once, with its frame numbers,
+- the character set is set to UTF-8 (`ISO_IR 192`) if a text is not
+  ASCII,
 - the extra tags are merged before the segments and surfaces are created,
   so the surface generation algorithm name and version follow the
   `ManufacturerModelName` and `SoftwareVersions` extra tags.

@@ -1,5 +1,6 @@
 import {
   getDicomSegmentDescriptionItem,
+  getDicomSegmentAlgorithmName,
   getDicomCIELabValue
 } from '../dicom/dicomSegment.js';
 import {
@@ -17,9 +18,11 @@ import {getDwvVersion} from '../dicom/dicomParser.js';
 import {getUID} from '../dicom/dicomWriter.js';
 import {getSegmentSurfaceMeshes} from './maskSurface.js';
 import {Index} from '../math/index.js';
+import {Point} from '../math/point.js';
 
 /**
  * @import {Image} from './image.js';
+ * @import {Geometry} from './geometry.js';
  * @import {MaskImage} from './maskImage.js';
  * @import {SurfaceMesh} from './maskSurface.js';
  * @import {SurfaceSegmentationWriteOptions} from './types.js';
@@ -40,6 +43,14 @@ const SurfaceSegmentationSOPClassUID = '1.2.840.10008.5.1.4.1.1.66.5';
  *   TrianglePointIndexList (0066,0023).
  */
 const MaxShortIndexListPoints = 65535;
+
+/**
+ * Maximum P-Value of the Recommended Display Grayscale Value (0062,000C),
+ *   white.
+ *
+ * Ref: {@link https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_C.27.html}.
+ */
+const MaxPValue = 0xFFFF;
 
 /**
  * Tags copied from the source image: patient, general study, frame
@@ -121,11 +132,21 @@ function getSurfaceItem(mesh, segment, surfaceNumber, useShortIndexList) {
   } else {
     primitivesItem.LongTrianglePointIndexList = mesh.triangles;
   }
-  const colour = segment.displayRGBValue ?? {r: 255, g: 255, b: 255};
+  // both display values are type 1: the grayscale value is a P-Value,
+  //   white by default
+  let grayscale = MaxPValue;
+  let colour = segment.displayRGBValue;
+  if (typeof colour === 'undefined') {
+    if (typeof segment.displayValue !== 'undefined') {
+      grayscale = segment.displayValue;
+    }
+    const gray = Math.round(grayscale * 255 / MaxPValue);
+    colour = {r: gray, g: gray, b: gray};
+  }
   return {
     SurfaceNumber: surfaceNumber,
     SurfaceComments: segment.label,
-    RecommendedDisplayGrayscaleValue: 255,
+    RecommendedDisplayGrayscaleValue: grayscale,
     RecommendedDisplayCIELabValue: getDicomCIELabValue(colour),
     SurfaceProcessing: 'NO',
     RecommendedPresentationOpacity: 1,
@@ -146,11 +167,132 @@ function getSurfaceItem(mesh, segment, surfaceNumber, useShortIndexList) {
 }
 
 /**
+ * Source image references.
+ */
+class SourceReferences {
+  /**
+   * The source image.
+   *
+   * @type {Image}
+   */
+  #image;
+  /**
+   * The source image SOP class UID.
+   *
+   * @type {string}
+   */
+  #sopClassUID;
+  /**
+   * The source slice SOP instance UIDs, indexed by slice index.
+   *
+   * @type {string[]}
+   */
+  #uids = [];
+  /**
+   * The source slice frame numbers (undefined for a single frame
+   *   instance), indexed by slice index.
+   *
+   * @type {Array<number|undefined>}
+   */
+  #frameNumbers = [];
+
+  /**
+   * @param {Image} image The source image.
+   */
+  constructor(image) {
+    this.#image = image;
+    this.#sopClassUID = image.getMeta().SOPClassUID;
+    const size = image.getGeometry().getSize();
+    for (let k = 0; k < size.get(2); ++k) {
+      const index = new Index([0, 0, k]);
+      this.#uids.push(image.getImageUid(index));
+      this.#frameNumbers.push(image.getImageFrameNumber(index));
+    }
+  }
+
+  /**
+   * Get the source slice indices that a mask slice range covers.
+   *
+   * @param {Geometry} geometry The mask geometry.
+   * @param {number[]} sliceRange The first and last mask slice indices.
+   * @returns {number[]} The source slice indices, all of them if
+   *   the mask slices are not found in the source.
+   */
+  getSourceSlices(geometry, sliceRange) {
+    const sourceGeometry = this.#image.getGeometry();
+    const origins = geometry.getOrigins();
+    const slices = new Set();
+    for (let k = sliceRange[0]; k <= sliceRange[1]; ++k) {
+      const origin = origins[k];
+      const index = sourceGeometry.worldToIndex(
+        new Point([origin.getX(), origin.getY(), origin.getZ()]));
+      const sourceSlice = index.get(2);
+      if (sourceSlice >= 0 && sourceSlice < this.#uids.length) {
+        slices.add(sourceSlice);
+      }
+    }
+    if (slices.size === 0) {
+      return this.#uids.map((_uid, k) => k);
+    }
+    return [...slices].sort((a, b) => a - b);
+  }
+
+  /**
+   * Get the Image SOP Instance Reference Macro items of source slices:
+   *   one item per SOP instance, with the referenced frame numbers if
+   *   the instance is multi-frame (the loaded frames may not be all the
+   *   frames of the instance).
+   *
+   * Ref: {@link https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_10.3.html}.
+   *
+   * @param {number[]} [slices] The source slice indices, defaults
+   *   to all.
+   * @returns {SimpleTagValues[]} The items.
+   */
+  getItems(slices) {
+    if (typeof slices === 'undefined') {
+      slices = this.#uids.map((_uid, k) => k);
+    }
+    /** @type {Map<string, number[]>} */
+    const instanceFrames = new Map();
+    for (const k of slices) {
+      const uid = this.#uids[k];
+      let frames = instanceFrames.get(uid);
+      if (typeof frames === 'undefined') {
+        frames = [];
+        instanceFrames.set(uid, frames);
+      }
+      const frameNumber = this.#frameNumbers[k];
+      if (typeof frameNumber !== 'undefined') {
+        frames.push(frameNumber);
+      }
+    }
+    const items = [];
+    for (const [uid, frames] of instanceFrames) {
+      /** @type {SimpleTagValues} */
+      const item = {
+        ReferencedSOPClassUID: this.#sopClassUID,
+        ReferencedSOPInstanceUID: uid
+      };
+      if (frames.length !== 0) {
+        item.ReferencedFrameNumber = frames
+          .sort((a, b) => a - b)
+          .map((frame) => frame.toString());
+      }
+      items.push(item);
+    }
+    return items;
+  }
+}
+
+/**
  * {@link MaskImage} writer to DICOM Surface Segmentation.
  *
  * Each 26-connected component of a segment becomes a closed surface
  * created with marching cubes, in the patient coordinates of the
- * mask frame of reference.
+ * mask frame of reference. All the source images are referenced in
+ * the Referenced Series Sequence, each surface references the source
+ * images of its slices.
  *
  * Ref: {@link https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_A.57.html}.
  *
@@ -198,8 +340,8 @@ export class SurfaceSegmentationFactory {
    * @param {SurfaceSegmentationWriteOptions} [options] Optional write
    *   options.
    * @returns {Record<string, DataElement>} The DICOM data elements.
-   * @throws {Error} If there is no source image, no segments or no
-   *   segment voxels.
+   * @throws {Error} If there is no source image, no segments, no
+   *   segment voxels or a non MANUAL segment without algorithm name.
    */
   toDicom(image, segments, sourceImage, extraTags, options) {
     // the referenced series is needed to load the result
@@ -284,18 +426,10 @@ export class SurfaceSegmentationFactory {
 
     // common instance reference: all the source images
     // https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_C.12.2.html
-    const sourceInstances = [];
-    const sourceSize = sourceImage.getGeometry().getSize();
-    for (let k = 0; k < sourceSize.get(2); ++k) {
-      sourceInstances.push({
-        ReferencedSOPClassUID: sourceMeta.SOPClassUID,
-        ReferencedSOPInstanceUID:
-          sourceImage.getImageUid(new Index([0, 0, k]))
-      });
-    }
+    const sourceReferences = new SourceReferences(sourceImage);
     tags.ReferencedSeriesSequence = {
       value: [{
-        ReferencedInstanceSequence: {value: sourceInstances},
+        ReferencedInstanceSequence: {value: sourceReferences.getItems()},
         SeriesInstanceUID: sourceMeta.SeriesInstanceUID ?? ''
       }]
     };
@@ -340,11 +474,17 @@ export class SurfaceSegmentationFactory {
           SegmentSurfaceGenerationAlgorithmIdentificationSequence: {
             value: [algorithmItem]
           },
-          SegmentSurfaceSourceInstanceSequence: {value: sourceInstances}
+          // the source images of the surface slices
+          SegmentSurfaceSourceInstanceSequence: {
+            value: sourceReferences.getItems(
+              sourceReferences.getSourceSlices(geometry, mesh.sliceRange))
+          }
         });
       }
       const segmentItem = getDicomSegmentDescriptionItem(segment);
-      segmentItem.SegmentAlgorithmName = segment.algorithmName ?? '';
+      // written even for MANUAL segments (see class doc)
+      segmentItem.SegmentAlgorithmName =
+        getDicomSegmentAlgorithmName(segment) ?? '';
       segmentItem.SurfaceCount = meshes.length;
       segmentItem.ReferencedSurfaceSequence = {value: referencedSurfaces};
       segmentItems.push(segmentItem);
@@ -355,6 +495,15 @@ export class SurfaceSegmentationFactory {
 
     // file meta: same instance as the dataset
     tags.MediaStorageSOPInstanceUID = tags.SOPInstanceUID;
+
+    // character set: UTF-8 if not ASCII (skip the typed arrays,
+    //   the mesh data)
+    const text = JSON.stringify(
+      tags, (_key, value) => ArrayBuffer.isView(value) ? undefined : value);
+    // eslint-disable-next-line no-control-regex
+    if (/[^\x00-\x7F]/.test(text)) {
+      tags.SpecificCharacterSet = 'ISO_IR 192';
+    }
 
     return getElementsFromSimpleTagValues(tags);
   }
