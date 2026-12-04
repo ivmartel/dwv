@@ -1449,7 +1449,7 @@ export class AnnotationGroupFactory {
         getDcmDicomCode(DcmCodes.MeasurementGroup)
       )
     )) {
-      console.warn('Not the expected dwv034 content header');
+      logger.warn('Not the expected dwv034 content header');
     }
 
     const annotations = [];

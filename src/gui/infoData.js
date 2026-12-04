@@ -272,7 +272,7 @@ export class InfoData extends EventTarget {
 
     const sliceInfoData = this.#infoData[this.#currentDataUid];
     if (typeof sliceInfoData === 'undefined') {
-      console.warn(`No slice info data for: ${this.#currentDataUid}`);
+      logger.warn(`No slice info data for: ${this.#currentDataUid}`);
       return;
     }
 

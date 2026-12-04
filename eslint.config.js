@@ -231,6 +231,16 @@ export default [
     }
   },
   {
+    // log through the logger so that the embedding application
+    // and the tests can control the output
+    files: ['src/**/*.js'],
+    ignores: ['src/decoders/pdfjs/**', 'src/utils/logger.js'],
+    rules: {
+      // https://eslint.org/docs/rules/no-console
+      'no-console': 'error'
+    }
+  },
+  {
     // types.js files are type only: typedefs and jsdoc @import,
     // no runtime import or code (the empty export makes them modules)
     files: ['src/**/types.js'],

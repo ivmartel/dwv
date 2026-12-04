@@ -1003,7 +1003,7 @@ export class StageController extends EventTarget {
     const refViewLayer =
       this.#getReferenceLayer(annotationGroup, layerGroup);
     if (typeof refViewLayer === 'undefined') {
-      console.warn(
+      logger.warn(
         'No loaded data that matches the measurements reference series UID');
       return;
     }
