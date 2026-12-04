@@ -1,5 +1,7 @@
 import {buildMultipart} from '../../src/utils/array.js';
 
+import {UpsClient} from './ups.js';
+
 /**
  * Setup.
  */
@@ -11,6 +13,11 @@ function setup() {
 
   const searchButton = document.getElementById('qidobutton');
   searchButton.onclick = launchMainQido;
+
+  const upsSearchButton = document.getElementById('upsSearchButton');
+  upsSearchButton.onclick = launchUpsSearch;
+  const upsWatchButton = document.getElementById('upsWatchButton');
+  upsWatchButton.onclick = launchUpsWatch;
 }
 
 /**
@@ -632,6 +639,60 @@ function qidoResponseToTable() {
   const div = document.getElementById('result');
   div.appendChild(table);
   div.appendChild(p);
+}
+
+/**
+ * Launch a UPS-RS search (PS3.18 11.9) and list the workitems.
+ */
+async function launchUpsSearch() {
+  const div = document.getElementById('result');
+  div.innerHTML = '';
+  const rootUrl = document.getElementById('rooturl').value;
+  const client = new UpsClient({rootUrl, token: getToken()});
+  try {
+    const items = await client.searchWorkitems({});
+    if (items.length === 0) {
+      showMessage('UPS-RS: no workitems');
+      return;
+    }
+    for (const item of items) {
+      showMessage(`workitem ${item.uid} (${item.state})`, 'info');
+    }
+  } catch (e) {
+    showMessage(`UPS-RS search failed: ${e.message}`, 'error');
+  }
+}
+
+// retained watch state so a new Watch releases the previous subscription
+let _upsClient;
+let _upsSubscription;
+
+/**
+ * Watch one workitem to a terminal state (11.10 + 11.13, polling fallback).
+ */
+async function launchUpsWatch() {
+  const uid = document.getElementById('upsUid').value;
+  if (!uid) {
+    showMessage('UPS-RS: enter a workitem UID', 'error');
+    return;
+  }
+  const rootUrl = document.getElementById('rooturl').value;
+  if (_upsSubscription) {
+    _upsSubscription.close();
+    _upsSubscription = null;
+  }
+  if (!_upsClient) {
+    _upsClient = new UpsClient({rootUrl, token: getToken()});
+    _upsClient.onWorkitemEvent(function (event) {
+      showMessage(`workitem ${event.workitemUid} -> ${event.state}`, 'info');
+    });
+  }
+  try {
+    _upsSubscription =
+      await _upsClient.subscribe(uid, 'DWVDEMO', {mode: 'auto'});
+  } catch (e) {
+    showMessage(`UPS-RS watch failed: ${e.message}`, 'error');
+  }
 }
 
 // ---------------------------------------------
