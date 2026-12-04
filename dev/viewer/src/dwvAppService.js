@@ -10,6 +10,9 @@ import {WindowLevel} from '../../../src/image/windowLevel.js';
 import {DicomWriter, getUID} from '../../../src/dicom/dicomWriter.js';
 import {MaskFactory} from '../../../src/image/maskFactory.js';
 import {RtStructFactory} from '../../../src/image/rtStructFactory.js';
+import {
+  SurfaceSegmentationFactory
+} from '../../../src/image/surfaceSegmentationFactory.js';
 
 import {overlayConfig} from './overlays.js';
 
@@ -564,16 +567,18 @@ export class DwvAppService extends EventTarget {
   // segmentation
 
   /**
-   * Save a segmentation or RTSS: trigger a file download.
+   * Save a segmentation as SEG, RTSS or Surface Segmentation:
+   *   trigger a file download.
    *
    * @param {MaskImage} maskImage The mask data.
    * @param {string} fileName The file name.
-   * @param {boolean} asRtss Whether to save as RTSS.
+   * @param {string} [format] The output format: 'seg' (default),
+   *   'rtss' or 'surface'.
    */
-  saveMaskImage(maskImage, fileName, asRtss = false) {
+  saveMaskImage(maskImage, fileName, format = 'seg') {
     let blob;
     try {
-      blob = this.getMaskImageAsDicom(maskImage, asRtss);
+      blob = this.getMaskImageAsDicom(maskImage, format);
     } catch (error) {
       logger.error(error.message);
       alert(error.message);
@@ -590,15 +595,16 @@ export class DwvAppService extends EventTarget {
   }
 
   /**
-   * Get a mask image as a DICOM SEG or RTSS blob.
+   * Get a mask image as a DICOM SEG, RTSS or Surface Segmentation blob.
    *
    * @param {MaskImage} maskImage The mask data.
-   * @param {boolean} asRtss Whether to save as RTSS.
+   * @param {string} [format] The output format: 'seg' (default),
+   *   'rtss' or 'surface'.
    * @returns {Blob} The DICOM blob.
    * @throws {Error} If the referenced image is not found
    *   or the writing fails.
    */
-  getMaskImageAsDicom(maskImage, asRtss = false) {
+  getMaskImageAsDicom(maskImage, format = 'seg') {
     const dataCtrl = this.#app.getDataController();
     const refSeriesUID = maskImage.getMaskReferencedSeriesUID();
     if (typeof refSeriesUID === 'undefined') {
@@ -614,8 +620,10 @@ export class DwvAppService extends EventTarget {
     }
     // dicom elements
     let fac;
-    if (asRtss) {
+    if (format === 'rtss') {
       fac = new RtStructFactory();
+    } else if (format === 'surface') {
+      fac = new SurfaceSegmentationFactory();
     } else {
       fac = new MaskFactory();
     }

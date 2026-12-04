@@ -148,8 +148,8 @@ describe('dicom', () => {
 
     // segment -> simple dicom element
     const item = getDicomSegmentItem(segment);
-    // item elements in tag order
-    assert.deepEqual(Object.keys(item), [
+    // item elements (the writer sorts them)
+    assert.sameMembers(Object.keys(item), [
       'AnatomicRegionSequence',
       'SegmentedPropertyCategoryCodeSequence',
       'SegmentNumber',
@@ -158,7 +158,7 @@ describe('dicom', () => {
       'SegmentAlgorithmName',
       'RecommendedDisplayCIELabValue',
       'SegmentedPropertyTypeCodeSequence'
-    ], 'segment item keys and order');
+    ], 'segment item keys');
     // modifier is in the type code item
     const typeItem = item.SegmentedPropertyTypeCodeSequence.value[0];
     assert.ok(

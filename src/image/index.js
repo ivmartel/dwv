@@ -36,6 +36,7 @@ import {
   RtStructFactory,
   getDefaultDicomRTStructJson
 } from './rtStructFactory.js';
+import {SurfaceSegmentationFactory} from './surfaceSegmentationFactory.js';
 import {bufferToPolygons} from './maskPolygons.js';
 import {PositionHelper} from './positionHelper.js';
 import {PlaneHelper} from './planeHelper.js';
@@ -65,6 +66,7 @@ export {
   Label,
   MaskFactory,
   RtStructFactory,
+  SurfaceSegmentationFactory,
   MaskSegmentHelper,
   MaskSegmentViewHelper,
   SegmentCollection,

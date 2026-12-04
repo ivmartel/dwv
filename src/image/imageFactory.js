@@ -66,6 +66,8 @@ const TagKeys = {
  * Meta tag keys.
  */
 const MetaTagKeys = {
+  // sop common
+  SpecificCharacterSet: '00080005',
   // patient
   PatientName: '00100010',
   PatientID: '00100020',
@@ -89,6 +91,7 @@ const MetaTagKeys = {
   PositionReferenceIndicator: '00201040',
   // general equipment
   Manufacturer: '00080070',
+  InstitutionName: '00080080',
   ManufacturerModelName: '00081090',
   DeviceSerialNumber: '00181000',
   SoftwareVersions: '00181020',
