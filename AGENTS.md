@@ -20,6 +20,9 @@ in the global document, no state kept on globals. Use the `rootDocument` app
 option (`AppOptions.rootDocument`, defaults to `document`) to find elements
 and register document-level events (for ex keyboard events in
 `ToolboxController`), and attach other listeners to the app's own elements.
+`yarn lint` enforces this with `no-restricted-globals` (`window`,
+`document`, `globalThis`); a justified exception gets an inline
+`eslint-disable-next-line` with a comment.
 
 DWV is focused on image display and manipulation. Network interactions with
 remote servers (for ex DICOMweb QIDO-RS search or STOW-RS storage, DIMSE
@@ -187,7 +190,8 @@ Conventions to follow when changing code:
 - `App` methods are deprecated thin wrappers (since v0.37): put new
   behaviour in the controllers (`app.getLoadController()`...).
 - Public typedefs go in the folder's `types.js`, which stays type only
-  (typedefs and JSDoc `@import`, no runtime import or code).
+  (typedefs and JSDoc `@import`, no runtime import or code; enforced by
+  lint).
 - Tools never mutate state directly: they push `Command` objects through
   `UndoController.addToUndoStack()` so every edit is undoable.
 - `MaskSegmentHelper` does not touch pixels: pixel edits go through

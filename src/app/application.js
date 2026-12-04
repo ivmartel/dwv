@@ -746,9 +746,12 @@ export class App extends EventTarget {
     if (typeof this.#options.dataViewConfigs === 'undefined') {
       this.#options.dataViewConfigs = {};
     }
+    // rootDocument defaults to the global document (allowed exception)
     if (typeof this.#options.rootDocument === 'undefined' &&
+      // eslint-disable-next-line no-restricted-globals
       typeof document !== 'undefined'
     ) {
+      // eslint-disable-next-line no-restricted-globals
       this.#options.rootDocument = document;
     }
 

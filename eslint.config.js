@@ -205,5 +205,45 @@ export default [
       // https://eslint.style/rules/js/no-floating-decimal
       '@stylistic/js/no-floating-decimal': 'error'
     },
+  },
+  {
+    // dwv is an embeddable library: no global objects in the source,
+    // use the app rootDocument option instead (see AGENTS.md)
+    files: ['src/**/*.js'],
+    ignores: ['src/decoders/pdfjs/**'],
+    rules: {
+      // https://eslint.org/docs/rules/no-restricted-globals
+      'no-restricted-globals': [
+        'error',
+        {
+          name: 'window',
+          message: 'dwv is embeddable: do not use the window global.'
+        },
+        {
+          name: 'document',
+          message: 'dwv is embeddable: use the app rootDocument option.'
+        },
+        {
+          name: 'globalThis',
+          message: 'dwv is embeddable: do not keep state on globals.'
+        }
+      ]
+    }
+  },
+  {
+    // types.js files are type only: typedefs and jsdoc @import,
+    // no runtime import or code (the empty export makes them modules)
+    files: ['src/**/types.js'],
+    rules: {
+      // https://eslint.org/docs/rules/no-restricted-syntax
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'Program > :not(ExportNamedDeclaration' +
+            '[declaration=null][source=null][specifiers.length=0])',
+          message: 'types.js is type only: use typedefs and jsdoc @import.'
+        }
+      ]
+    }
   }
 ];

@@ -87,8 +87,11 @@ export class ToolboxController {
   constructor(toolList, rootDocument) {
     this.#toolList = toolList;
     this.#rootDocument = rootDocument;
+    // defaults to the global document (allowed exception)
     if (typeof this.#rootDocument === 'undefined' &&
+      // eslint-disable-next-line no-restricted-globals
       typeof document !== 'undefined') {
+      // eslint-disable-next-line no-restricted-globals
       this.#rootDocument = document;
     }
   }
