@@ -97,10 +97,10 @@ fi
 ###################
 if [ $step -eq 4 ]
 then
-  info "(4/5) commit changes"
+  info "(4/5) commit & tag"
 
   git commit -a -m "Beta v${betaVersion}"
-  git push origin develop
+  git tag v$betaVersion
 
   ((step++))
 fi
@@ -108,10 +108,9 @@ fi
 ###################
 if [ $step -eq 5 ]
 then
-  info "(5/5) create tag"
+  info "(5/5) push"
 
-  git tag v$betaVersion
-  git push origin --tags
+  git push origin develop v$betaVersion
 
   ((step++))
 fi
