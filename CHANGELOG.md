@@ -1,5 +1,21 @@
 # Changelog
 
+## [v0.38.0-beta.4](https://github.com/ivmartel/dwv/releases/tag/v0.38.0-beta.4) - 07/12/2026
+
+### Added
+
+- Export mask as DICOM Surface Segmentation [#2418](https://github.com/ivmartel/dwv/issues/2418)
+- Switch to '2.25' UIDs [#2405](https://github.com/ivmartel/dwv/issues/2405)
+- Write DS Numeric Value with length <= 16 [#2395](https://github.com/ivmartel/dwv/issues/2395)
+- Standardise the DICOM SR (TID 1500) annotation output [#2394](https://github.com/ivmartel/dwv/issues/2394)
+
+### Fixed
+
+- Annotations on multi-frame instances are not located on their frame [#2416](https://github.com/ivmartel/dwv/issues/2416)
+- RTSTRUCT export loses mask pixels [#2406](https://github.com/ivmartel/dwv/issues/2406)
+
+---
+
 ## [v0.37.0](https://github.com/ivmartel/dwv/releases/tag/v0.37.0) - 18/11/2026
 
 ### Added
