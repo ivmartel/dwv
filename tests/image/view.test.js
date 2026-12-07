@@ -20,7 +20,7 @@ describe('image', () => {
    *
    * @function module:tests/image~viewWlchangeEvent
    */
-  test('View wlchange event - #DWV-REQ-UI-03-001 Change image window/level',
+  test('View wlchange event - #DWV-REQ-UI-03-001 Window/level change event',
     () => {
       // create an image
       const size0 = 4;

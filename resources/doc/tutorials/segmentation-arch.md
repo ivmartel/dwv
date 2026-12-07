@@ -18,7 +18,7 @@ A segmentation is a {@link MaskImage} stored in `DicomData.image`, like
 a regular image. It extends {@link Image}: one 8 bit label per voxel,
 0 being the background and the other values the segment numbers (or the
 segment display value, see below). The vector annotations are a separate
-model, see [annotations](/tutorials/arch-annotations).
+model, see [annotations](/tutorials/annotations-arch).
 
 The segments are described by {@link MaskSegment} objects (number, label,
 algorithm type and name, display colour, property and anatomic region
@@ -46,7 +46,7 @@ undoable commands (see [Editing](#editing)).
 
 SEG and RTSTRUCT need the geometry of the image series they refer to: the
 {@link DataController} keeps them until all the items of the load are
-loaded (see [data load](/tutorials/arch-data-load)) and then routes them to
+loaded (see [data load](/tutorials/io-arch)) and then routes them to
 their factory with the referenced image. Creation fails if the referenced
 series is not loaded. `getReferencedDataId` gives the data id of the
 referenced image of a loaded mask.
@@ -115,7 +115,7 @@ each voxel, and uses the contour of their union.
 ## Editing
 
 Masks are edited with the {@link Brush} tool (see
-[tools](/tutorials/arch-tools)); the {@link Floodfill} and {@link Livewire}
+[tools](/tutorials/tools-arch)); the {@link Floodfill} and {@link Livewire}
 tools create ROI annotations, not mask voxels.
 
 - the brush paint behaviour (`src/tools/behaviors/brushMaskPaint.js`)

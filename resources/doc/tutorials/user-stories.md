@@ -1,15 +1,13 @@
 # User Stories
 
 ## Introduction
-`dwv` is a DICOM Web Viewer library. Here is an intent at listing its User Stories or Requirements Specification.
+`dwv` is a DICOM Web Viewer library. Its user stories (requirements) split the [specifications](/tutorials/specifications) into items with an identifier, so that tests can refer to them. Each group follows a part of a specification page.
 
-## io
+## io-in
 Definitions:
 - _HTML File_: represents file data typically obtained from the underlying file system. It is provided via an HTML input field with the 'file' type or via drag and drop (see W3C [FileAPI](https://www.w3.org/TR/FileAPI/)).
 - _URL_: the data is accessed via a URL which resolves to data published on the same server as the application or on one that allows Cross-Origin Resource Sharing (CORS). A _discrete_ URL is a URL that represents a single file or medium. A _multipart_ URL represents a document that's comprised of multiple component parts (see wikipedia [MIME#Multipart_messages](https://en.wikipedia.org/wiki/MIME#Multipart_messages)).
 - _ZIP_: archive file format that supports lossless data compression. A ZIP file may contain one or more files or directories that may have been compressed (see wikipedia [ZIP](<https://en.wikipedia.org/wiki/ZIP_(file_format)>)).
-
-Note: for more details about which parts of the DICOM standard are supported, see the DICOM [conformance](../conformance/) page.
 
 ### DWV-REQ-IO-01-001 Load DICOM file(s)
 The user can load DICOM data provided as one or multiple HTML File(s) representing DICOM files.
@@ -77,6 +75,9 @@ Only the first series of the first study of the first patient will be loaded.
 ### DWV-REQ-IO-03-001 DICOM data load output
 Once loaded, the user can programmatically access the loaded data: the image and its meta data. The meta data will follow the DICOM JSON model defined with the DICOM standard.
 
+## io-events
+Events fired while loading data. A load ends with one of `load`, `error` or `abort`, always followed by `loadend`.
+
 ### DWV-REQ-IO-04-001 DICOM load start event
 The user can listen to `loadstart` events. The event is fired when a load has started.
 
@@ -98,11 +99,19 @@ The user can listen to `load` events. The event is fired when all the DICOM file
 ### DWV-REQ-IO-04-007 DICOM load end event
 The user can listen to `loadend` events. The event is fired when a request has completed, whether successfully (after `load`) or unsuccessfully (after `abort` or `error`).
 
+## io-out
+Writing the loaded image and its meta data to a DICOM file, as is or anonymised.
+
 ### DWV-REQ-IO-05-001 Write DICOM file
 The user can save image and meta data to a DICOM file.
 
 ### DWV-REQ-IO-05-002 Write anonymised DICOM file
 The user can save image and anonymised meta data to a DICOM file.
+
+## io-dicom-out
+Writing segmentations and annotations to DICOM files: SEG, RTSTRUCT, Surface Segmentation and SR.
+
+Note: for more details about which parts of the DICOM standard are supported, see the DICOM [conformance](../conformance/) page.
 
 ### DWV-REQ-IO-05-003 Write DICOM SEG
 The user can save a segmentation as a DICOM Segmentation (SEG) file. The segmentation is saved as a binary segmentation that references the image it was created on. Each segment keeps its number, label and colour.
@@ -113,6 +122,14 @@ The user can save a segmentation as a DICOM RT Structure Set (RTSTRUCT) file. Th
 ### DWV-REQ-IO-05-005 Write DICOM SR annotations
 The user can save annotations as a DICOM Structured Report (SR) file following the TID 1500 Measurement Report template. Each annotation is saved with its shape, its label, its measures and quantifications, and a reference to the image it was drawn on.
 
+### DWV-REQ-IO-05-006 Write DICOM Surface Segmentation
+The user can save a segmentation as a DICOM Surface Segmentation file. Each connected region of a segment is converted to a closed triangulated surface, in the patient coordinates of the image the segmentation was created on, and the file references that image. Each segment keeps its number, label and colour.
+
+## io-dicom-in
+Support of the loaded DICOM content, whatever its source: multi-volume data, segmentations and annotations.
+
+Note: for more details about which parts of the DICOM standard are supported, see the DICOM [conformance](../conformance/) page.
+
 ### DWV-REQ-IO-06-001 Load DICOM SEG
 The user can load a DICOM Segmentation (SEG) file. Once loaded, the user can access the segmentation as a mask image and its list of segments (number, label and colour).
 
@@ -122,13 +139,12 @@ The user can load a DICOM RT Structure Set (RTSTRUCT) file. The image series ref
 ### DWV-REQ-IO-06-003 Load DICOM SR annotations
 The user can load annotations from a DICOM Structured Report (SR) file following the TID 1500 Measurement Report template. Once loaded, the user can access the annotations: their shape, label, measures, quantifications and the image they reference.
 
-### DWV-REQ-IO-07-001 Load multi-volume data
+### DWV-REQ-IO-07-001 Load DICOM multi-volume data
 The user can load data that contains multiple volumes of the same geometry, for example a time series or a diffusion acquisition with multiple b-values. The data can be provided as multiple single-frame files or as one multi-frame file. The volumes are identified using DICOM tags such as Temporal Position Identifier, Temporal Position Index or Diffusion b-value. The embedding application can change the list of tags used.
 
 ## ui
 Definitions:
 - _View_: the display of an image (or part of it) in an HTML `<canvas>` element. Multiple views can display the same data, for example with different orientations.
-- _Tool_: an interaction mode that transforms user input (mouse, touch or keyboard) on a view into changes of the displayed data or of its annotations.
 
 ### DWV-REQ-UI-01-001 Integration in web application
 The library can be integrated in a web application, a browser without any extensions must be sufficient to run the application. The supported browsers are the last two versions of browsers that have more than 1% audience worldwide (at the time of the dwv package creation).
@@ -148,20 +164,26 @@ The user can display a segmentation (loaded from a DICOM SEG or RTSTRUCT file, o
 ### DWV-REQ-UI-02-005 Display annotations
 The user can display annotations (loaded from a DICOM SR file or drawn by the user) over the image they reference. Each annotation is shown on the slice it was drawn on, with its label, measures and quantifications.
 
-### DWV-REQ-UI-03-001 Change image window/level
-The user can change the window/level of the displayed image. On change, a `wlchange` event will be fired containing the changed values.
+## ui-events
+Events fired when the display of an image changes, whatever the origin of the change: a tool, the API or a views synchronisation. Each event contains the changed values.
 
-### DWV-REQ-UI-03-002 Change image position
-The user can change the current position of the displayed image. On change, a `positionchange` event will be fired containing the changed values.
+### DWV-REQ-UI-03-001 Window/level change event
+The user can listen to `wlchange` events. The event is fired when the window/level of the displayed image has changed.
 
-### DWV-REQ-UI-03-003 Change image zoom/pan
-The user can change the zoom and pan of the displayed image. On zoom change, a `zoomchange` event will be fired containing the changed values. On pan change, an `offsetchange` event will be fired containing the changed values.
+### DWV-REQ-UI-03-002 Position change event
+The user can listen to `positionchange` events. The event is fired when the current position of the displayed image has changed.
 
-### DWV-REQ-UI-03-004 Change image opacity
-The user can change the opacity of the displayed image. On change, a `opacitychange` event will be fired containing the changed values.
+### DWV-REQ-UI-03-003 Zoom/pan change events
+The user can listen to `zoomchange` and `offsetchange` events. The `zoomchange` event is fired when the zoom of the displayed image has changed, the `offsetchange` one when its pan has changed.
 
-### DWV-REQ-UI-03-005 Change image volume
-For multi-volume data, the user can change the displayed volume while keeping the current position in the volume. On change, a `positionchange` event will be fired containing the changed values.
+### DWV-REQ-UI-03-004 Opacity change event
+The user can listen to `opacitychange` events. The event is fired when the opacity of the displayed image has changed.
+
+### DWV-REQ-UI-03-005 Volume change event
+For multi-volume data, the user can listen to `positionchange` events when the displayed volume changes. The position in the volume is kept, only the volume index of the position changes.
+
+## ui-sync
+Synchronisation of the display properties (window/level, position, zoom/pan, opacity) between different views.
 
 ### DWV-REQ-UI-04-001 Views window/level synchronisation
 The user can decide to synchronise or not the window/level between different views of the same data.
@@ -174,6 +196,12 @@ The user can decide to synchronise or not the zoom/pan between different views.
 
 ### DWV-REQ-UI-04-004 Views opacity synchronisation
 The user can decide to synchronise or not the opacity between different views of the same data.
+
+## ui-tools
+Definitions:
+- _Tool_: an interaction mode that transforms user input (mouse, touch or keyboard) on a view into changes of the displayed data or of its annotations.
+
+Tools to change the display of the image (window/level, position, zoom/pan, opacity) and to filter it.
 
 ### DWV-REQ-UI-05-001 Window/Level tool
 The user can change the window/level of the displayed data via specific interaction on the image `<canvas>`:
@@ -194,8 +222,12 @@ Specific window/level presets must be made available: the ones defined in the DI
 
 ### DWV-REQ-UI-05-003 Slice scroll tool
 The user can change the current position via specific interaction on the image `<canvas>`:
-- `left click drag` or `one touch drag` to change the scroll index,
+- `left click drag up/down` or `one touch drag up/down` to change the scroll index,
 - `mouse wheel` to change the scroll index.
+
+For multi-volume data, the user can change the displayed volume while keeping the current position in the volume:
+- `left click drag left/right` or `one touch drag left/right` to change the volume,
+- `mouse wheel` to change the volume when the data cannot be scrolled (single slice).
 
 ### DWV-REQ-UI-05-004 Zoom/Pan tool
 The user can zoom/pan the displayed data via specific interaction on the image `<canvas>`:
@@ -216,6 +248,9 @@ The user can filter the input image using a contrast enhancement filter.
 
 ### DWV-REQ-UI-06-003 Image contour extraction
 The user can filter the input image using a contour extraction filter.
+
+## ui-draw
+Tools to draw annotations on a view: shapes with modifiable anchor points, their deletion and the undo/redo of the draw actions, and the guided drawing of regions of interest.
 
 ### DWV-REQ-UI-07-001 Draw arrow
 The user can draw an arrow shape on the displayed data. An arrow is characterised by two modifiable anchor points situated at the extremities of the shape. The shape can be moved in its entirety. A label can be associated to the shape. No measures nor quantifications are provided with the shape.

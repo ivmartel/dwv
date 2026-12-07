@@ -1,12 +1,13 @@
-This page is the entry point for the dwv architecture description. See:
+This page is the entry point for the dwv architecture description: how the
+library implements its [specifications](/tutorials/specifications). See:
 
-- [App and controllers](/tutorials/arch-app)
-- [Data load](/tutorials/arch-data-load)
-- [Layout](/tutorials/arch-layout)
-- [View creation](/tutorials/arch-view-create)
-- [Tools](/tutorials/arch-tools)
-- [Annotations](/tutorials/arch-annotations)
-- [Segmentations](/tutorials/arch-segmentation)
+- [App and controllers](/tutorials/app-arch)
+- [Data load](/tutorials/io-arch)
+- [Layout](/tutorials/layout-arch)
+- [View creation](/tutorials/view-create-arch)
+- [Tools](/tutorials/tools-arch)
+- [Annotations](/tutorials/annotations-arch)
+- [Segmentations](/tutorials/segmentation-arch)
 
 Summary:
 
@@ -40,7 +41,7 @@ overridden by embedding applications. It holds:
 - window/level presets per modality,
 - shape label texts,
 - private b-value rules and volume-id candidates (see
-  [multi-volume data](/tutorials/arch-data-load#multi-volume-data)),
+  [multi-volume data](/tutorials/io-arch#multi-volume-data)),
 - the pixel-unit getter,
 - the ROI dialog override.
 

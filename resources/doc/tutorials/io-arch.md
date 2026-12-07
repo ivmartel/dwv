@@ -1,5 +1,6 @@
 This page is part of the dwv [architecture](/tutorials/architecture) description and
-describes the dwv load process.
+describes the dwv load process. It implements the
+[IO specification](/tutorials/io-spec).
 
 Summary:
 
@@ -40,6 +41,10 @@ Regarding DICOMweb, dwv is a User Agent for retrieval only (WADO-URI,
 WADO-RS). Searching (QIDO-RS) or storing (STOW-RS) data is the job of the
 embedding application (see the `dev/pacs` demo for an example). There is no
 DIMSE networking.
+
+The input sources these loaders support (files, URLs, ZIP, DICOMDIR, page URL
+and manifest) are specified in the IO specification
+[input](/tutorials/io-spec#input) section.
 
 The legacy JSON app state (`.json` inputs) is no longer loadable since v0.37,
 annotations are loaded and saved as DICOM SR.
@@ -84,6 +89,11 @@ an url, `File` for a file) in their detail:
   or unsuccessfully (after `abort` or `error`), with the `dataids` of the
   data that are still loaded.
 
+The public contract of these events (order, and how a load ends) is
+specified in the IO specification
+[load events](/tutorials/io-spec#load-events) section; `loaddata` and
+`timeout` are implementation details not covered there.
+
 Items that need the geometry of their referenced series (a SEG with pixel
 data, an RTSTRUCT) are kept until all the items are loaded: their
 `loaddata` and `loaditem` events are fired just before `load`.
@@ -116,7 +126,10 @@ VR `UN` and raw byte values; callers decode them as needed.
 
 The {@link DicomWriter} writes data back using per-tag writing rules.
 Its `setRemovePrivateTags(true)` drops all odd group tags (including inside
-sequences) and overrides the rules.
+sequences) and overrides the rules. What can be written (images, as is or
+anonymised, segmentations and annotations) is specified in the IO
+specification [output](/tutorials/io-spec#output) and
+[DICOM output](/tutorials/io-spec#dicom-output) sections.
 
 ## Pixel decompression
 
@@ -148,7 +161,7 @@ its content:
   per-frame functional groups),
 - {@link MaskFactory}: builds a {@link MaskImage} from DICOM SEG,
 - {@link AnnotationGroupFactory}: parses DICOM SR into an
-  {@link AnnotationGroup} (see [annotations](/tutorials/arch-annotations)),
+  {@link AnnotationGroup} (see [annotations](/tutorials/annotations-arch)),
 - {@link RtStructFactory}: rasterizes RTSTRUCT contours into a
   {@link MaskImage}.
 
@@ -159,6 +172,11 @@ later items (slices, or frames of a multi-frame file) are added via
 with `numberOfItems` (loader option and {@link DicomData} property: how many
 files, urls, buffers or multipart parts are in the load); the image factory
 is where the latter becomes the former.
+
+The DICOM content these factories support is specified in the IO
+specification [DICOM input](/tutorials/io-spec#dicom-input) section, and
+the access to the loaded image and meta data in its
+[loaded data](/tutorials/io-spec#loaded-data) section.
 
 The exported `demoCreateImage`, `demoCreateMaskImage` and `demoCreateView`
 helpers are single file shortcuts for demos, not the application path.
@@ -179,4 +197,6 @@ the {@link DataController}, which buffers same-origin slices until the load
 completes) and the frames of a single multi-frame file
 (`getSortedFramesGeometry` in `src/dicom/dicomGeometry.js`, used by the image
 factory). The candidate lists can be changed via the `custom` object, see
-[extensibility](/tutorials/architecture#extensibility).
+[extensibility](/tutorials/architecture#extensibility). The user-facing
+behaviour is specified in the IO specification
+[multi-volume data](/tutorials/io-spec#multi-volume-data) section.

@@ -68,7 +68,7 @@ describe('tools/behaviors', () => {
 
     test(
       'onWheelTick increments dimension 3 when up=true and moreThanOne(3) - ' +
-      '#DWV-REQ-UI-03-005 Change image volume',
+      '#DWV-REQ-UI-05-003 Slice scroll tool',
       () => {
         const layerGroup = makeMockLayerGroup();
         layerGroup.canScroll.mockReturnValue(false);

@@ -127,7 +127,7 @@ Read `git diff HEAD` and look for:
   calls stay out of the change.
 - **AGENTS.md constraints**: check the diff against the Project and
   Architecture sections of `AGENTS.md` (lint already catches globals and
-  runtime code in `types.js`), and flag any `arch-*.md` or `dev-pages.md`
+  runtime code in `types.js`), and flag any `*-arch.md` or `dev-pages.md`
   tutorial the change makes outdated.
 
 ## 4. Optional: see it running

@@ -20,24 +20,24 @@ forwarding wrappers, deprecated since v0.37: the controllers, reachable via
   {@link MemoryLoader} based on the input type and re-dispatches their load
   events tagged with the `loadid`. The `App` then adds the items to the
   data controller, adds the data ids to the events and fires `loaddata`
-  for each new data. See [data load](/tutorials/arch-data-load#load-sequence).
+  for each new data. See [data load](/tutorials/io-arch#load-sequence).
 - {@link DataController}: owns the `dataId` indexed list of {@link DicomData}.
   It inspects the Modality and pixel data presence to route parsed data to
   the `ImageFactory`, the {@link MaskFactory} (Modality `SEG`), the
   {@link AnnotationGroupFactory} (Modality `SR`) or the {@link RtStructFactory}
   (Modality `RTSTRUCT`, rasterizes contours against an already loaded
   reference series). It also handles
-  [multi-volume / 4D data](/tutorials/arch-data-load#multi-volume-data),
+  [multi-volume / 4D data](/tutorials/io-arch#multi-volume-data),
   buffering same-origin slices until the load completes.
 - {@link StageController}: owns the single {@link Stage} (all layer groups
   and layers). It creates the {@link View}s via the {@link ViewFactory} at
   render time (one `View` per layer, even for a shared {@link Image}), builds
   the {@link ViewLayer}s and {@link DrawLayer}s, and keeps each stored
   {@link ViewConfig} in sync with user-driven window/level, opacity and
-  colour map changes. See [layout](/tutorials/arch-layout).
+  colour map changes. See [layout](/tutorials/layout-arch).
 - {@link ToolboxController}: holds the tool instances, tracks the selected
   tool and binds a layer group's pointer and keyboard events to the active
-  tool. See [tools](/tutorials/arch-tools).
+  tool. See [tools](/tutorials/tools-arch).
 - {@link UndoController}: a thin wrapper around the {@link UndoStack}.
 
 The {@link ViewController} (per view layer, wraps one {@link View} and a

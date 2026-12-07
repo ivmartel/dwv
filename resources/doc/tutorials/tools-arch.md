@@ -1,5 +1,6 @@
 This page is part of the dwv [architecture](/tutorials/architecture) description and
-describes the dwv tools and commands.
+describes the dwv tools and commands. It implements the
+[tools specification](/tutorials/tools-spec).
 
 Summary:
 
@@ -24,10 +25,10 @@ tool).
 | {@link Scroll} | view position (slice, frame) |
 | {@link ZoomAndPan} | layer group zoom and offset |
 | {@link Opacity} | layer opacity |
-| {@link Draw} | annotations: drawn shapes (see [annotations](/tutorials/arch-annotations)) |
+| {@link Draw} | annotations: drawn shapes (see [annotations](/tutorials/annotations-arch)) |
 | {@link Floodfill} | annotations: ROI from a region grown on the image ([magic-wand-tool](https://github.com/Tamersoul/magic-wand-js)) |
 | {@link Livewire} | annotations: ROI from intelligent scissors (`Scissors`, `src/image/scissors.js`) |
-| {@link Brush} | masks: paints or erases segment voxels (see [segmentations](/tutorials/arch-segmentation)) |
+| {@link Brush} | masks: paints or erases segment voxels (see [segmentations](/tutorials/segmentation-arch)) |
 | {@link Filter} | image: threshold, sharpen or Sobel filter |
 
 ### Pointer tools

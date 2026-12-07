@@ -138,13 +138,37 @@ the repo-specific checks CI does not do: clean test output (no logs),
 reporting `dwv.api.md` changes and reviewing the diff against the
 conventions below. Use it before reporting a change as done.
 
+## Specifications
+
+The specification pages (`resources/doc/tutorials/*-spec.md`, listed in
+`specifications.md`) are the first documents: they describe, in readable
+form, what the library does as seen by its users. The other documents
+derive from them:
+
+- the user stories (`resources/doc/user-stories.json`) split a
+  specification into items with an id, grouped by specification
+  section, so that tests can reference them (see
+  [Requirements traceability](#requirements-traceability));
+- the architecture pages describe how the library implements a
+  specification (see [Architecture](#architecture)).
+
+A specification depends on neither: it never links to the user stories or
+to the architecture, and does not depend on how it is implemented. The
+derived documents link to it.
+
+A behaviour change starts with the specification: update the spec page,
+then the user stories split from it (keeping the existing ids, adding new
+ones), then the tests and the architecture page. Keep `specifications.md`
+up to date (its pages and the user story group derived from each section)
+when adding a spec page, a section or a group.
+
 ## Requirements traceability
 
-User stories/requirements (`DWV-REQ-<GROUP>-<NN>-<NNN>`) are defined in
-`resources/doc/user-stories.json` (`{id, name, group, description}`) — this
-JSON is the source of truth, **not**
-`resources/doc/tutorials/user-stories.md`, which is a generated file (see
-below) and gets overwritten.
+User stories/requirements (`DWV-REQ-<GROUP>-<NN>-<NNN>`) are split from the
+specification pages and defined in `resources/doc/user-stories.json`
+(`{id, name, group, description}`) — this JSON is the source of truth for
+the requirement items, **not** `resources/doc/tutorials/user-stories.md`,
+which is a generated file (see below) and gets overwritten.
 
 Tests opt into traceability by suffixing their name with
 `- #<id> <name>`, e.g. in `tests/command/undoStack.test.js`:
@@ -167,21 +191,32 @@ repo, not vendored in `src/`/`node_modules`), run manually as part of
    traceability matrix of which requirements have tests, and whether they
    pass).
 
-When adding a new requirement or wiring a test to one: edit
-`resources/doc/user-stories.json`, not the `.md` files.
+When adding a new requirement (after updating its specification page) or
+wiring a test to one: edit `resources/doc/user-stories.json`, not the
+`.md` files.
+
+A requirement id never changes: not to renumber, reorder or
+match a new `group`, and not when its name, description or group changes.
+Tests and past test reports reference it. A new requirement gets a new,
+unused id.
 
 ## Architecture
 
 The architecture is described in the jsdoc tutorials: start at
 `resources/doc/tutorials/architecture.md` (overview, extensibility,
-utilities) and follow its links to the `arch-*.md` pages: `arch-app`
-(App and controllers), `arch-data-load` (loaders, DICOM parsing, pixel
-decompression, image construction, multi-volume data), `arch-layout`
-(stage, layer groups, layers), `arch-view-create` (LUTs and rendering),
-`arch-tools` (tools and commands), `arch-annotations` (annotations vs
-masks, DICOM SR), `arch-segmentation` (masks, DICOM SEG and RTSTRUCT).
+utilities) and follow its links to the subsystem pages: `app-arch`
+(App and controllers), `io-arch` (loaders, DICOM parsing, pixel
+decompression, image construction, multi-volume data; implements the
+`io-spec`), `layout-arch`
+(stage, layer groups, layers), `view-create-arch` (LUTs and rendering),
+`tools-arch` (tools and commands; implements `tools-spec`),
+`annotations-arch` (annotations vs
+masks, DICOM SR), `segmentation-arch` (masks, DICOM SEG and RTSTRUCT).
 Read the relevant page before changing a subsystem, and
 update it when a change makes it outdated.
+
+An architecture page implements a specification page (for ex `io-arch`
+implements `io-spec`, see [Specifications](#specifications)).
 
 Conventions to follow when changing code:
 

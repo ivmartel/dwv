@@ -2,20 +2,20 @@
 
 ## Context
 
-Commit: [a4e7982](https://github.com/ivmartel/dwv/commit/a4e7982a9d6a385964da0053f0af2cf277ccf21e)
+Tag: [v0.38.0-beta.4](https://github.com/ivmartel/dwv/tag/v0.38.0-beta.4)
 
-Date: Wed Nov 18 2026 16:01:51 GMT+0100 (Central European Standard Time)
+Date: Mon Dec 07 2026 17:32:00 GMT+0100 (Central European Standard Time)
 
-Environement: jsdom ^30.0.1
+Environement: jsdom ^31.0.1
 
 ## Summary
-Results: 100% (1705) ✅ - 0% (0) ❌
+Results: 100% (1814) ✅ - 0% (0) ❌
 
-Total tests: 1705 (skipped: 0, total time: 16555ms)
+Total tests: 1814 (skipped: 0, total time: 21016ms)
 
-5% (80) tests with requirement(s), 95% (1625) tests with no requirement
+4% (80) tests with requirement(s), 95% (1730) tests with no requirement, 0% (4) tests with bad requirement reference
 
-62% (37 / 60) tested requirements
+59% (36 / 61) tested requirements
 
 ## Tests details
 
@@ -40,22 +40,46 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | BidimensionalLine DICOM SR import/export roundtrip | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-annotation#bidimensionalline-dicom-sr-importexport-roundtrip) |
 | Read referenced frame number | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-annotation#read-referenced-frame-number) |
 | Read tid1500 v0 bidimensional | ✅ | URS [#DWV-REQ-IO-06-003 (Load DICOM SR annotations)](/tutorials/user-stories#dwv-req-io-06-003-load-dicom-sr-annotations) | [jsdoc](/module/tests-annotation#read-tid1500-v0-bidimensional) |
+| Read synthetic SR | ✅ | URS [#DWV-REQ-IO-06-003 (Load DICOM SR annotations)](/tutorials/user-stories#dwv-req-io-06-003-load-dicom-sr-annotations) | [jsdoc](/module/tests-annotation#read-synthetic-sr) |
+| Write TID 1500 annotations | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-annotation#write-tid-1500-annotations) |
+| Write intensity concept | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-annotation#write-intensity-concept) |
+| Write character set | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-annotation#write-character-set) |
+| Write non acquisition plane annotations | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-annotation#write-non-acquisition-plane-annotations) |
+| Write non acquisition plane annotation without view | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-annotation#write-non-acquisition-plane-annotation-without-view) |
+| Round trip TID 1500 annotations | ✅ | URS [#DWV-REQ-IO-06-003 (Load DICOM SR annotations)](/tutorials/user-stories#dwv-req-io-06-003-load-dicom-sr-annotations) | [jsdoc](/module/tests-annotation#round-trip-tid-1500-annotations) |
+| Round trip non acquisition plane annotations | ✅ | URS [#DWV-REQ-IO-06-003 (Load DICOM SR annotations)](/tutorials/user-stories#dwv-req-io-06-003-load-dicom-sr-annotations) | [jsdoc](/module/tests-annotation#round-trip-non-acquisition-plane-annotations) |
+| Non acquisition plane annotation pixel center | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-annotation#non-acquisition-plane-annotation-pixel-center) |
+| Write annotation without shape | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-annotation#write-annotation-without-shape) |
+| Write group of annotations without shape | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-annotation#write-group-of-annotations-without-shape) |
+| Round trip annotation without shape | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-annotation#round-trip-annotation-without-shape) |
 
 ### app
 
 | Test | Result | Requirement | Code |
 | --- | :---: | --- | --- |
-| App load stops at data creation error | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#app-load-stops-at-data-creation-error) |
+| App load ignores the items of a data with an error | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#app-load-ignores-the-items-of-a-data-with-an-error) |
+| App load creates one data per series and object | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#app-load-creates-one-data-per-series-and-object) |
+| App load creates a segmentation listed before its image | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#app-load-creates-a-segmentation-listed-before-its-image) |
+| App load reports a segmentation with no referenced series | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#app-load-reports-a-segmentation-with-no-referenced-series) |
+| App load gives the referenced data of a SEG and an RTSTRUCT | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#app-load-gives-the-referenced-data-of-a-seg-and-an-rtstruct) |
+| DataController getReferencedDataId for annotations | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#datacontroller-getreferenceddataid-for-annotations) |
+| App load error removes only the data of the item | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#app-load-error-removes-only-the-data-of-the-item) |
+| App abortLoad with a data id keeps the other data | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#app-abortload-with-a-data-id-keeps-the-other-data) |
+| App abortLoad after the load end keeps its data | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#app-abortload-after-the-load-end-keeps-its-data) |
 | DataController class | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#datacontroller-class) |
 | DataController builds multi-frame files with shared origins | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#datacontroller-builds-multi-frame-files-with-shared-origins) |
-| DataController builds multi-frame files with multiple volumes | ✅ | URS [#DWV-REQ-IO-07-001 (Load multi-volume data)](/tutorials/user-stories#dwv-req-io-07-001-load-multi-volume-data) | [jsdoc](/module/tests-app#datacontroller-builds-multi-frame-files-with-multiple-volumes) |
-| DicomSliceDataList buildData guesses volume id tag | ✅ | URS [#DWV-REQ-IO-07-001 (Load multi-volume data)](/tutorials/user-stories#dwv-req-io-07-001-load-multi-volume-data) | [jsdoc](/module/tests-app#dicomslicedatalist-builddata-guesses-volume-id-tag) |
+| DataController builds multi-frame files with multiple volumes | ✅ | URS #DWV-REQ-IO-07-001 Load multi-volume data (⚠️ Unknown) | [jsdoc](/module/tests-app#datacontroller-builds-multi-frame-files-with-multiple-volumes) |
+| DicomSliceDataList buildData guesses volume id tag | ✅ | URS #DWV-REQ-IO-07-001 Load multi-volume data (⚠️ Unknown) | [jsdoc](/module/tests-app#dicomslicedatalist-builddata-guesses-volume-id-tag) |
 | DicomSliceDataList buildData uses volume id values | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#dicomslicedatalist-builddata-uses-volume-id-values) |
 | DataController sets volume values once loaded | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#datacontroller-sets-volume-values-once-loaded) |
 | DicomSliceDataList buildData merges meta with correct ids | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#dicomslicedatalist-builddata-merges-meta-with-correct-ids) |
 | DicomSliceDataList buildData falls back to AcquisitionTime | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#dicomslicedatalist-builddata-falls-back-to-acquisitiontime) |
 | DicomSliceDataList buildData respects custom override | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#dicomslicedatalist-builddata-respects-custom-override) |
 | DicomSliceDataList buildData throws with no valid candidate | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#dicomslicedatalist-builddata-throws-with-no-valid-candidate) |
+| getDataGroupKey | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#getdatagroupkey) |
+| DataController addLoadItem groups the items of a load | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#datacontroller-addloaditem-groups-the-items-of-a-load) |
+| DataController addLoadItem appends items of the same data | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#datacontroller-addloaditem-appends-items-of-the-same-data) |
+| DataController removeLoadData ignores the next items | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#datacontroller-removeloaddata-ignores-the-next-items) |
 | DrawController group constructor without group creates an empty one | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#drawcontroller-group-constructor-without-group-creates-an-empty-one) |
 | DrawController group constructor with group uses it | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#drawcontroller-group-constructor-with-group-uses-it) |
 | DrawController group editable flag | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#drawcontroller-group-editable-flag) |
@@ -75,12 +99,12 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | LoadController events forwards loader callbacks as tagged events | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#loadcontroller-events-forwards-loader-callbacks-as-tagged-events) |
 | LoadController events local info overrides loader event info | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#loadcontroller-events-local-info-overrides-loader-event-info) |
 | LoadController events no timeout callback if loader does not support it | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#loadcontroller-events-no-timeout-callback-if-loader-does-not-support-it) |
-| LoadController events loaditem isfirstitem flag | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#loadcontroller-events-loaditem-isfirstitem-flag) |
-| LoadController events isfirstitem is per data id | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#loadcontroller-events-isfirstitem-is-per-data-id) |
+| LoadController events getNextLoadId | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#loadcontroller-events-getnextloadid) |
+| LoadController events loaditem events are tagged with their load id | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#loadcontroller-events-loaditem-events-are-tagged-with-their-load-id) |
 | LoadController events load throw sends error and loadend | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#loadcontroller-events-load-throw-sends-error-and-loadend) |
-| LoadController loading state getLoadingDataIds | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#loadcontroller-loading-state-getloadingdataids) |
+| LoadController loading state getCurrentLoadIds | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#loadcontroller-loading-state-getcurrentloadids) |
 | LoadController loading state abort | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#loadcontroller-loading-state-abort) |
-| LoadController loading state abort unknown or finished data id | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#loadcontroller-loading-state-abort-unknown-or-finished-data-id) |
+| LoadController loading state abort unknown or finished load id | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#loadcontroller-loading-state-abort-unknown-or-finished-load-id) |
 | ToolboxController tools tool list | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#toolboxcontroller-tools-tool-list) |
 | ToolboxController tools init initialises all tools | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#toolboxcontroller-tools-init-initialises-all-tools) |
 | ToolboxController tools setSelectedTool | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-app#toolboxcontroller-tools-setselectedtool) |
@@ -125,6 +149,15 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | execute restores the overlapping segment instead of zeroing it | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-DeleteSegmentCommand#execute-restores-the-overlapping-segment-instead-of-zeroing-it) |
 | execute keeps segment 2 fully exportable after seg 1 is deleted | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-DeleteSegmentCommand#execute-keeps-segment-2-fully-exportable-after-seg-1-is-deleted) |
 | undo restores the deleted segment | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-DeleteSegmentCommand#undo-restores-the-deleted-segment) |
+
+### command
+
+| Test | Result | Requirement | Code |
+| --- | :---: | --- | --- |
+| DrawBrushCommand: drawing over a segment edits it | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-command#drawbrushcommand-drawing-over-a-segment-edits-it) |
+| DrawBrushCommand: drawing a segment edits it | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-command#drawbrushcommand-drawing-a-segment-edits-it) |
+| DrawBrushCommand: erasing edits the erased segments | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-command#drawbrushcommand-erasing-edits-the-erased-segments) |
+| DrawBrushCommand: already applied stroke | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-command#drawbrushcommand-already-applied-stroke) |
 
 ### utils
 
@@ -187,6 +220,9 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | dictionary | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#dictionary) |
 | getSegmentationCode | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getsegmentationcode) |
 | getConceptNameCode | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getconceptnamecode) |
+| getDerivationCode | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getderivationcode) |
+| getIntensityConceptCode | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getintensityconceptcode) |
+| report codes | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#report-codes) |
 | getMeasurementUnitsCode | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getmeasurementunitscode) |
 | getDateObj | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getdateobj) |
 | getTimeObj | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#gettimeobj) |
@@ -219,6 +255,7 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | ImageReference class | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#imagereference-class) |
 | ImageReference round trip | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#imagereference-round-trip) |
 | getImageReference good input | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getimagereference-good-input) |
+| getImageReference image item fallback | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getimagereference-image-item-fallback) |
 | getImageReference incomplete input | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getimagereference-incomplete-input) |
 | getImageReference empty input | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getimagereference-empty-input) |
 | getDicomImageReferenceItem good input | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getdicomimagereferenceitem-good-input) |
@@ -299,6 +336,8 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | getDicomSRContentItem | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getdicomsrcontentitem) |
 | getSRContent CODE | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getsrcontent-code) |
 | DICOM segment class | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#dicom-segment-class) |
+| DICOM segment anatomic region and type modifier | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#dicom-segment-anatomic-region-and-type-modifier) |
+| DICOM segment algorithm name | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#dicom-segment-algorithm-name) |
 | SopInstanceReference good input | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#sopinstancereference-good-input) |
 | SopInstanceReference toString | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#sopinstancereference-tostring) |
 | SopInstanceReference toString SOPinstance | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#sopinstancereference-tostring-sopinstance) |
@@ -333,6 +372,9 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | getScoordFromShape Protractor | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getscoordfromshape-protractor) |
 | getScoordFromShape ROI | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getscoordfromshape-roi) |
 | getScoordFromShape Ellipse | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getscoordfromshape-ellipse) |
+| getScoordFromShape Vertical ellipse | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getscoordfromshape-vertical-ellipse) |
+| getScoordFromShape BidimensionalLine axes | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getscoordfromshape-bidimensionalline-axes) |
+| getScoordFromShape BidimensionalLine bad axes | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getscoordfromshape-bidimensionalline-bad-axes) |
 | getScoordFromShape Rectangle | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getscoordfromshape-rectangle) |
 | getScoordFromShape BidimensionalLine | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getscoordfromshape-bidimensionalline) |
 | getShapeFromScoord BidimensionalLine polyline | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getshapefromscoord-bidimensionalline-polyline) |
@@ -344,6 +386,8 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | getShapeFromScoord circle | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getshapefromscoord-circle) |
 | getShapeFromScoord bad circle | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getshapefromscoord-bad-circle) |
 | getShapeFromScoord ellipse | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getshapefromscoord-ellipse) |
+| getShapeFromScoord vertical ellipse | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getshapefromscoord-vertical-ellipse) |
+| getShapeFromScoord rotated ellipse | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getshapefromscoord-rotated-ellipse) |
 | getShapeFromScoord bad ellipse | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getshapefromscoord-bad-ellipse) |
 | getShapeFromScoord polyline 3 points | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getshapefromscoord-polyline-3-points) |
 | getShapeFromScoord polyline 4 points | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getshapefromscoord-polyline-4-points) |
@@ -449,6 +493,9 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | Read-write synthetic implicit with rules | ✅ | URS [#DWV-REQ-IO-01-001 (Load DICOM file(s))](/tutorials/user-stories#dwv-req-io-01-001-load-dicom-files) | [jsdoc](/module/tests-dicom#read-write-synthetic-implicit-with-rules) |
 | Read-write synthetic explicit big endian | ✅ | URS [#DWV-REQ-IO-01-001 (Load DICOM file(s))](/tutorials/user-stories#dwv-req-io-01-001-load-dicom-files) | [jsdoc](/module/tests-dicom#read-write-synthetic-explicit-big-endian) |
 | Read-write synthetic explicit BE with rules | ✅ | URS [#DWV-REQ-IO-01-001 (Load DICOM file(s))](/tutorials/user-stories#dwv-req-io-01-001-load-dicom-files) | [jsdoc](/module/tests-dicom#read-write-synthetic-explicit-be-with-rules) |
+| Write DS length | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#write-ds-length) |
+| Write-read OF and OD | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#write-read-of-and-od) |
+| getElementsFromSimpleTagValues typed array | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-dicom#getelementsfromsimpletagvalues-typed-array) |
 
 ### getFramesGeometry
 
@@ -614,8 +661,11 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | Annotation getOrientationName returns undefined without planePoints | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#annotation-getorientationname-returns-undefined-without-planepoints) |
 | Annotation getOrientationName returns a string when planePoints set | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#annotation-getorientationname-returns-a-string-when-planepoints-set) |
 | Annotation init sets referencedSopInstanceUID and enables canView | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#annotation-init-sets-referencedsopinstanceuid-and-enables-canview) |
-| Annotation init sets a 1-based referencedFrameNumber | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#annotation-init-sets-a-1-based-referencedframenumber) |
+| Annotation init sets the referencedFrameNumber | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#annotation-init-sets-the-referencedframenumber) |
 | Annotation getCentroid with volume ids | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#annotation-getcentroid-with-volume-ids) |
+| Annotation on a multi-frame instance keeps its slice | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#annotation-on-a-multi-frame-instance-keeps-its-slice) |
+| Annotation read on a 4D image | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#annotation-read-on-a-4d-image) |
+| Annotation on an image with a repeated UID | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#annotation-on-an-image-with-a-repeated-uid) |
 | Annotation init is a no-op when called a second time | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#annotation-init-is-a-no-op-when-called-a-second-time) |
 | Annotation init stores planePoints for oblique orientation | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#annotation-init-stores-planepoints-for-oblique-orientation) |
 | Annotation setViewController warns when UID does not match | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#annotation-setviewcontroller-warns-when-uid-does-not-match) |
@@ -772,6 +822,7 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | SobelFilter detects a vertical step edge | ✅ | URS [#DWV-REQ-UI-06-003 (Image contour extraction)](/tutorials/user-stories#dwv-req-ui-06-003-image-contour-extraction) | [jsdoc](/module/tests-image#sobelfilter-detects-a-vertical-step-edge) |
 | Geometry class | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#geometry-class) |
 | Geometry isSimilar | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#geometry-issimilar) |
+| Geometry intersects | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#geometry-intersects) |
 | Geometry worldToIndex resolves the correct slice for irregular spacing | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#geometry-worldtoindex-resolves-the-correct-slice-for-irregular-spacing) |
 | Geometry worldToIndex falls back to arithmetic for out-of-range positions | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#geometry-worldtoindex-falls-back-to-arithmetic-for-out-of-range-positions) |
 | Geometry worldToIndex and getSliceIndex resolve the correct slice for a real gantry-tilted geometry | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#geometry-worldtoindex-and-getsliceindex-resolve-the-correct-slice-for-a-real-gantry-tilted-geometry) |
@@ -800,6 +851,8 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | clone | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#clone) |
 | Image resample keeps volume ids | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#image-resample-keeps-volume-ids) |
 | Image getRescaledValuesAtPosition | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#image-getrescaledvaluesatposition) |
+| Image getVolumeIndexForImageUid | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#image-getvolumeindexforimageuid) |
+| Image frame numbers of a multi-frame instance | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#image-frame-numbers-of-a-multi-frame-instance) |
 | ImageHistogram identity RSI | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#imagehistogram-identity-rsi) |
 | ImageHistogram rescales non integer values | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#imagehistogram-rescales-non-integer-values) |
 | ImageHistogram merges equal values from different RSI | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#imagehistogram-merges-equal-values-from-different-rsi) |
@@ -816,6 +869,11 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | getSliceIterator | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#getsliceiterator) |
 | Region iterator | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#region-iterator) |
 | LabelingFilter class | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#labelingfilter-class) |
+| bufferToPolygons: pixel edges | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#buffertopolygons-pixel-edges) |
+| bufferToPolygons: connectivity, value and offset | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#buffertopolygons-connectivity-value-and-offset) |
+| findHolePolygons | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#findholepolygons) |
+| fillPolygons | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#fillpolygons) |
+| polygons round-trip | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#polygons-round-trip) |
 | MaskSegmentHelper constructor reads pre-existing segments | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#masksegmenthelper-constructor-reads-pre-existing-segments) |
 | MaskSegmentHelper constructor initialises meta.custom when absent | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#masksegmenthelper-constructor-initialises-metacustom-when-absent) |
 | MaskSegmentHelper constructor adds segments array when missing | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#masksegmenthelper-constructor-adds-segments-array-when-missing) |
@@ -842,6 +900,16 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | MaskSegmentViewHelper removeFromHidden unhides a segment | ✅ | URS [#DWV-REQ-UI-02-004 (Display segmentation)](/tutorials/user-stories#dwv-req-ui-02-004-display-segmentation) | [jsdoc](/module/tests-image#masksegmentviewhelper-removefromhidden-unhides-a-segment) |
 | MaskSegmentViewHelper removeFromHidden is a no-op for unknown | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#masksegmentviewhelper-removefromhidden-is-a-no-op-for-unknown) |
 | MaskSegmentViewHelper manages multiple segments independently | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#masksegmentviewhelper-manages-multiple-segments-independently) |
+| maskSurface getSegmentSurfaceMeshes: single voxel | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#masksurface-getsegmentsurfacemeshes-single-voxel) |
+| maskSurface getSegmentSurfaceMeshes: voxel at the volume border | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#masksurface-getsegmentsurfacemeshes-voxel-at-the-volume-border) |
+| maskSurface getSegmentSurfaceMeshes: 2x2x2 cube | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#masksurface-getsegmentsurfacemeshes-2x2x2-cube) |
+| maskSurface getSegmentSurfaceMeshes: spacing and orientation | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#masksurface-getsegmentsurfacemeshes-spacing-and-orientation) |
+| maskSurface getSegmentSurfaceMeshes: uneven slice spacing | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#masksurface-getsegmentsurfacemeshes-uneven-slice-spacing) |
+| maskSurface getSegmentSurfaceMeshes: tilted slices | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#masksurface-getsegmentsurfacemeshes-tilted-slices) |
+| maskSurface getSegmentSurfaceMeshes: connected components | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#masksurface-getsegmentsurfacemeshes-connected-components) |
+| maskSurface getSegmentSurfaceMeshes: random masks | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#masksurface-getsegmentsurfacemeshes-random-masks) |
+| maskSurface labelComponents | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#masksurface-labelcomponents) |
+| maskSurface isManifoldMesh | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#masksurface-ismanifoldmesh) |
 | isLutBitsStored | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#islutbitsstored) |
 | ModalityLut class | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#modalitylut-class) |
 | PositionHelper getGeometry returns the image geometry | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#positionhelper-getgeometry-returns-the-image-geometry) |
@@ -873,7 +941,16 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | Index normalise Point | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#index-normalise-point) |
 | Size normalise Index | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#size-normalise-index) |
 | Spacing class | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#spacing-class) |
-| View wlchange event | ✅ | URS [#DWV-REQ-UI-03-001 (Change image window/level)](/tutorials/user-stories#dwv-req-ui-03-001-change-image-windowlevel) | [jsdoc](/module/tests-image#view-wlchange-event) |
+| SurfaceSegmentationFactory toDicom: round-trip | ✅ | URS [#DWV-REQ-IO-05-006 (Write DICOM Surface Segmentation)](/tutorials/user-stories#dwv-req-io-05-006-write-dicom-surface-segmentation) | [jsdoc](/module/tests-image#surfacesegmentationfactory-todicom-round-trip) |
+| SurfaceSegmentationFactory toDicom: short triangle index list option | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#surfacesegmentationfactory-todicom-short-triangle-index-list-option) |
+| SurfaceSegmentationFactory toDicom: extra tags are merged first | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#surfacesegmentationfactory-todicom-extra-tags-are-merged-first) |
+| SurfaceSegmentationFactory toDicom: surface item callback | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#surfacesegmentationfactory-todicom-surface-item-callback) |
+| SurfaceSegmentationFactory toDicom: errors | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#surfacesegmentationfactory-todicom-errors) |
+| SurfaceSegmentationFactory toDicom: grayscale segment | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#surfacesegmentationfactory-todicom-grayscale-segment) |
+| SurfaceSegmentationFactory toDicom: character set | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#surfacesegmentationfactory-todicom-character-set) |
+| SurfaceSegmentationFactory toDicom: multi-frame source | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#surfacesegmentationfactory-todicom-multi-frame-source) |
+| SurfaceSegmentationFactory toDicom: does not modify the image meta | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#surfacesegmentationfactory-todicom-does-not-modify-the-image-meta) |
+| View wlchange event | ✅ | URS [#DWV-REQ-UI-03-001 (Window/level change event)](/tutorials/user-stories#dwv-req-ui-03-001-windowlevel-change-event) | [jsdoc](/module/tests-image#view-wlchange-event) |
 | Playback milliseconds | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-image#playback-milliseconds) |
 | Generate data MONO | ✅ | URS [#DWV-REQ-UI-02-001 (Display image)](/tutorials/user-stories#dwv-req-ui-02-001-display-image) | [jsdoc](/module/tests-image#generate-data-mono) |
 | Generate data MONO with RSI | ✅ | URS [#DWV-REQ-UI-02-001 (Display image)](/tutorials/user-stories#dwv-req-ui-02-001-display-image) | [jsdoc](/module/tests-image#generate-data-mono-with-rsi) |
@@ -1045,46 +1122,53 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | multiframe - test-img-00 1.2.840.10008.… origins are ordered along z with expected spacing | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiframe-test-img-00-1284010008-origins-are-ordered-along-z-with-expected-spacing) |
 | multiframe - test-img-00 1.2.840.10008.… meta sliceCapacity is the total number of frames | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiframe-test-img-00-1284010008-meta-slicecapacity-is-the-total-number-of-frames) |
 | multiframe - test-img-00 1.2.840.10008.… pixel buffer holds every file with distinct content | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiframe-test-img-00-1284010008-pixel-buffer-holds-every-file-with-distinct-content) |
+| multiframe - test-img-00 1.2.840.10008.… image UID and frame number reference each slice | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiframe-test-img-00-1284010008-image-uid-and-frame-number-reference-each-slice) |
 | multiframe - test-img-00 1.2.840.10008.… each file SOPInstanceUID is included as an image UID | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiframe-test-img-00-1284010008-each-file-sopinstanceuid-is-included-as-an-image-uid) |
 | multiframe multi-slice - test-img-00 1.… generates the structure number of files | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiframe-multi-slice-test-img-00-1-generates-the-structure-number-of-files) |
 | multiframe multi-slice - test-img-00 1.… geometry size | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiframe-multi-slice-test-img-00-1-geometry-size) |
 | multiframe multi-slice - test-img-00 1.… origins are ordered along z with expected spacing | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiframe-multi-slice-test-img-00-1-origins-are-ordered-along-z-with-expected-spacing) |
 | multiframe multi-slice - test-img-00 1.… meta sliceCapacity is the total number of frames | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiframe-multi-slice-test-img-00-1-meta-slicecapacity-is-the-total-number-of-frames) |
 | multiframe multi-slice - test-img-00 1.… pixel buffer holds every file with distinct content | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiframe-multi-slice-test-img-00-1-pixel-buffer-holds-every-file-with-distinct-content) |
+| multiframe multi-slice - test-img-00 1.… image UID and frame number reference each slice | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiframe-multi-slice-test-img-00-1-image-uid-and-frame-number-reference-each-slice) |
 | multiframe multi-slice - test-img-00 1.… each file SOPInstanceUID is included as an image UID | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiframe-multi-slice-test-img-00-1-each-file-sopinstanceuid-is-included-as-an-image-uid) |
 | multiframe multi-volume - test-img-00 1… generates the structure number of files | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiframe-multi-volume-test-img-00-1-generates-the-structure-number-of-files) |
 | multiframe multi-volume - test-img-00 1… geometry size | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiframe-multi-volume-test-img-00-1-geometry-size) |
 | multiframe multi-volume - test-img-00 1… origins are ordered along z with expected spacing | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiframe-multi-volume-test-img-00-1-origins-are-ordered-along-z-with-expected-spacing) |
 | multiframe multi-volume - test-img-00 1… meta sliceCapacity is the total number of frames | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiframe-multi-volume-test-img-00-1-meta-slicecapacity-is-the-total-number-of-frames) |
 | multiframe multi-volume - test-img-00 1… pixel buffer holds every file with distinct content | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiframe-multi-volume-test-img-00-1-pixel-buffer-holds-every-file-with-distinct-content) |
+| multiframe multi-volume - test-img-00 1… image UID and frame number reference each slice | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiframe-multi-volume-test-img-00-1-image-uid-and-frame-number-reference-each-slice) |
 | multiframe multi-volume - test-img-00 1… each file SOPInstanceUID is included as an image UID | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiframe-multi-volume-test-img-00-1-each-file-sopinstanceuid-is-included-as-an-image-uid) |
 | multiple single-slice - test-img-00 1.2… generates the structure number of files | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiple-single-slice-test-img-00-12-generates-the-structure-number-of-files) |
 | multiple single-slice - test-img-00 1.2… geometry size | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiple-single-slice-test-img-00-12-geometry-size) |
 | multiple single-slice - test-img-00 1.2… origins are ordered along z with expected spacing | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiple-single-slice-test-img-00-12-origins-are-ordered-along-z-with-expected-spacing) |
 | multiple single-slice - test-img-00 1.2… meta sliceCapacity is the total number of frames | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiple-single-slice-test-img-00-12-meta-slicecapacity-is-the-total-number-of-frames) |
 | multiple single-slice - test-img-00 1.2… pixel buffer holds every file with distinct content | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiple-single-slice-test-img-00-12-pixel-buffer-holds-every-file-with-distinct-content) |
+| multiple single-slice - test-img-00 1.2… image UID and frame number reference each slice | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiple-single-slice-test-img-00-12-image-uid-and-frame-number-reference-each-slice) |
 | multiple single-slice - test-img-00 1.2… each file SOPInstanceUID is included as an image UID | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiple-single-slice-test-img-00-12-each-file-sopinstanceuid-is-included-as-an-image-uid) |
 | multiple single-frame - test-img-00 1.2… generates the structure number of files | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiple-single-frame-test-img-00-12-generates-the-structure-number-of-files) |
 | multiple single-frame - test-img-00 1.2… geometry size | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiple-single-frame-test-img-00-12-geometry-size) |
 | multiple single-frame - test-img-00 1.2… origins are ordered along z with expected spacing | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiple-single-frame-test-img-00-12-origins-are-ordered-along-z-with-expected-spacing) |
 | multiple single-frame - test-img-00 1.2… meta sliceCapacity is the total number of frames | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiple-single-frame-test-img-00-12-meta-slicecapacity-is-the-total-number-of-frames) |
 | multiple single-frame - test-img-00 1.2… pixel buffer holds every file with distinct content | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiple-single-frame-test-img-00-12-pixel-buffer-holds-every-file-with-distinct-content) |
+| multiple single-frame - test-img-00 1.2… image UID and frame number reference each slice | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiple-single-frame-test-img-00-12-image-uid-and-frame-number-reference-each-slice) |
 | multiple single-frame - test-img-00 1.2… each file SOPInstanceUID is included as an image UID | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiple-single-frame-test-img-00-12-each-file-sopinstanceuid-is-included-as-an-image-uid) |
 | multiple multiframe multi-slice - test-… generates the structure number of files | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiple-multiframe-multi-slice-test-generates-the-structure-number-of-files) |
 | multiple multiframe multi-slice - test-… geometry size | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiple-multiframe-multi-slice-test-geometry-size) |
 | multiple multiframe multi-slice - test-… origins are ordered along z with expected spacing | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiple-multiframe-multi-slice-test-origins-are-ordered-along-z-with-expected-spacing) |
 | multiple multiframe multi-slice - test-… meta sliceCapacity is the total number of frames | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiple-multiframe-multi-slice-test-meta-slicecapacity-is-the-total-number-of-frames) |
 | multiple multiframe multi-slice - test-… pixel buffer holds every file with distinct content | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiple-multiframe-multi-slice-test-pixel-buffer-holds-every-file-with-distinct-content) |
+| multiple multiframe multi-slice - test-… image UID and frame number reference each slice | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiple-multiframe-multi-slice-test-image-uid-and-frame-number-reference-each-slice) |
 | multiple multiframe multi-slice - test-… each file SOPInstanceUID is included as an image UID | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multiple-multiframe-multi-slice-test-each-file-sopinstanceuid-is-included-as-an-image-uid) |
 | time frames frame image: one slice with the frame number as time | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#time-frames-frame-image-one-slice-with-the-frame-number-as-time) |
 | unsorted frames frames image: origins are sorted | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#unsorted-frames-frames-image-origins-are-sorted) |
 | unsorted frames frames image: buffer in spatial order | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#unsorted-frames-frames-image-buffer-in-spatial-order) |
+| unsorted frames frames image: frame numbers of the sorted slices | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#unsorted-frames-frames-image-frame-numbers-of-the-sorted-slices) |
 | unsorted frames frame image: one slice at the frame position | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#unsorted-frames-frame-image-one-slice-at-the-frame-position) |
 | multi-volume frames: unsorted multiframe multi-volume frame image: frame position and volume id as time | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multi-volume-frames-unsorted-multiframe-multi-volume-frame-image-frame-position-and-volume-id-as-time) |
-| multi-volume frames: unsorted multiframe multi-volume frames image: slices and volumes | ✅ | URS [#DWV-REQ-IO-07-001 (Load multi-volume data)](/tutorials/user-stories#dwv-req-io-07-001-load-multi-volume-data) | [jsdoc](/module/tests-ImageFactory#multi-volume-frames-unsorted-multiframe-multi-volume-frames-image-slices-and-volumes) |
+| multi-volume frames: unsorted multiframe multi-volume frames image: slices and volumes | ✅ | URS #DWV-REQ-IO-07-001 Load multi-volume data (⚠️ Unknown) | [jsdoc](/module/tests-ImageFactory#multi-volume-frames-unsorted-multiframe-multi-volume-frames-image-slices-and-volumes) |
 | multi-volume frames: unsorted multiframe multi-volume frames image: append order does not matter | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multi-volume-frames-unsorted-multiframe-multi-volume-frames-image-append-order-does-not-matter) |
 | multi-volume frames: unsorted multiframe multi-volume b-value frame image: frame position and volume id as time | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multi-volume-frames-unsorted-multiframe-multi-volume-b-value-frame-image-frame-position-and-volume-id-as-time) |
-| multi-volume frames: unsorted multiframe multi-volume b-value frames image: slices and volumes | ✅ | URS [#DWV-REQ-IO-07-001 (Load multi-volume data)](/tutorials/user-stories#dwv-req-io-07-001-load-multi-volume-data) | [jsdoc](/module/tests-ImageFactory#multi-volume-frames-unsorted-multiframe-multi-volume-b-value-frames-image-slices-and-volumes) |
+| multi-volume frames: unsorted multiframe multi-volume b-value frames image: slices and volumes | ✅ | URS #DWV-REQ-IO-07-001 Load multi-volume data (⚠️ Unknown) | [jsdoc](/module/tests-ImageFactory#multi-volume-frames-unsorted-multiframe-multi-volume-b-value-frames-image-slices-and-volumes) |
 | multi-volume frames: unsorted multiframe multi-volume b-value frames image: append order does not matter | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#multi-volume-frames-unsorted-multiframe-multi-volume-b-value-frames-image-append-order-does-not-matter) |
 | duplicate frame positions without volume ids | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-ImageFactory#duplicate-frame-positions-without-volume-ids) |
 
@@ -1101,6 +1185,21 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | create: overlapping squares pixel values in label map | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-MaskFactory#create-overlapping-squares-pixel-values-in-label-map) |
 | create: overlapping squares segment collection | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-MaskFactory#create-overlapping-squares-segment-collection) |
 | toDicom: overlapping squares round-trip | ✅ | URS [#DWV-REQ-IO-05-003 (Write DICOM SEG)](/tutorials/user-stories#dwv-req-io-05-003-write-dicom-seg) | [jsdoc](/module/tests-MaskFactory#todicom-overlapping-squares-round-trip) |
+| toDicom: defaults to the image meta segments | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-MaskFactory#todicom-defaults-to-the-image-meta-segments) |
+| toDicom: throws without segments | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-MaskFactory#todicom-throws-without-segments) |
+| toDicom: throws without source image | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-MaskFactory#todicom-throws-without-source-image) |
+| toDicom: does not modify the image meta | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-MaskFactory#todicom-does-not-modify-the-image-meta) |
+| toDicom: one position dimension index per position | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-MaskFactory#todicom-one-position-dimension-index-per-position) |
+| toDicom: slice thickness and lossy image compression | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-MaskFactory#todicom-slice-thickness-and-lossy-image-compression) |
+| getDicomSegDimensionOrganization: valid uid | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-MaskFactory#getdicomsegdimensionorganization-valid-uid) |
+| toDicom: dwv dimensions without input indices | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-MaskFactory#todicom-dwv-dimensions-without-input-indices) |
+| toDicom: keeps the input segment and position indices | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-MaskFactory#todicom-keeps-the-input-segment-and-position-indices) |
+| toDicom: dwv dimensions for other input indices | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-MaskFactory#todicom-dwv-dimensions-for-other-input-indices) |
+| toDicom: default content label and description | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-MaskFactory#todicom-default-content-label-and-description) |
+| toDicom: instance number and position reference indicator | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-MaskFactory#todicom-instance-number-and-position-reference-indicator) |
+| toDicom: instance and series identification | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-MaskFactory#todicom-instance-and-series-identification) |
+| toDicom: dwv equipment, not the input one | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-MaskFactory#todicom-dwv-equipment-not-the-input-one) |
+| toDicom: keeps the input content label and description | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-MaskFactory#todicom-keeps-the-input-content-label-and-description) |
 
 ### mergeMaskImages
 
@@ -1256,8 +1355,17 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | toDicom: overlapping squares round-trip | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-RtStructFactory#todicom-overlapping-squares-round-trip) |
 | create: square with hole punches out the hole | ✅ | URS [#DWV-REQ-IO-06-002 (Load DICOM RTSTRUCT)](/tutorials/user-stories#dwv-req-io-06-002-load-dicom-rtstruct) | [jsdoc](/module/tests-RtStructFactory#create-square-with-hole-punches-out-the-hole) |
 | toDicom: square with hole round-trip preserves the hole | ✅ | URS [#DWV-REQ-IO-05-004 (Write DICOM RTSTRUCT)](/tutorials/user-stories#dwv-req-io-05-004-write-dicom-rtstruct) | [jsdoc](/module/tests-RtStructFactory#todicom-square-with-hole-round-trip-preserves-the-hole) |
+| toDicom: same contour type for all the contours of an ROI | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-RtStructFactory#todicom-same-contour-type-for-all-the-contours-of-an-roi) |
+| toDicom: contours go around the pixels | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-RtStructFactory#todicom-contours-go-around-the-pixels) |
+| toDicom: lossless round-trip | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-RtStructFactory#todicom-lossless-round-trip) |
 | create: accepts CLOSEDPLANAR_XOR contours and punches out the hole | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-RtStructFactory#create-accepts-closedplanarxor-contours-and-punches-out-the-hole) |
 | create: keyhole-style single contour with bridge produces correct hole | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-RtStructFactory#create-keyhole-style-single-contour-with-bridge-produces-correct-hole) |
+| toDicom: throws without source image | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-RtStructFactory#todicom-throws-without-source-image) |
+| toDicom: type 2 tags are present | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-RtStructFactory#todicom-type-2-tags-are-present) |
+| toDicom: input and source tags are kept | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-RtStructFactory#todicom-input-and-source-tags-are-kept) |
+| toDicom: instance and series identification | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-RtStructFactory#todicom-instance-and-series-identification) |
+| toDicom: equipment | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-RtStructFactory#todicom-equipment) |
+| toDicom: source image references | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-RtStructFactory#todicom-source-image-references) |
 
 ### SegmentCollection
 
@@ -1406,6 +1514,7 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | isSimilar | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-math#issimilar) |
 | isAboveEpsilon | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-math#isaboveepsilon) |
 | precisionRound | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-math#precisionround) |
+| toMaxLengthString | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-math#tomaxlengthstring) |
 | orientation matrix factories | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-math#orientation-matrix-factories) |
 | getOrientationFromCosines | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-math#getorientationfromcosines) |
 | getOrientationStringLPS | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-math#getorientationstringlps) |
@@ -1418,6 +1527,7 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | Point2D class | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-math#point2d-class) |
 | Point3D class | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-math#point3d-class) |
 | Point class | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-math#point-class) |
+| simplifyPolygon | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-math#simplifypolygon) |
 | Protractor class | ✅ | URS [#DWV-REQ-UI-07-005 (Draw protractor)](/tutorials/user-stories#dwv-req-ui-07-005-draw-protractor) | [jsdoc](/module/tests-math#protractor-class) |
 | Protractor quantification | ✅ | URS [#DWV-REQ-UI-07-005 (Draw protractor)](/tutorials/user-stories#dwv-req-ui-07-005-draw-protractor) | [jsdoc](/module/tests-math#protractor-quantification) |
 | Rectangle class | ✅ | URS [#DWV-REQ-UI-07-006 (Draw rectangle)](/tutorials/user-stories#dwv-req-ui-07-006-draw-rectangle) | [jsdoc](/module/tests-math#rectangle-class) |
@@ -1647,6 +1757,13 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | setBrushMode delegates to setFeatures | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-BrushMaskPaint#setbrushmode-delegates-to-setfeatures) |
 | setFeatures updates selected segment number | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-BrushMaskPaint#setfeatures-updates-selected-segment-number) |
 
+### getBrushMaskMeta
+
+| Test | Result | Requirement | Code |
+| --- | :---: | --- | --- |
+| copies the patient and study tags from the source | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-getBrushMaskMeta#copies-the-patient-and-study-tags-from-the-source) |
+| has its own series and references the source | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-getBrushMaskMeta#has-its-own-series-and-references-the-source) |
+
 ### brushPaintMessages
 
 | Test | Result | Requirement | Code |
@@ -1709,7 +1826,7 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | ScrollDragBehavior canStart true when draw layer references view layer | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-tools/behaviors#scrolldragbehavior-canstart-true-when-draw-layer-references-view-layer) |
 | ScrollDragBehavior onDrag decrements scroll when dy > 0 and canScroll | ✅ | URS [#DWV-REQ-UI-05-003 (Slice scroll tool)](/tutorials/user-stories#dwv-req-ui-05-003-slice-scroll-tool) | [jsdoc](/module/tests-tools/behaviors#scrolldragbehavior-ondrag-decrements-scroll-when-dy-0-and-canscroll) |
 | ScrollDragBehavior onDrag increments scroll when dy < 0 and canScroll | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-tools/behaviors#scrolldragbehavior-ondrag-increments-scroll-when-dy-0-and-canscroll) |
-| ScrollDragBehavior onDrag increments dimension 3 when dx > 0 and moreThanOne(3) | ✅ | URS [#DWV-REQ-UI-03-005 (Change image volume)](/tutorials/user-stories#dwv-req-ui-03-005-change-image-volume) | [jsdoc](/module/tests-tools/behaviors#scrolldragbehavior-ondrag-increments-dimension-3-when-dx-0-and-morethanone3) |
+| ScrollDragBehavior onDrag increments dimension 3 when dx > 0 and moreThanOne(3) | ✅ | URS [#DWV-REQ-UI-05-003 (Slice scroll tool)](/tutorials/user-stories#dwv-req-ui-05-003-slice-scroll-tool) | [jsdoc](/module/tests-tools/behaviors#scrolldragbehavior-ondrag-increments-dimension-3-when-dx-0-and-morethanone3) |
 | OpacityDragBehavior canStart returns false when no active layer | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-tools/behaviors#opacitydragbehavior-canstart-returns-false-when-no-active-layer) |
 | OpacityDragBehavior canStart returns true when active layer exists | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-tools/behaviors#opacitydragbehavior-canstart-returns-true-when-active-layer-exists) |
 | OpacityDragBehavior onDrag updates opacity when thresholdX passes | ✅ | URS [#DWV-REQ-UI-05-005 (Opacity tool)](/tutorials/user-stories#dwv-req-ui-05-005-opacity-tool) | [jsdoc](/module/tests-tools/behaviors#opacitydragbehavior-ondrag-updates-opacity-when-thresholdx-passes) |
@@ -1756,7 +1873,7 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | WheelBehavior onWheelTick is a no-op by default | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-tools/behaviors#wheelbehavior-onwheeltick-is-a-no-op-by-default) |
 | ScrollWheelBehavior onWheelTick increments scroll when up=true and canScroll | ✅ | URS [#DWV-REQ-UI-05-003 (Slice scroll tool)](/tutorials/user-stories#dwv-req-ui-05-003-slice-scroll-tool) | [jsdoc](/module/tests-tools/behaviors#scrollwheelbehavior-onwheeltick-increments-scroll-when-uptrue-and-canscroll) |
 | ScrollWheelBehavior onWheelTick decrements scroll when up=false and canScroll | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-tools/behaviors#scrollwheelbehavior-onwheeltick-decrements-scroll-when-upfalse-and-canscroll) |
-| ScrollWheelBehavior onWheelTick increments dimension 3 when up=true and moreThanOne(3) | ✅ | URS [#DWV-REQ-UI-03-005 (Change image volume)](/tutorials/user-stories#dwv-req-ui-03-005-change-image-volume) | [jsdoc](/module/tests-tools/behaviors#scrollwheelbehavior-onwheeltick-increments-dimension-3-when-uptrue-and-morethanone3) |
+| ScrollWheelBehavior onWheelTick increments dimension 3 when up=true and moreThanOne(3) | ✅ | URS [#DWV-REQ-UI-05-003 (Slice scroll tool)](/tutorials/user-stories#dwv-req-ui-05-003-slice-scroll-tool) | [jsdoc](/module/tests-tools/behaviors#scrollwheelbehavior-onwheeltick-increments-dimension-3-when-uptrue-and-morethanone3) |
 | ScrollWheelBehavior onWheelTick decrements dimension 3 when up=false and moreThanOne(3) | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-tools/behaviors#scrollwheelbehavior-onwheeltick-decrements-dimension-3-when-upfalse-and-morethanone3) |
 | ZoomWheelBehavior onWheel zooms when layerGroup is defined | ✅ | URS [#DWV-REQ-UI-05-004 (Zoom/Pan tool)](/tutorials/user-stories#dwv-req-ui-05-004-zoompan-tool) | [jsdoc](/module/tests-tools/behaviors#zoomwheelbehavior-onwheel-zooms-when-layergroup-is-defined) |
 | ZoomWheelBehavior onWheel does nothing when layerGroup is undefined | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-tools/behaviors#zoomwheelbehavior-onwheel-does-nothing-when-layergroup-is-undefined) |
@@ -1920,6 +2037,7 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | ArrowAnnotator updateAnnotationOnAnchorMove: anchor0 updates tip | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-tools#arrowannotator-updateannotationonanchormove-anchor0-updates-tip) |
 | ArrowAnnotator updateAnnotationOnAnchorMove: anchor1 updates tail | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-tools#arrowannotator-updateannotationonanchormove-anchor1-updates-tail) |
 | ArrowAnnotator getAnchors returns [tip, tail] | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-tools#arrowannotator-getanchors-returns-tip-tail) |
+| ArrowAnnotator point without reference point: default tail | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-tools#arrowannotator-point-without-reference-point-default-tail) |
 | RoiAnnotator supports: true for ROI, false for others | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-tools#roiannotator-supports-true-for-roi-false-for-others) |
 | RoiAnnotator metadata | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-tools#roiannotator-metadata) |
 | RoiAnnotator setAnnotationMathShape stores all points as ROI | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-tools#roiannotator-setannotationmathshape-stores-all-points-as-roi) |
@@ -1953,6 +2071,7 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | shapePainters ArrowPainter createShape returns Konva.Line with tip and tail | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-tools#shapepainters-arrowpainter-createshape-returns-konvaline-with-tip-and-tail) |
 | shapePainters ArrowPainter updateShape updates line points | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-tools#shapepainters-arrowpainter-updateshape-updates-line-points) |
 | shapePainters ArrowPainter createExtras returns 1 triangle Konva.Line | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-tools#shapepainters-arrowpainter-createextras-returns-1-triangle-konvaline) |
+| shapePainters ArrowPainter point without reference point uses a default tail | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-tools#shapepainters-arrowpainter-point-without-reference-point-uses-a-default-tail) |
 | shapePainters RoiPainter createShape returns closed Konva.Line with vertex coords | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-tools#shapepainters-roipainter-createshape-returns-closed-konvaline-with-vertex-coords) |
 | shapePainters RoiPainter updateShape updates points | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-tools#shapepainters-roipainter-updateshape-updates-points) |
 | shapePainters RoiPainter createExtras returns empty array | ✅ | ⚠️ No requirement reference | [jsdoc](/module/tests-tools#shapepainters-roipainter-createextras-returns-empty-array) |
@@ -2051,7 +2170,7 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 
 ## Traceability
 
-### io
+### io-in
 
 | Requirement | Test | Result |
 | --- | --- | :---: |
@@ -2072,6 +2191,11 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 |  | getURIQuery | ✅ |
 | URS [#DWV-REQ-IO-02-006 (Load Data Manifest URL)](/tutorials/user-stories#dwv-req-io-02-006-load-data-manifest-url) | Parse Manifest | ✅ |
 | URS [#DWV-REQ-IO-03-001 (DICOM data load output)](/tutorials/user-stories#dwv-req-io-03-001-dicom-data-load-output) | ⚠️ No tests |  |
+
+### io-events
+
+| Requirement | Test | Result |
+| --- | --- | :---: |
 | URS [#DWV-REQ-IO-04-001 (DICOM load start event)](/tutorials/user-stories#dwv-req-io-04-001-dicom-load-start-event) | MemoryLoader events single frame | ✅ |
 |  | MemoryLoader events multi frame | ✅ |
 |  | MemoryLoader events zip | ✅ |
@@ -2081,14 +2205,30 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | URS [#DWV-REQ-IO-04-005 (DICOM load item event)](/tutorials/user-stories#dwv-req-io-04-005-dicom-load-item-event) | ⚠️ No tests |  |
 | URS [#DWV-REQ-IO-04-006 (DICOM load event)](/tutorials/user-stories#dwv-req-io-04-006-dicom-load-event) | ⚠️ No tests |  |
 | URS [#DWV-REQ-IO-04-007 (DICOM load end event)](/tutorials/user-stories#dwv-req-io-04-007-dicom-load-end-event) | ⚠️ No tests |  |
+
+### io-out
+
+| Requirement | Test | Result |
+| --- | --- | :---: |
 | URS [#DWV-REQ-IO-05-001 (Write DICOM file)](/tutorials/user-stories#dwv-req-io-05-001-write-dicom-file) | Write multiframe | ✅ |
 | URS [#DWV-REQ-IO-05-002 (Write anonymised DICOM file)](/tutorials/user-stories#dwv-req-io-05-002-write-anonymised-dicom-file) | Write anonymised | ✅ |
 |  | Write anonymised and add tags | ✅ |
+
+### io-dicom-out
+
+| Requirement | Test | Result |
+| --- | --- | :---: |
 | URS [#DWV-REQ-IO-05-003 (Write DICOM SEG)](/tutorials/user-stories#dwv-req-io-05-003-write-dicom-seg) | toDicom: non-overlapping squares round-trip | ✅ |
 |  | toDicom: overlapping squares round-trip | ✅ |
 | URS [#DWV-REQ-IO-05-004 (Write DICOM RTSTRUCT)](/tutorials/user-stories#dwv-req-io-05-004-write-dicom-rtstruct) | toDicom: non-overlapping squares round-trip | ✅ |
 |  | toDicom: square with hole round-trip preserves the hole | ✅ |
 | URS [#DWV-REQ-IO-05-005 (Write DICOM SR annotations)](/tutorials/user-stories#dwv-req-io-05-005-write-dicom-sr-annotations) | ⚠️ No tests |  |
+| URS [#DWV-REQ-IO-05-006 (Write DICOM Surface Segmentation)](/tutorials/user-stories#dwv-req-io-05-006-write-dicom-surface-segmentation) | SurfaceSegmentationFactory toDicom: round-trip | ✅ |
+
+### io-dicom-in
+
+| Requirement | Test | Result |
+| --- | --- | :---: |
 | URS [#DWV-REQ-IO-06-001 (Load DICOM SEG)](/tutorials/user-stories#dwv-req-io-06-001-load-dicom-seg) | create: non-overlapping squares pixel values in label map | ✅ |
 |  | create: non-overlapping squares segment collection | ✅ |
 | URS [#DWV-REQ-IO-06-002 (Load DICOM RTSTRUCT)](/tutorials/user-stories#dwv-req-io-06-002-load-dicom-rtstruct) | create: non-overlapping squares pixel values in label map | ✅ |
@@ -2102,10 +2242,10 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 |  | Read tid1500 v0 roi | ✅ |
 |  | Read tid1500 v0 ruler | ✅ |
 |  | Read tid1500 v0 bidimensional | ✅ |
-| URS [#DWV-REQ-IO-07-001 (Load multi-volume data)](/tutorials/user-stories#dwv-req-io-07-001-load-multi-volume-data) | DataController builds multi-frame files with multiple volumes | ✅ |
-|  | DicomSliceDataList buildData guesses volume id tag | ✅ |
-|  | multi-volume frames: unsorted multiframe multi-volume frames image: slices and volumes | ✅ |
-|  | multi-volume frames: unsorted multiframe multi-volume b-value frames image: slices and volumes | ✅ |
+|  | Read synthetic SR | ✅ |
+|  | Round trip TID 1500 annotations | ✅ |
+|  | Round trip non acquisition plane annotations | ✅ |
+| URS [#DWV-REQ-IO-07-001 (Load DICOM multi-volume data)](/tutorials/user-stories#dwv-req-io-07-001-load-dicom-multi-volume-data) | ⚠️ No tests |  |
 
 ### ui
 
@@ -2124,21 +2264,37 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | URS [#DWV-REQ-UI-02-004 (Display segmentation)](/tutorials/user-stories#dwv-req-ui-02-004-display-segmentation) | MaskSegmentViewHelper addToHidden makes segment hidden | ✅ |
 |  | MaskSegmentViewHelper removeFromHidden unhides a segment | ✅ |
 | URS [#DWV-REQ-UI-02-005 (Display annotations)](/tutorials/user-stories#dwv-req-ui-02-005-display-annotations) | ⚠️ No tests |  |
-| URS [#DWV-REQ-UI-03-001 (Change image window/level)](/tutorials/user-stories#dwv-req-ui-03-001-change-image-windowlevel) | View wlchange event | ✅ |
-| URS [#DWV-REQ-UI-03-002 (Change image position)](/tutorials/user-stories#dwv-req-ui-03-002-change-image-position) | ⚠️ No tests |  |
-| URS [#DWV-REQ-UI-03-003 (Change image zoom/pan)](/tutorials/user-stories#dwv-req-ui-03-003-change-image-zoompan) | ⚠️ No tests |  |
-| URS [#DWV-REQ-UI-03-004 (Change image opacity)](/tutorials/user-stories#dwv-req-ui-03-004-change-image-opacity) | ⚠️ No tests |  |
-| URS [#DWV-REQ-UI-03-005 (Change image volume)](/tutorials/user-stories#dwv-req-ui-03-005-change-image-volume) | ScrollDragBehavior onDrag increments dimension 3 when dx > 0 and moreThanOne(3) | ✅ |
-|  | ScrollWheelBehavior onWheelTick increments dimension 3 when up=true and moreThanOne(3) | ✅ |
+
+### ui-events
+
+| Requirement | Test | Result |
+| --- | --- | :---: |
+| URS [#DWV-REQ-UI-03-001 (Window/level change event)](/tutorials/user-stories#dwv-req-ui-03-001-windowlevel-change-event) | View wlchange event | ✅ |
+| URS [#DWV-REQ-UI-03-002 (Position change event)](/tutorials/user-stories#dwv-req-ui-03-002-position-change-event) | ⚠️ No tests |  |
+| URS [#DWV-REQ-UI-03-003 (Zoom/pan change events)](/tutorials/user-stories#dwv-req-ui-03-003-zoompan-change-events) | ⚠️ No tests |  |
+| URS [#DWV-REQ-UI-03-004 (Opacity change event)](/tutorials/user-stories#dwv-req-ui-03-004-opacity-change-event) | ⚠️ No tests |  |
+| URS [#DWV-REQ-UI-03-005 (Volume change event)](/tutorials/user-stories#dwv-req-ui-03-005-volume-change-event) | ⚠️ No tests |  |
+
+### ui-sync
+
+| Requirement | Test | Result |
+| --- | --- | :---: |
 | URS [#DWV-REQ-UI-04-001 (Views window/level synchronisation)](/tutorials/user-stories#dwv-req-ui-04-001-views-windowlevel-synchronisation) | ⚠️ No tests |  |
 | URS [#DWV-REQ-UI-04-002 (Views position synchronisation)](/tutorials/user-stories#dwv-req-ui-04-002-views-position-synchronisation) | ⚠️ No tests |  |
 | URS [#DWV-REQ-UI-04-003 (Views zoom/pan synchronisation)](/tutorials/user-stories#dwv-req-ui-04-003-views-zoompan-synchronisation) | ⚠️ No tests |  |
 | URS [#DWV-REQ-UI-04-004 (Views opacity synchronisation)](/tutorials/user-stories#dwv-req-ui-04-004-views-opacity-synchronisation) | ⚠️ No tests |  |
+
+### ui-tools
+
+| Requirement | Test | Result |
+| --- | --- | :---: |
 | URS [#DWV-REQ-UI-05-001 (Window/Level tool)](/tutorials/user-stories#dwv-req-ui-05-001-windowlevel-tool) | WindowLevelDoubleClickBehavior onDoubleClick sets window center from clicked pixel | ✅ |
 |  | WindowLevelDragBehavior onDrag updates window level with dy delta | ✅ |
 | URS [#DWV-REQ-UI-05-002 (Window/Level presets)](/tutorials/user-stories#dwv-req-ui-05-002-windowlevel-presets) | ⚠️ No tests |  |
 | URS [#DWV-REQ-UI-05-003 (Slice scroll tool)](/tutorials/user-stories#dwv-req-ui-05-003-slice-scroll-tool) | ScrollDragBehavior onDrag decrements scroll when dy > 0 and canScroll | ✅ |
+|  | ScrollDragBehavior onDrag increments dimension 3 when dx > 0 and moreThanOne(3) | ✅ |
 |  | ScrollWheelBehavior onWheelTick increments scroll when up=true and canScroll | ✅ |
+|  | ScrollWheelBehavior onWheelTick increments dimension 3 when up=true and moreThanOne(3) | ✅ |
 | URS [#DWV-REQ-UI-05-004 (Zoom/Pan tool)](/tutorials/user-stories#dwv-req-ui-05-004-zoompan-tool) | PanDragBehavior onDrag translates using display deltas in plane space | ✅ |
 |  | ZoomScrollTwoTouchBehavior onUpdate zooms when line length ratio != 1 | ✅ |
 |  | ZoomWheelBehavior onWheel zooms when layerGroup is defined | ✅ |
@@ -2146,6 +2302,11 @@ Total tests: 1705 (skipped: 0, total time: 16555ms)
 | URS [#DWV-REQ-UI-06-001 (Image thresholding)](/tutorials/user-stories#dwv-req-ui-06-001-image-thresholding) | ThresholdFilter replaces out-of-range values with imageMin | ✅ |
 | URS [#DWV-REQ-UI-06-002 (Image contrast enhancement)](/tutorials/user-stories#dwv-req-ui-06-002-image-contrast-enhancement) | SharpenFilter amplifies isolated centre pixel by factor 5 | ✅ |
 | URS [#DWV-REQ-UI-06-003 (Image contour extraction)](/tutorials/user-stories#dwv-req-ui-06-003-image-contour-extraction) | SobelFilter detects a vertical step edge | ✅ |
+
+### ui-draw
+
+| Requirement | Test | Result |
+| --- | --- | :---: |
 | URS [#DWV-REQ-UI-07-001 (Draw arrow)](/tutorials/user-stories#dwv-req-ui-07-001-draw-arrow) | setAnnotationMathShape sets tip and tail like annotator | ✅ |
 | URS [#DWV-REQ-UI-07-002 (Draw circle)](/tutorials/user-stories#dwv-req-ui-07-002-draw-circle) | Circle class | ✅ |
 |  | Circle quantification | ✅ |
