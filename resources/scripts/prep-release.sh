@@ -116,7 +116,7 @@ then
   info "(4/5) update changelog"
 
   # do not add the release twice
-  if grep -qF "## [${releaseBranch}]" changelog.md
+  if grep -qF "## [${releaseBranch}]" CHANGELOG.md
   then
     error "Changelog already contains '${releaseBranch}'"
     exit 1
@@ -128,9 +128,9 @@ then
   # line: separator between releases
   echo -en '\n---\n' > line.md
   # old: changelog with no title
-  tail -n +2 changelog.md > old.md
+  tail -n +2 CHANGELOG.md > old.md
   # concat title + new + line + old
-  cat title.md new.md line.md old.md > changelog.md
+  cat title.md new.md line.md old.md > CHANGELOG.md
   # clean up
   rm title.md
   rm new.md
