@@ -115,27 +115,8 @@ if [ $step -eq 4 ]
 then
   info "(4/5) update changelog"
 
-  # do not add the release twice
-  if grep -qF "## [${releaseBranch}]" CHANGELOG.md
-  then
-    error "Changelog already contains '${releaseBranch}'"
-    exit 1
-  fi
-  # new: release milestone issues
-  node resources/scripts/changelog.js $releaseVersion > new.md
-  # title: changelog title
-  echo -en '# Changelog\n\n' > title.md
-  # line: separator between releases
-  echo -en '\n---\n' > line.md
-  # old: changelog with no title
-  tail -n +2 CHANGELOG.md > old.md
-  # concat title + new + line + old
-  cat title.md new.md line.md old.md > CHANGELOG.md
-  # clean up
-  rm title.md
-  rm new.md
-  rm line.md
-  rm old.md
+  # add the release milestone issues, replacing the beta ones
+  node resources/scripts/changelog.js $releaseVersion --update
 
   ((step++))
 fi

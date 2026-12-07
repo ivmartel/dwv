@@ -11,7 +11,7 @@ usage() {
   echo -e "  -b The beta version, format 'm.n.p-beta.b' (optional,"
   echo -e "     defaults to the package.json version with an incremented"
   echo -e "     beta number, or to it as is when starting after step 1)"
-  echo -e "  -s The step at which to start (optional, [1,4])"
+  echo -e "  -s The step at which to start (optional, [1,5])"
   echo -e "Example:"
   echo -e "> create-beta -b 0.28.0-beta.2"
   echo ""
@@ -65,7 +65,7 @@ info "Creating beta release for '$betaVersion'..."
 ###################
 if [ $step -eq 1 ]
 then
-  info "(1/4) update version number in files"
+  info "(1/5) update version number in files"
 
   node resources/scripts/update-version.js $betaVersion
 
@@ -75,7 +75,18 @@ fi
 ###################
 if [ $step -eq 2 ]
 then
-  info "(2/4) create build"
+  info "(2/5) update changelog"
+
+  # add the milestone closed issues, replacing the previous beta ones
+  node resources/scripts/changelog.js $betaVersion --update
+
+  ((step++))
+fi
+
+###################
+if [ $step -eq 3 ]
+then
+  info "(3/5) create build"
 
   rm -rf dist
   yarn run build-all
@@ -84,9 +95,9 @@ then
 fi
 
 ###################
-if [ $step -eq 3 ]
+if [ $step -eq 4 ]
 then
-  info "(3/4) commit changes"
+  info "(4/5) commit changes"
 
   git commit -a -m "Beta v${betaVersion}"
   git push origin develop
@@ -95,9 +106,9 @@ then
 fi
 
 ###################
-if [ $step -eq 4 ]
+if [ $step -eq 5 ]
 then
-  info "(4/4) create tag"
+  info "(5/5) create tag"
 
   git tag v$betaVersion
   git push origin --tags
