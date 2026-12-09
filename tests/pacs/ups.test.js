@@ -411,7 +411,8 @@ describe('ups', () => {
         requestFactory: t.factory
       });
       await client.updateWorkitem('2.25.1', {'00741204': {
-        vr: 'LO', Value: ['new label']
+        vr: 'LO',
+        Value: ['new label']
       }});
       const call = t.calls[1];
       assert.ok(call.url.includes('TransactionUid=2.25.tx'),
@@ -428,15 +429,19 @@ describe('ups', () => {
       const claimed = workitem('2.25.1', 'IN PROGRESS');
       claimed[TRANSACTION_UID] = {vr: 'UI', Value: ['2.25.minted']};
       const t = makeTransport([
-        {status: 200,
+        {
+          status: 200,
           statusText: 'OK',
           headers: {},
-          body: JSON.stringify(scheduled)},
+          body: JSON.stringify(scheduled)
+        },
         {status: 200, statusText: 'OK', headers: {}, body: ''},
-        {status: 200,
+        {
+          status: 200,
           statusText: 'OK',
           headers: {},
-          body: JSON.stringify(claimed)}
+          body: JSON.stringify(claimed)
+        }
       ]);
       const client = new UpsClient({
         rootUrl: 'http://example/dicomweb',
@@ -460,24 +465,32 @@ describe('ups', () => {
       inProgress[TRANSACTION_UID] = {vr: 'UI', Value: ['2.25.tx']};
       const canceled = workitem('2.25.1', 'CANCELED');
       const t = makeTransport([
-        {status: 200,
+        {
+          status: 200,
           statusText: 'OK',
           headers: {},
-          body: JSON.stringify(inProgress)},
-        {status: 200,
+          body: JSON.stringify(inProgress)
+        },
+        {
+          status: 200,
           statusText: 'OK',
           headers: {},
-          body: JSON.stringify(inProgress)},
+          body: JSON.stringify(inProgress)
+        },
         {status: 200, statusText: 'OK', headers: {}, body: ''},
-        {status: 200,
+        {
+          status: 200,
           statusText: 'OK',
           headers: {},
-          body: JSON.stringify(inProgress)},
+          body: JSON.stringify(inProgress)
+        },
         {status: 200, statusText: 'OK', headers: {}, body: ''},
-        {status: 200,
+        {
+          status: 200,
           statusText: 'OK',
           headers: {},
-          body: JSON.stringify(canceled)}
+          body: JSON.stringify(canceled)
+        }
       ]);
       const client = new UpsClient({
         rootUrl: 'http://example/dicomweb',
@@ -497,10 +510,12 @@ describe('ups', () => {
         const inProgress = workitem('2.25.1', 'IN PROGRESS');
         inProgress[TRANSACTION_UID] = {vr: 'UI', Value: ['2.25.tx']};
         const t = makeTransport([
-          {status: 200,
+          {
+            status: 200,
             statusText: 'OK',
             headers: {},
-            body: JSON.stringify(inProgress)},
+            body: JSON.stringify(inProgress)
+          },
           {status: 200, statusText: 'OK', headers: {}, body: ''},
           {status: 404, statusText: 'Not Found', headers: {}, body: ''}
         ]);
@@ -674,10 +689,12 @@ describe('ups', () => {
     test('onWorkitemEvent returns an unsubscribe function', () => {
       const client = new UpsClient({
         rootUrl: 'http://example/dicomweb',
-        requestFactory: async () => ({status: 204,
+        requestFactory: async () => ({
+          status: 204,
           statusText: '',
           headers: {},
-          body: ''})
+          body: ''
+        })
       });
       const events = [];
       const off = client.onWorkitemEvent((e) => events.push(e));
@@ -827,9 +844,7 @@ describe('ups', () => {
 
     test('rejects a code with empty components', () => {
       assert.throws(() => encodeParameter({
-        conceptName: {codeValue: '',
-          codingScheme: '99CLARUS',
-          codeMeaning: ''},
+        conceptName: {codeValue: '', codingScheme: '99CLARUS', codeMeaning: ''},
         valueType: 'TEXT',
         value: 'x'
       }), /non-empty codeValue/);
@@ -870,9 +885,11 @@ describe('ups', () => {
 
     test('round-trips TEXT and CODE parameters through encode/decode', () => {
       const code = {
-        conceptName: {codeValue: 'MODE',
+        conceptName: {
+          codeValue: 'MODE',
           codingScheme: '99CLARUS',
-          codeMeaning: 'Mode'},
+          codeMeaning: 'Mode'
+        },
         valueType: 'CODE',
         value: {
           codeValue: 'FAST',
