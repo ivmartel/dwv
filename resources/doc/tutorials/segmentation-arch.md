@@ -55,7 +55,7 @@ referenced image of a loaded mask.
 
 The {@link MaskFactory} creates a {@link MaskImage} from a
 [Segmentation](https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_A.51.html)
-(Modality `SEG` with pixel data). Supported:
+(Modality `SEG` with pixel data, [DWV-REQ-IO-06-001](/tutorials/user-stories#dwv-req-io-06-001-load-dicom-seg)). Supported:
 
 - `BINARY` segmentation type, 1 bit per pixel, `MONOCHROME2`, uncompressed
   transfer syntaxes (the required values are checked at creation),
@@ -78,7 +78,7 @@ information of the input file.
 
 The {@link RtStructFactory} rasterizes an
 [RT Structure Set](https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_A.19.3.html)
-(Modality `RTSTRUCT`) into a {@link MaskImage} with the geometry of the
+(Modality `RTSTRUCT`, [DWV-REQ-IO-06-002](/tutorials/user-stories#dwv-req-io-06-002-load-dicom-rtstruct)) into a {@link MaskImage} with the geometry of the
 referenced image:
 
 - `getRTStructFromElements` (`src/dicom/dicomRTStruct.js`) reads the ROIs
@@ -95,7 +95,7 @@ reference falls back to the (first) referenced one.
 
 ## Rendering
 
-A mask is displayed by its own view layer, on top of the image it refers
+A mask is displayed ([DWV-REQ-UI-02-004](/tutorials/user-stories#dwv-req-ui-02-004-display-segmentation)) by its own view layer, on top of the image it refers
 to. The {@link View} of a mask (`isMask()`) makes the background and the
 hidden segments transparent and the other voxels use the view fill opacity.
 Hidden segments are tracked by the view {@link MaskSegmentViewHelper}; one
@@ -153,11 +153,11 @@ images. Each call creates a new SOP instance; the equipment tags default to
 dwv ones and, as all the other tags, can be overwritten with the extra
 tags.
 
-- [MaskFactory::toDicom]{@link MaskFactory#toDicom} writes a `BINARY`
+- [MaskFactory::toDicom]{@link MaskFactory#toDicom} ([DWV-REQ-IO-05-003](/tutorials/user-stories#dwv-req-io-05-003-write-dicom-seg)) writes a `BINARY`
   DICOM SEG: one frame per segment and slice with data, from the per
   segment buffers (overlaps are kept), with `[segment number, position]`
   dimension indices and per frame derivation image references.
-- [RtStructFactory::toDicom]{@link RtStructFactory#toDicom} writes an
+- [RtStructFactory::toDicom]{@link RtStructFactory#toDicom} ([DWV-REQ-IO-05-004](/tutorials/user-stories#dwv-req-io-05-004-write-dicom-rtstruct)) writes an
   RTSTRUCT: the regions of each segment and slice are traced along the
   pixel edges (`bufferToPolygons` and `findHolePolygons`) and converted to
   patient coordinates. The contours go around the pixels so loading the
@@ -168,7 +168,7 @@ tags.
 `toDicom(image, segments, sourceImage, extraTags, options)` method that
 writes a
 [Surface Segmentation](https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_A.57.html)
-(there is no Surface Segmentation loading):
+([DWV-REQ-IO-05-006](/tutorials/user-stories#dwv-req-io-05-006-write-dicom-surface-segmentation); there is no Surface Segmentation loading):
 
 - each 26-connected component of a segment becomes one surface
   (`src/image/maskSurface.js`): a closed mesh created with marching cubes

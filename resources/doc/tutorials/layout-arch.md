@@ -23,9 +23,12 @@ You can then access the layer group object via the app `getLayerGroupByDivId` me
 
 A layer group can also have an optional `InfoLayer` (overlay text, see
 `src/gui/infoData.js`). The {@link StageController} owns the stage, it
-builds the layers at render time. The binders (`src/gui/binders.js`)
-synchronise zoom, pan, window/level... across linked layer groups, for
-example the axial, coronal and sagittal MPR views.
+builds the layers at render time.
+
+The binders (`src/gui/binders.js`) synchronise the window/level ([DWV-REQ-UI-04-001](/tutorials/user-stories#dwv-req-ui-04-001-views-windowlevel-synchronisation)),
+position ([DWV-REQ-UI-04-002](/tutorials/user-stories#dwv-req-ui-04-002-views-position-synchronisation)), zoom and pan ([DWV-REQ-UI-04-003](/tutorials/user-stories#dwv-req-ui-04-003-views-zoompan-synchronisation)),
+opacity ([DWV-REQ-UI-04-004](/tutorials/user-stories#dwv-req-ui-04-004-views-opacity-synchronisation))... across linked layer groups, for example the axial,
+coronal and sagittal MPR views.
 
 ![classes-layers-view](classes-layers-view.png)
 

@@ -19,17 +19,17 @@ selected with [App::setTool]{@link App#setTool} and configured with
 [App::setToolFeatures]{@link App#setToolFeatures} (`setFeatures` on the
 tool).
 
-| Tool | Acts on |
-| --- | --- |
-| {@link WindowLevel} | view window/level |
-| {@link Scroll} | view position (slice, frame) |
-| {@link ZoomAndPan} | layer group zoom and offset |
-| {@link Opacity} | layer opacity |
-| {@link Draw} | annotations: drawn shapes (see [annotations](/tutorials/annotations-arch)) |
-| {@link Floodfill} | annotations: ROI from a region grown on the image ([magic-wand-tool](https://github.com/Tamersoul/magic-wand-js)) |
-| {@link Livewire} | annotations: ROI from intelligent scissors (`Scissors`, `src/image/scissors.js`) |
-| {@link Brush} | masks: paints or erases segment voxels (see [segmentations](/tutorials/segmentation-arch)) |
-| {@link Filter} | image: threshold, sharpen or Sobel filter |
+| Tool | Acts on | User stories |
+| --- | --- | --- |
+| {@link WindowLevel} | view window/level | [DWV-REQ-UI-05-001](/tutorials/user-stories#dwv-req-ui-05-001-windowlevel-tool), [DWV-REQ-UI-05-002](/tutorials/user-stories#dwv-req-ui-05-002-windowlevel-presets) |
+| {@link Scroll} | view position (slice, frame) | [DWV-REQ-UI-05-003](/tutorials/user-stories#dwv-req-ui-05-003-slice-scroll-tool) |
+| {@link ZoomAndPan} | layer group zoom and offset | [DWV-REQ-UI-05-004](/tutorials/user-stories#dwv-req-ui-05-004-zoompan-tool) |
+| {@link Opacity} | layer opacity | [DWV-REQ-UI-05-005](/tutorials/user-stories#dwv-req-ui-05-005-opacity-tool) |
+| {@link Draw} | annotations: drawn shapes (see [annotations](/tutorials/annotations-arch)) | [DWV-REQ-UI-07-001](/tutorials/user-stories#dwv-req-ui-07-001-draw-arrow), [DWV-REQ-UI-07-002](/tutorials/user-stories#dwv-req-ui-07-002-draw-circle), [DWV-REQ-UI-07-003](/tutorials/user-stories#dwv-req-ui-07-003-draw-ellipse), [DWV-REQ-UI-07-004](/tutorials/user-stories#dwv-req-ui-07-004-draw-free-hand), [DWV-REQ-UI-07-005](/tutorials/user-stories#dwv-req-ui-07-005-draw-protractor), [DWV-REQ-UI-07-006](/tutorials/user-stories#dwv-req-ui-07-006-draw-rectangle), [DWV-REQ-UI-07-007](/tutorials/user-stories#dwv-req-ui-07-007-draw-ruler), [DWV-REQ-UI-07-008](/tutorials/user-stories#dwv-req-ui-07-008-draw-roi) |
+| {@link Floodfill} | annotations: ROI from a region grown on the image ([magic-wand-tool](https://github.com/Tamersoul/magic-wand-js)) | [DWV-REQ-UI-09-002](/tutorials/user-stories#dwv-req-ui-09-002-floodfill) |
+| {@link Livewire} | annotations: ROI from intelligent scissors (`Scissors`, `src/image/scissors.js`) | [DWV-REQ-UI-09-001](/tutorials/user-stories#dwv-req-ui-09-001-livewire) |
+| {@link Brush} | masks: paints or erases segment voxels (see [segmentations](/tutorials/segmentation-arch)) | - |
+| {@link Filter} | image: threshold, sharpen or Sobel filter | [DWV-REQ-UI-06-001](/tutorials/user-stories#dwv-req-ui-06-001-image-thresholding), [DWV-REQ-UI-06-002](/tutorials/user-stories#dwv-req-ui-06-002-image-contrast-enhancement), [DWV-REQ-UI-06-003](/tutorials/user-stories#dwv-req-ui-06-003-image-contour-extraction) |
 
 ### Pointer tools
 
@@ -85,7 +85,7 @@ Tools never mutate state directly: they create command objects
 `execute`, `undo`; the concrete commands also have `onExecute` and
 `onUndo` callbacks that fire their events):
 
-- annotations: `AddAnnotationCommand`, `RemoveAnnotationCommand`,
+- annotations: `AddAnnotationCommand`, `RemoveAnnotationCommand` ([DWV-REQ-UI-08-001](/tutorials/user-stories#dwv-req-ui-08-001-draw-delete)),
   `UpdateAnnotationCommand` (`drawCommands.js`),
 - masks: `DrawBrushCommand`, `DeleteSegmentCommand`,
   `ChangeSegmentColourCommand`,
@@ -93,6 +93,6 @@ Tools never mutate state directly: they create command objects
 
 The tool executes the command and pushes it through
 [UndoController::addToUndoStack]{@link UndoController#addToUndoStack}
-(adding does not execute it), so all edits can be undone and redone via the
+(adding does not execute it), so all edits can be undone and redone ([DWV-REQ-UI-08-002](/tutorials/user-stories#dwv-req-ui-08-002-draw-action-undoredo)) via the
 {@link UndoStack}. Adding a command discards the commands after the current
 stack index.

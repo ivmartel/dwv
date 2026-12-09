@@ -42,9 +42,11 @@ WADO-RS). Searching (QIDO-RS) or storing (STOW-RS) data is the job of the
 embedding application (see the `dev/pacs` demo for an example). There is no
 DIMSE networking.
 
-The input sources these loaders support (files, URLs, ZIP, DICOMDIR, page URL
-and manifest) are specified in the IO specification
-[input](/tutorials/io-spec#input) section.
+The input sources these loaders support are specified in the IO
+specification [input](/tutorials/io-spec#input) section: files ([DWV-REQ-IO-01-001](/tutorials/user-stories#dwv-req-io-01-001-load-dicom-files)),
+discrete URLs ([DWV-REQ-IO-02-001](/tutorials/user-stories#dwv-req-io-02-001-load-dicom-discrete-urls)), multipart URLs ([DWV-REQ-IO-02-002](/tutorials/user-stories#dwv-req-io-02-002-load-dicom-multipart-url)), ZIP files and
+URLs ([DWV-REQ-IO-01-002](/tutorials/user-stories#dwv-req-io-01-002-load-dicom-zip-file), [DWV-REQ-IO-02-003](/tutorials/user-stories#dwv-req-io-02-003-load-dicom-zip-url)), DICOMDIR ([DWV-REQ-IO-02-004](/tutorials/user-stories#dwv-req-io-02-004-load-dicomdir-url)), page
+URL ([DWV-REQ-IO-02-005](/tutorials/user-stories#dwv-req-io-02-005-window-location-url-scheme)) and manifest ([DWV-REQ-IO-02-006](/tutorials/user-stories#dwv-req-io-02-006-load-data-manifest-url)).
 
 The legacy JSON app state (`.json` inputs) is no longer loadable since v0.37,
 annotations are loaded and saved as DICOM SR.
@@ -68,24 +70,24 @@ Here are the events triggered during the complete load process (meaning the
 load of all the items). They all have a `loadid` and a `source` (string for
 an url, `File` for a file) in their detail:
 
-- `loadstart`: the load started,
-- `loadprogress`: the progress of the complete load (all items), with
+- `loadstart` ([DWV-REQ-IO-04-001](/tutorials/user-stories#dwv-req-io-04-001-dicom-load-start-event)): the load started,
+- `loadprogress` ([DWV-REQ-IO-04-002](/tutorials/user-stories#dwv-req-io-04-002-dicom-load-progress-event)): the progress of the complete load (all items), with
   `loaded` and `total`,
 - `loaddata`: a load item starts a new data, with its `dataid` and, for
   a derived data (SEG, RTSTRUCT, SR), the `refdataid` of the data it refers
   to if loaded; fired before the `loaditem` of that item,
-- `loaditem`: an item finished loading (an item can be a url, a file, a
+- `loaditem` ([DWV-REQ-IO-04-005](/tutorials/user-stories#dwv-req-io-04-005-dicom-load-item-event)): an item finished loading (an item can be a url, a file, a
   buffer or a frame of a multi-frame data), with the `dataid` of the data it
   was added to, its meta `data` and `isfirstitem`, true if it is the first
   item of this data,
-- `load`: all items were loaded successfully, with the `dataids` of the
+- `load` ([DWV-REQ-IO-04-006](/tutorials/user-stories#dwv-req-io-04-006-dicom-load-event)): all items were loaded successfully, with the `dataids` of the
   loaded data,
-- `error`: an error has occurred during load; for an error on a loaded
+- `error` ([DWV-REQ-IO-04-003](/tutorials/user-stories#dwv-req-io-04-003-dicom-load-error-event)): an error has occurred during load; for an error on a loaded
   item, the `dataid` of its data, which is removed: the next items of this
   data are ignored, the other data of the load are kept,
 - `timeout`: an url request timed out,
-- `abort`: the load process has been aborted,
-- `loadend`: the process has completed, whether successfully (after `load`)
+- `abort` ([DWV-REQ-IO-04-004](/tutorials/user-stories#dwv-req-io-04-004-dicom-load-abort-event)): the load process has been aborted,
+- `loadend` ([DWV-REQ-IO-04-007](/tutorials/user-stories#dwv-req-io-04-007-dicom-load-end-event)): the process has completed, whether successfully (after `load`)
   or unsuccessfully (after `abort` or `error`), with the `dataids` of the
   data that are still loaded.
 
@@ -126,10 +128,12 @@ VR `UN` and raw byte values; callers decode them as needed.
 
 The {@link DicomWriter} writes data back using per-tag writing rules.
 Its `setRemovePrivateTags(true)` drops all odd group tags (including inside
-sequences) and overrides the rules. What can be written (images, as is or
-anonymised, segmentations and annotations) is specified in the IO
+sequences) and overrides the rules. What can be written is specified in the IO
 specification [output](/tutorials/io-spec#output) and
-[DICOM output](/tutorials/io-spec#dicom-output) sections.
+[DICOM output](/tutorials/io-spec#dicom-output) sections: images, as
+is ([DWV-REQ-IO-05-001](/tutorials/user-stories#dwv-req-io-05-001-write-dicom-file)) or anonymised ([DWV-REQ-IO-05-002](/tutorials/user-stories#dwv-req-io-05-002-write-anonymised-dicom-file)), segmentations as
+SEG ([DWV-REQ-IO-05-003](/tutorials/user-stories#dwv-req-io-05-003-write-dicom-seg)), RTSTRUCT ([DWV-REQ-IO-05-004](/tutorials/user-stories#dwv-req-io-05-004-write-dicom-rtstruct)) or Surface
+Segmentation ([DWV-REQ-IO-05-006](/tutorials/user-stories#dwv-req-io-05-006-write-dicom-surface-segmentation)), and annotations as SR ([DWV-REQ-IO-05-005](/tutorials/user-stories#dwv-req-io-05-005-write-dicom-sr-annotations)).
 
 ## Pixel decompression
 
@@ -159,10 +163,10 @@ its content:
 - `ImageFactory`: builds an {@link Image} (pixel buffer and
   {@link Geometry}, rescale slope and intercept, SUV factor for PET,
   per-frame functional groups),
-- {@link MaskFactory}: builds a {@link MaskImage} from DICOM SEG,
-- {@link AnnotationGroupFactory}: parses DICOM SR into an
+- {@link MaskFactory} ([DWV-REQ-IO-06-001](/tutorials/user-stories#dwv-req-io-06-001-load-dicom-seg)): builds a {@link MaskImage} from DICOM SEG,
+- {@link AnnotationGroupFactory} ([DWV-REQ-IO-06-003](/tutorials/user-stories#dwv-req-io-06-003-load-dicom-sr-annotations)): parses DICOM SR into an
   {@link AnnotationGroup} (see [annotations](/tutorials/annotations-arch)),
-- {@link RtStructFactory}: rasterizes RTSTRUCT contours into a
+- {@link RtStructFactory} ([DWV-REQ-IO-06-002](/tutorials/user-stories#dwv-req-io-06-002-load-dicom-rtstruct)): rasterizes RTSTRUCT contours into a
   {@link MaskImage}.
 
 Images are built progressively: the first load item creates the `Image`,
@@ -176,7 +180,7 @@ is where the latter becomes the former.
 The DICOM content these factories support is specified in the IO
 specification [DICOM input](/tutorials/io-spec#dicom-input) section, and
 the access to the loaded image and meta data in its
-[loaded data](/tutorials/io-spec#loaded-data) section.
+[loaded data](/tutorials/io-spec#loaded-data) section ([DWV-REQ-IO-03-001](/tutorials/user-stories#dwv-req-io-03-001-dicom-data-load-output)).
 
 The exported `demoCreateImage`, `demoCreateMaskImage` and `demoCreateView`
 helpers are single file shortcuts for demos, not the application path.
@@ -199,4 +203,5 @@ completes) and the frames of a single multi-frame file
 factory). The candidate lists can be changed via the `custom` object, see
 [extensibility](/tutorials/architecture#extensibility). The user-facing
 behaviour is specified in the IO specification
-[multi-volume data](/tutorials/io-spec#multi-volume-data) section.
+[multi-volume data](/tutorials/io-spec#multi-volume-data)
+section ([DWV-REQ-IO-07-001](/tutorials/user-stories#dwv-req-io-07-001-load-dicom-multi-volume-data)).

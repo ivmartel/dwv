@@ -4,6 +4,8 @@
 `dwv` is a DICOM Web Viewer library. Its user stories (requirements) split the [specifications](/tutorials/specifications) into items with an identifier, so that tests can refer to them. Each group follows a part of a specification page.
 
 ## io-in
+Specification: [input](/tutorials/io-spec#input) (input/output specification).
+
 Definitions:
 - _HTML File_: represents file data typically obtained from the underlying file system. It is provided via an HTML input field with the 'file' type or via drag and drop (see W3C [FileAPI](https://www.w3.org/TR/FileAPI/)).
 - _URL_: the data is accessed via a URL which resolves to data published on the same server as the application or on one that allows Cross-Origin Resource Sharing (CORS). A _discrete_ URL is a URL that represents a single file or medium. A _multipart_ URL represents a document that's comprised of multiple component parts (see wikipedia [MIME#Multipart_messages](https://en.wikipedia.org/wiki/MIME#Multipart_messages)).
@@ -76,6 +78,8 @@ Only the first series of the first study of the first patient will be loaded.
 Once loaded, the user can programmatically access the loaded data: the image and its meta data. The meta data will follow the DICOM JSON model defined with the DICOM standard.
 
 ## io-events
+Specification: [load events](/tutorials/io-spec#load-events) (input/output specification).
+
 Events fired while loading data. A load ends with one of `load`, `error` or `abort`, always followed by `loadend`.
 
 ### DWV-REQ-IO-04-001 DICOM load start event
@@ -100,6 +104,8 @@ The user can listen to `load` events. The event is fired when all the DICOM file
 The user can listen to `loadend` events. The event is fired when a request has completed, whether successfully (after `load`) or unsuccessfully (after `abort` or `error`).
 
 ## io-out
+Specification: [output](/tutorials/io-spec#output) (input/output specification).
+
 Writing the loaded image and its meta data to a DICOM file, as is or anonymised.
 
 ### DWV-REQ-IO-05-001 Write DICOM file
@@ -109,6 +115,8 @@ The user can save image and meta data to a DICOM file.
 The user can save image and anonymised meta data to a DICOM file.
 
 ## io-dicom-out
+Specification: [DICOM output](/tutorials/io-spec#dicom-output) (input/output specification).
+
 Writing segmentations and annotations to DICOM files: SEG, RTSTRUCT, Surface Segmentation and SR.
 
 Note: for more details about which parts of the DICOM standard are supported, see the DICOM [conformance](../conformance/) page.
@@ -126,6 +134,8 @@ The user can save annotations as a DICOM Structured Report (SR) file following t
 The user can save a segmentation as a DICOM Surface Segmentation file. Each connected region of a segment is converted to a closed triangulated surface, in the patient coordinates of the image the segmentation was created on, and the file references that image. Each segment keeps its number, label and colour.
 
 ## io-dicom-in
+Specification: [DICOM input](/tutorials/io-spec#dicom-input) (input/output specification).
+
 Support of the loaded DICOM content, whatever its source: multi-volume data, segmentations and annotations.
 
 Note: for more details about which parts of the DICOM standard are supported, see the DICOM [conformance](../conformance/) page.
@@ -198,6 +208,8 @@ The user can decide to synchronise or not the zoom/pan between different views.
 The user can decide to synchronise or not the opacity between different views of the same data.
 
 ## ui-tools
+Specification: [view tools](/tutorials/tools-spec#view-tools), [filters](/tutorials/tools-spec#filters) (tools specification).
+
 Definitions:
 - _Tool_: an interaction mode that transforms user input (mouse, touch or keyboard) on a view into changes of the displayed data or of its annotations.
 
@@ -250,6 +262,8 @@ The user can filter the input image using a contrast enhancement filter.
 The user can filter the input image using a contour extraction filter.
 
 ## ui-draw
+Specification: [draw tools](/tutorials/tools-spec#draw-tools) (tools specification).
+
 Tools to draw annotations on a view: shapes with modifiable anchor points, their deletion and the undo/redo of the draw actions, and the guided drawing of regions of interest.
 
 ### DWV-REQ-UI-07-001 Draw arrow

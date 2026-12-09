@@ -27,12 +27,13 @@ dwv has two parallel models, both stored alongside regular pixel data in
   [segmentations](/tutorials/segmentation-arch).
 - **Annotations** (DICOM SR or drawing tools, stored in
   `DicomData.annotationGroup`): vector {@link Annotation}s grouped in an
-  {@link AnnotationGroup}, rendered by the {@link DrawLayer} using
+  {@link AnnotationGroup}, rendered ([DWV-REQ-UI-02-005](/tutorials/user-stories#dwv-req-ui-02-005-display-annotations)) by the {@link DrawLayer} using
   [Konva](https://konvajs.org/).
 
 ## DICOM SR
 
-Annotations are read from and written to DICOM SR by the
+Annotations are read from ([DWV-REQ-IO-06-003](/tutorials/user-stories#dwv-req-io-06-003-load-dicom-sr-annotations)) and written to ([DWV-REQ-IO-05-005](/tutorials/user-stories#dwv-req-io-05-005-write-dicom-sr-annotations))
+DICOM SR by the
 {@link AnnotationGroupFactory} (`create` and `toDicom`). The SR structure
 is based on the 'DICOM SR for communicating planar annotations' document
 from David A. Clunie

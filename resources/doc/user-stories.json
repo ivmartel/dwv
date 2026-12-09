@@ -3,23 +3,23 @@
   "groups": [
     {
       "name": "io-in",
-      "description": "Definitions:\n- _HTML File_: represents file data typically obtained from the underlying file system. It is provided via an HTML input field with the 'file' type or via drag and drop (see W3C [FileAPI](https://www.w3.org/TR/FileAPI/)).\n- _URL_: the data is accessed via a URL which resolves to data published on the same server as the application or on one that allows Cross-Origin Resource Sharing (CORS). A _discrete_ URL is a URL that represents a single file or medium. A _multipart_ URL represents a document that's comprised of multiple component parts (see wikipedia [MIME#Multipart_messages](https://en.wikipedia.org/wiki/MIME#Multipart_messages)).\n- _ZIP_: archive file format that supports lossless data compression. A ZIP file may contain one or more files or directories that may have been compressed (see wikipedia [ZIP](<https://en.wikipedia.org/wiki/ZIP_(file_format)>))."
+      "description": "Specification: [input](/tutorials/io-spec#input) (input/output specification).\n\nDefinitions:\n- _HTML File_: represents file data typically obtained from the underlying file system. It is provided via an HTML input field with the 'file' type or via drag and drop (see W3C [FileAPI](https://www.w3.org/TR/FileAPI/)).\n- _URL_: the data is accessed via a URL which resolves to data published on the same server as the application or on one that allows Cross-Origin Resource Sharing (CORS). A _discrete_ URL is a URL that represents a single file or medium. A _multipart_ URL represents a document that's comprised of multiple component parts (see wikipedia [MIME#Multipart_messages](https://en.wikipedia.org/wiki/MIME#Multipart_messages)).\n- _ZIP_: archive file format that supports lossless data compression. A ZIP file may contain one or more files or directories that may have been compressed (see wikipedia [ZIP](<https://en.wikipedia.org/wiki/ZIP_(file_format)>))."
     },
     {
       "name": "io-dicom-in",
-      "description": "Support of the loaded DICOM content, whatever its source: multi-volume data, segmentations and annotations.\n\nNote: for more details about which parts of the DICOM standard are supported, see the DICOM [conformance](../conformance/) page."
+      "description": "Specification: [DICOM input](/tutorials/io-spec#dicom-input) (input/output specification).\n\nSupport of the loaded DICOM content, whatever its source: multi-volume data, segmentations and annotations.\n\nNote: for more details about which parts of the DICOM standard are supported, see the DICOM [conformance](../conformance/) page."
     },
     {
       "name": "io-events",
-      "description": "Events fired while loading data. A load ends with one of `load`, `error` or `abort`, always followed by `loadend`."
+      "description": "Specification: [load events](/tutorials/io-spec#load-events) (input/output specification).\n\nEvents fired while loading data. A load ends with one of `load`, `error` or `abort`, always followed by `loadend`."
     },
     {
       "name": "io-out",
-      "description": "Writing the loaded image and its meta data to a DICOM file, as is or anonymised."
+      "description": "Specification: [output](/tutorials/io-spec#output) (input/output specification).\n\nWriting the loaded image and its meta data to a DICOM file, as is or anonymised."
     },
     {
       "name": "io-dicom-out",
-      "description": "Writing segmentations and annotations to DICOM files: SEG, RTSTRUCT, Surface Segmentation and SR.\n\nNote: for more details about which parts of the DICOM standard are supported, see the DICOM [conformance](../conformance/) page."
+      "description": "Specification: [DICOM output](/tutorials/io-spec#dicom-output) (input/output specification).\n\nWriting segmentations and annotations to DICOM files: SEG, RTSTRUCT, Surface Segmentation and SR.\n\nNote: for more details about which parts of the DICOM standard are supported, see the DICOM [conformance](../conformance/) page."
     },
     {
       "name": "ui",
@@ -35,11 +35,11 @@
     },
     {
       "name": "ui-tools",
-      "description": "Definitions:\n- _Tool_: an interaction mode that transforms user input (mouse, touch or keyboard) on a view into changes of the displayed data or of its annotations.\n\nTools to change the display of the image (window/level, position, zoom/pan, opacity) and to filter it."
+      "description": "Specification: [view tools](/tutorials/tools-spec#view-tools), [filters](/tutorials/tools-spec#filters) (tools specification).\n\nDefinitions:\n- _Tool_: an interaction mode that transforms user input (mouse, touch or keyboard) on a view into changes of the displayed data or of its annotations.\n\nTools to change the display of the image (window/level, position, zoom/pan, opacity) and to filter it."
     },
     {
       "name": "ui-draw",
-      "description": "Tools to draw annotations on a view: shapes with modifiable anchor points, their deletion and the undo/redo of the draw actions, and the guided drawing of regions of interest."
+      "description": "Specification: [draw tools](/tutorials/tools-spec#draw-tools) (tools specification).\n\nTools to draw annotations on a view: shapes with modifiable anchor points, their deletion and the undo/redo of the draw actions, and the guided drawing of regions of interest."
     }
   ],
   "requirements": [

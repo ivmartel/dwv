@@ -9,7 +9,7 @@ Summary:
 
 The view creation is triggered when calling the `app.render` method. It can also be triggered
 when the app receives a `loaditem` event if the application options contain a true `viewOnFirstLoadItem`.
-The process consists in taking an image slice and creating an HTML [canvas](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/canvas) that represents it.
+The process consists in taking an image slice and creating an HTML [canvas](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/canvas) that represents it ([DWV-REQ-UI-02-001](/tutorials/user-stories#dwv-req-ui-02-001-display-image)).
 
 The library will use a series of steps and LookUp Tables (LUT) to convert the file data into the
 canvas array data:
