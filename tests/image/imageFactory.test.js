@@ -615,4 +615,24 @@ describe('ImageFactory', () => {
     warnSpy.mockRestore();
   });
 
+  // 8 bits colour data with an odd number of bytes: the pixel data
+  // ends with a padding byte that the image must not keep
+  test('padded colour pixel data', () => {
+    const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {});
+    const config = structuredClone(syntheticData[2]);
+    config.tags.Rows = 5;
+    config.tags.Columns = 7;
+    const elements = getStructureElementsList(
+      config, '1.2.840.10008.1.2.1', singleSliceStructure)[0];
+    const values = getAnyPixelDataElement(elements).value;
+    assert.equal(values.length, 5 * 7 * 3, 'unpadded generated values');
+    const padded = new Uint8Array(values.length + 1);
+    padded.set(values);
+    const image = new ImageFactory().create(elements, padded, 1);
+    assert.deepEqual(
+      Array.from(image.getBuffer()), Array.from(values),
+      'buffer without the padding byte');
+    warnSpy.mockRestore();
+  });
+
 });
