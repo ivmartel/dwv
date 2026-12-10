@@ -1,6 +1,6 @@
 # Changelog
 
-## [v0.38.0-beta.4](https://github.com/ivmartel/dwv/releases/tag/v0.38.0-beta.4) - 07/12/2026
+## [v0.38.0-beta.5](https://github.com/ivmartel/dwv/releases/tag/v0.38.0-beta.5) - 10/12/2026
 
 ### Added
 
@@ -8,6 +8,7 @@
 - Switch to '2.25' UIDs [#2405](https://github.com/ivmartel/dwv/issues/2405)
 - Write DS Numeric Value with length <= 16 [#2395](https://github.com/ivmartel/dwv/issues/2395)
 - Standardise the DICOM SR (TID 1500) annotation output [#2394](https://github.com/ivmartel/dwv/issues/2394)
+- Handle mixed implicit/explicit item sequences [#1043](https://github.com/ivmartel/dwv/issues/1043)
 
 ### Fixed
 
