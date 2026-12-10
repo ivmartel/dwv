@@ -81,8 +81,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link MaskSegment} using simple DICOM data.
-   *
-   * @function module:tests/dicom~dicomSegmentClass
    */
   test('DICOM segment class', () => {
     const number0 = 0;
@@ -120,8 +118,6 @@ describe('dicom', () => {
   /**
    * Tests for {@link MaskSegment} anatomic region and property type
    *   modifier codes.
-   *
-   * @function module:tests/dicom~dicomSegmentAnatomicAndModifier
    */
   test('DICOM segment anatomic region and type modifier', () => {
     const categoryCode = new DicomCode('Morphologically Abnormal Structure');

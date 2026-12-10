@@ -163,8 +163,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Annotation} constructor defaults.
-   *
-   * @function module:tests/image~annotationConstructor
    */
   test('Annotation constructor sets unique non-empty ids and default values',
     () => {
@@ -185,8 +183,6 @@ describe('image', () => {
 
   /**
    * Tests that each Annotation instance receives unique ids.
-   *
-   * @function module:tests/image~annotationUniqueIds
    */
   test('Annotation instances have unique tracking ids', () => {
     const a = new Annotation();
@@ -201,8 +197,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Annotation} meta data add/get/list operations.
-   *
-   * @function module:tests/image~annotationMetaAddGet
    */
   test('Annotation addMetaItem / getMetaItem / getMetaConceptIds', () => {
     const ann = new Annotation();
@@ -233,8 +227,6 @@ describe('image', () => {
 
   /**
    * Tests that {@link Annotation#addMetaItem} warns when overwriting.
-   *
-   * @function module:tests/image~annotationMetaOverwrite
    */
   test('Annotation addMetaItem warns on duplicate concept id', () => {
     const warnSpy = vi.spyOn(loggerModule.logger, 'warn')
@@ -254,8 +246,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Annotation#removeMetaItem}.
-   *
-   * @function module:tests/image~annotationMetaRemove
    */
   test('Annotation removeMetaItem deletes an existing entry silently', () => {
     const ann = new Annotation();
@@ -277,8 +267,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Annotation#canView} initial state.
-   *
-   * @function module:tests/image~annotationCanView
    */
   test('Annotation canView returns false before init', () => {
     const ann = new Annotation();
@@ -291,8 +279,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Annotation#getText} with no quantification.
-   *
-   * @function module:tests/image~annotationGetTextPlain
    */
   test('Annotation getText returns plain textExpr when no quantification',
     () => {
@@ -303,8 +289,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Annotation#getText} with flag substitution.
-   *
-   * @function module:tests/image~annotationGetTextFlags
    */
   test('Annotation getText replaces {flags} from quantification', () => {
     const ann = new Annotation();
@@ -317,8 +301,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Annotation#getText} with empty textExpr.
-   *
-   * @function module:tests/image~annotationGetTextEmpty
    */
   test('Annotation getText returns empty string for default textExpr', () => {
     const ann = new Annotation();
@@ -331,8 +313,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Annotation#isCompatibleView} without planePoints.
-   *
-   * @function module:tests/image~annotationCompatibleViewNoPlane
    */
   test('Annotation isCompatibleView delegates to planeHelper ' +
     'when no planePoints',
@@ -353,8 +333,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Annotation#isCompatibleView} with planePoints set.
-   *
-   * @function module:tests/image~annotationCompatibleViewPlane
    */
   test('Annotation isCompatibleView compares cosines when planePoints set',
     () => {
@@ -394,8 +372,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Annotation#getOrientationName} without planePoints.
-   *
-   * @function module:tests/image~annotationOrientationUndefined
    */
   test('Annotation getOrientationName returns undefined without planePoints',
     () => {
@@ -406,8 +382,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Annotation#getOrientationName} with axial planePoints.
-   *
-   * @function module:tests/image~annotationOrientationAxial
    */
   test('Annotation getOrientationName returns a string when planePoints set',
     () => {
@@ -430,8 +404,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Annotation#init} setting annotation fields.
-   *
-   * @function module:tests/image~annotationInit
    */
   test('Annotation init sets referencedSopInstanceUID and enables canView',
     () => {
@@ -450,8 +422,6 @@ describe('image', () => {
   /**
    * Tests that {@link Annotation#init} sets the frame number of the
    * current image and the time index from the current position.
-   *
-   * @function module:tests/image~annotationInitFrameNumber
    */
   test('Annotation init sets the referencedFrameNumber', () => {
     for (const frameNumber of [1, 4, undefined]) {
@@ -470,8 +440,6 @@ describe('image', () => {
   /**
    * Tests that {@link Annotation#getCentroid} uses the volume id
    * of the referenced frame.
-   *
-   * @function module:tests/image~annotationCentroidVolumeId
    */
   test('Annotation getCentroid with volume ids', () => {
     // 2 slices, 3 volumes with ids 0, 500 and 1000
@@ -511,8 +479,6 @@ describe('image', () => {
   /**
    * Tests that an annotation on a multi-frame instance references
    * the frame, and keeps its slice: the frames share their UID.
-   *
-   * @function module:tests/image~annotationMultiFrame
    */
   test('Annotation on a multi-frame instance keeps its slice', () => {
     const spacing = new Spacing([1, 1, 1]);
@@ -582,8 +548,6 @@ describe('image', () => {
   /**
    * Tests the frame number and time index of read annotations on
    * 4D images: multi-frame, single frame and single UID.
-   *
-   * @function module:tests/image~annotationReadTimeIndex
    */
   test('Annotation read on a 4D image', () => {
     const spacing = new Spacing([1, 1, 1]);
@@ -697,8 +661,6 @@ describe('image', () => {
   /**
    * Tests the plane origin of an annotation on an image with a UID
    * repeated over slices (not DICOM conformant).
-   *
-   * @function module:tests/image~annotationRepeatedUid
    */
   test('Annotation on an image with a repeated UID', () => {
     const spacing = new Spacing([1, 1, 1]);
@@ -772,8 +734,6 @@ describe('image', () => {
 
   /**
    * Tests that a second {@link Annotation#init} call is a no-op.
-   *
-   * @function module:tests/image~annotationInitTwice
    */
   test('Annotation init is a no-op when called a second time', () => {
     const debugSpy = vi.spyOn(loggerModule.logger, 'debug')
@@ -792,8 +752,6 @@ describe('image', () => {
 
   /**
    * Tests that init stores planePoints for non-acquisition orientation.
-   *
-   * @function module:tests/image~annotationInitOriented
    */
   test('Annotation init stores planePoints for oblique orientation', () => {
     const ann = new Annotation();
@@ -811,8 +769,6 @@ describe('image', () => {
 
   /**
    * Tests that {@link Annotation#setViewController} warns on unknown UID.
-   *
-   * @function module:tests/image~annotationSetVcUnknownUid
    */
   test('Annotation setViewController warns when UID does not match', () => {
     const warnSpy = vi.spyOn(loggerModule.logger, 'warn')
@@ -830,8 +786,6 @@ describe('image', () => {
   /**
    * Tests that {@link Annotation#setViewController} is rejected for
    * incompatible views.
-   *
-   * @function module:tests/image~annotationSetVcIncompatible
    */
   test('Annotation setViewController is ignored for incompatible view', () => {
     const ann = new Annotation();
@@ -859,8 +813,6 @@ describe('image', () => {
   /**
    * Tests that {@link Annotation#setViewController} succeeds for
    * a compatible view.
-   *
-   * @function module:tests/image~annotationSetVcCompatible
    */
   test('Annotation setViewController enables canView for compatible view',
     () => {
@@ -879,8 +831,6 @@ describe('image', () => {
   /**
    * Tests that {@link Annotation#setViewController} replaces legacy
    * plane cosines.
-   *
-   * @function module:tests/image~annotationSetVcLegacyCosines
    */
   test('Annotation setViewController replaces legacy plane cosines',
     () => {
@@ -915,8 +865,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Annotation#setTextExpr} without a view controller.
-   *
-   * @function module:tests/image~annotationSetTextNoVc
    */
   test('Annotation setTextExpr warns when no view controller is set', () => {
     const warnSpy = vi.spyOn(loggerModule.logger, 'warn')
@@ -930,8 +878,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Annotation#setTextExpr} using modality-specific text.
-   *
-   * @function module:tests/image~annotationSetTextModality
    */
   test('Annotation setTextExpr uses modality-specific text when available',
     () => {
@@ -946,8 +892,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Annotation#setTextExpr} falling back to '*'.
-   *
-   * @function module:tests/image~annotationSetTextFallback
    */
   test('Annotation setTextExpr falls back to "*" key for unknown modality',
     () => {
@@ -966,8 +910,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Annotation#getFactory} when no mathShape is set.
-   *
-   * @function module:tests/image~annotationGetFactoryNoShape
    */
   test('Annotation getFactory returns undefined when mathShape is not set',
     () => {
@@ -979,8 +921,6 @@ describe('image', () => {
   /**
    * Tests for {@link Annotation#getFactory} when no factory supports
    * the given shape.
-   *
-   * @function module:tests/image~annotationGetFactoryNoMatch
    */
   test('Annotation getFactory warns and returns undefined ' +
     'for unsupported shape',

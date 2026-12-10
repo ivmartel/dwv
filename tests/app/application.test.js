@@ -27,8 +27,6 @@ describe('app', () => {
 
   /**
    * Tests for {@link App} load with a data creation error.
-   *
-   * @function module:tests/app~appLoadDataCreationError
    */
   test('App load ignores the items of a data with an error', () => {
     // image creation fails, as for an unsupported geometry
@@ -139,8 +137,6 @@ describe('app', () => {
 
   /**
    * Tests for {@link App} load of several data in one call.
-   *
-   * @function module:tests/app~appLoadGroupsData
    */
   test('App load creates one data per series and object', async () => {
     const app = new App();

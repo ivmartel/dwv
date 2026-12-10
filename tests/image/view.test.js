@@ -17,8 +17,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link View} listeners.
-   *
-   * @function module:tests/image~viewWlchangeEvent
    */
   test('View wlchange event - #DWV-REQ-UI-03-001 Window/level change event',
     () => {
@@ -59,8 +57,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link View} getImage meta.
-   *
-   * @function module:tests/image~playbackMilliseconds
    */
   test('Playback milliseconds', () => {
     // create an image
@@ -101,8 +97,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link View} generateImageData MONO.
-   *
-   * @function module:tests/image~generateDataMono
    */
   test('Generate data MONO - #DWV-REQ-UI-02-001 Display image',
     () => {
@@ -153,8 +147,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link View} generateImageData MONO with RSI.
-   *
-   * @function module:tests/image~generateDataMonoWithRsi
    */
   test('Generate data MONO with RSI - #DWV-REQ-UI-02-001 Display image',
     () => {
@@ -207,8 +199,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link View} generateImageData MONO with float data.
-   *
-   * @function module:tests/image~generateDataMonoFloat
    */
   test('Generate data MONO float - #DWV-REQ-UI-02-001 Display image',
     () => {
@@ -265,8 +255,6 @@ describe('image', () => {
   /**
    * Tests for {@link View} generateImageData MONO with 32 bits
    *   integer data.
-   *
-   * @function module:tests/image~generateDataMonoInt32
    */
   test('Generate data MONO int32 - #DWV-REQ-UI-02-001 Display image',
     () => {
@@ -324,8 +312,6 @@ describe('image', () => {
   /**
    * Tests for {@link View} generateImageData MONO with integer data
    *   and no bits stored.
-   *
-   * @function module:tests/image~generateDataMonoNoBitsStored
    */
   test('Generate data MONO no bits stored - #DWV-REQ-UI-02-001 Display image',
     () => {
@@ -392,8 +378,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link View} generateImageData RGB.
-   *
-   * @function module:tests/image~generateDataRgb
    */
   test('Generate data RGB - #DWV-REQ-UI-02-001 Display image',
     () => {
@@ -484,8 +468,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link View} generateImageData timing.
-   *
-   * @function module:tests/image~generateDataTiming
    */
   test('Generate data timing - #DWV-REQ-UI-02-001 Display image',
     () => {
@@ -538,8 +520,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link View} initial index.
-   *
-   * @function module:tests/image~viewInitialIndex
    */
   test('View initial index', () => {
     const imgSpacing = new Spacing([1, 1, 1]);

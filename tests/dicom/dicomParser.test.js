@@ -42,8 +42,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getImplementationClassUID}.
-   *
-   * @function module:tests/dicom~getimplementationclassuid
    */
   test('getImplementationClassUID', () => {
     // check UI
@@ -73,8 +71,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link compareVersions}.
-   *
-   * @function module:tests/dicom~compareversions
    */
   test('compareVersions', () => {
     const versions00 = '0.0.0';
@@ -125,8 +121,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link isVersionInBounds}.
-   *
-   * @function module:tests/dicom~isversioninbounds
    */
   test('isVersionInBounds', () => {
     assert.ok(
@@ -146,8 +140,6 @@ describe('dicom', () => {
   /**
    * Tests for {@link DicomParser} using simple DICOM data.
    * Using remote file for CI integration.
-   *
-   * @function module:tests/dicom~simpleDicomParsing
    */
   test('Simple DICOM parsing - #DWV-REQ-IO-01-001 Load DICOM file(s)',
     () => {
@@ -203,8 +195,6 @@ describe('dicom', () => {
   /**
    * Tests for {@link DicomParser} using simple DICOM data.
    * Using remote file for CI integration.
-   *
-   * @function module:tests/dicom~simpleDicomParsingUntilTag
    */
   test('Simple DICOM parsing until tag',
     () => {
@@ -268,8 +258,6 @@ describe('dicom', () => {
   /**
    * Tests for {@link DicomParser} using sequence test DICOM data.
    * Using remote file for CI integration.
-   *
-   * @function module:tests/dicom~dicomSequenceParsing
    */
   test('DICOM sequence parsing - #DWV-REQ-IO-01-001 Load DICOM file(s)',
     () => {
@@ -405,8 +393,6 @@ describe('dicom', () => {
   /**
    * Tests for SpecificCharacterSet ISO 2022 IR 149 (Korean) with
    * code extensions.
-   *
-   * @function module:tests/dicom~charSetCodeExtensions
    */
   test('SpecificCharacterSet ISO 2022 IR 149 with code extensions', () => {
     const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {});
@@ -499,8 +485,6 @@ describe('dicom', () => {
    * Tests for {@link DicomParser} with sequences mixing explicit and
    *   undefined length items.
    * Ref: [Sequence delimitation]{@link https://dicom.nema.org/medical/dicom/2024a/output/chtml/part05/sect_7.5.2.html}.
-   *
-   * @function module:tests/dicom~mixedLengthSequenceItems
    */
   test('DICOM sequence parsing with mixed length items', () => {
     const uids = ['1.2.3.1', '1.2.3.22', '1.2.3.333', '1.2.3.4444'];
@@ -545,8 +529,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link cleanString}.
-   *
-   * @function module:tests/dicom~cleanstring
    */
   test('cleanString', () => {
     // undefined
@@ -606,8 +588,6 @@ describe('dicom', () => {
   /**
    * Tests for {@link DicomParser} using DICOMDIR data.
    * Using remote file for CI integration.
-   *
-   * @function module:tests/dicom~dicomdirParsing
    */
   test('DICOMDIR parsing - #DWV-REQ-IO-02-004 Load DICOMDIR URL',
     () => {
@@ -701,8 +681,6 @@ describe('dicom', () => {
 
   /**
    * Tests for 32 bits integer pixel data parsing.
-   *
-   * @function module:tests/dicom~integer32PixelData
    */
   test('32 bits integer pixel data parsing', () => {
     // unsigned: values above 16 bits
@@ -732,8 +710,6 @@ describe('dicom', () => {
 
   /**
    * Tests for float pixel data parsing.
-   *
-   * @function module:tests/dicom~floatPixelData
    */
   test('Float pixel data parsing', () => {
     const values = new Float32Array([-1.5, 0, 0.25, 1234.5]);
@@ -750,8 +726,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getTypedArrayLike}.
-   *
-   * @function module:tests/dicom~getTypedArrayLike
    */
   test('getTypedArrayLike', () => {
     const arrays = [
@@ -775,8 +749,6 @@ describe('dicom', () => {
   /**
    * Tests for {@link getTransferSyntaxName} and
    *   {@link getSyntaxDecompressionName}.
-   *
-   * @function module:tests/dicom~transferSyntax
    */
   test('transferSyntax', () => {
     // known syntax
@@ -805,8 +777,6 @@ describe('dicom', () => {
 
   /**
    * Tests for the dictionary edition.
-   *
-   * @function module:tests/dicom~dictionary
    */
   test('dictionary', () => {
     // FrameType (0008,9007) VM is 4-5 since 2024a

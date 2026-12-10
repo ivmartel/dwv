@@ -36,8 +36,6 @@ describe('gui', () => {
 
   /**
    * Tests for {@link canCreateCanvas}.
-   *
-   * @function module:tests/gui~cancreatecanvas
    */
   test('canCreateCanvas', () => {
     assert.equal(canCreateCanvas(1, 1, document), true,
@@ -70,8 +68,6 @@ describe('gui', () => {
 
   /**
    * Tests for {@link CanvasSizeChecker}.
-   *
-   * @function module:tests/gui~canvassizechecker
    */
   test('CanvasSizeChecker', () => {
     const checker = new CanvasSizeChecker();

@@ -74,8 +74,6 @@ describe('app', () => {
 
   /**
    * Tests for {@link DataController}.
-   *
-   * @function module:tests/app~datacontrollerClass
    */
   test('DataController class', () => {
     const dc0 = new DataController();
@@ -127,8 +125,6 @@ describe('app', () => {
   /**
    * Tests for {@link DataController} with multi-frame multi-volume
    * files.
-   *
-   * @function module:tests/app~datacontrollerMultiFrameMultiVolume
    */
   test('DataController builds multi-frame files with shared origins', () => {
     // 3 files, each one volume of 2 frames at the same positions with
@@ -191,8 +187,6 @@ describe('app', () => {
   /**
    * Tests for {@link DataController} with multi-frame files that
    * each contain multiple volumes.
-   *
-   * @function module:tests/app~datacontrollerMultiFrameMultiVolumePerFile
    */
   test(
     'DataController builds multi-frame files with multiple volumes - ' +
@@ -273,8 +267,6 @@ describe('app', () => {
 
   /**
    * Tests for {@link DicomSliceDataList#buildData}.
-   *
-   * @function module:tests/app~dicomSliceDataListBuildData
    */
   test(
     'DicomSliceDataList buildData guesses volume id tag - ' +
@@ -527,8 +519,6 @@ describe('app', () => {
 
   /**
    * Tests for {@link getDataGroupKey}.
-   *
-   * @function module:tests/app~getDataGroupKey
    */
   test('getDataGroupKey', () => {
     const image0 = makeObjectMeta({
@@ -582,8 +572,6 @@ describe('app', () => {
 
   /**
    * Tests for {@link DataController} load items.
-   *
-   * @function module:tests/app~dataControllerLoadItems
    */
   test('DataController addLoadItem groups the items of a load', () => {
     const controller = new DataController();

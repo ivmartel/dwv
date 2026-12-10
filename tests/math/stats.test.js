@@ -13,8 +13,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link getBasicStats}.
-   *
-   * @function module:tests/math~getbasicstats
    */
   test('getBasicStats', () => {
     const arr0 = [1, 2, 3, 4, 5];
@@ -59,8 +57,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link getFullStats}.
-   *
-   * @function module:tests/math~getfullstats
    */
   test('getFullStats', () => {
     const arr0 = [15, 20, 35, 40, 50];
@@ -99,8 +95,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link guid}.
-   *
-   * @function module:tests/math~guid
    */
   test('GUID', () => {
     const id0 = guid();

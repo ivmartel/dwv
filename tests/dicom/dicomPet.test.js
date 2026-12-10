@@ -36,8 +36,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getSuvFactor} without corrected image.
-     *
-     * @function module:tests/dicom~getsuvfactorNoCorrected
      */
     test('no corrected', () => {
       const deSeriesDate = new DataElement('DA');
@@ -60,8 +58,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getSuvFactor} without decay correction.
-     *
-     * @function module:tests/dicom~getsuvfactorNoDecay
      */
     test('no decay', () => {
       const deCorrectImage = new DataElement('CS');
@@ -88,8 +84,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getSuvFactor} without Units.
-     *
-     * @function module:tests/dicom~getsuvfactorNoUnits
      */
     test('no units', () => {
       const deCorrectImage = new DataElement('CS');
@@ -120,8 +114,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getSuvFactor} without PatientWeight.
-     *
-     * @function module:tests/dicom~getsuvfactorNoWeight
      */
     test('no weight', () => {
       const deCorrectImage = new DataElement('CS');
@@ -157,8 +149,6 @@ describe('dicom', () => {
     /**
      * Tests for {@link getSuvFactor} without
      * RadiopharmaceuticalInformationSequence.
-     *
-     * @function module:tests/dicom~getsuvfactorNoRadio
      */
     test('no radio', () => {
       const deCorrectImage = new DataElement('CS');
@@ -198,8 +188,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getSuvFactor} without RadionuclideTotalDose.
-     *
-     * @function module:tests/dicom~getsuvfactorNoTotalDose
      */
     test('no total dose', () => {
       const deCorrectImage = new DataElement('CS');
@@ -242,8 +230,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getSuvFactor} without RadionuclideHalfLife.
-     *
-     * @function module:tests/dicom~getsuvfactorNoHalfLife
      */
     test('no half life', () => {
       const deCorrectImage = new DataElement('CS');
@@ -291,8 +277,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getSuvFactor}.
-     *
-     * @function module:tests/dicom~getsuvfactorGoodInput
      */
     test('good input', () => {
       const deCorrectImage = new DataElement('CS');
@@ -345,8 +329,6 @@ describe('dicom', () => {
     /**
      * Tests for {@link getSuvFactor} with
      * RadiopharmaceuticalStartDateTime.
-     *
-     * @function module:tests/dicom~getsuvfactorRadioStartDate
      */
     test('radio start date', () => {
       const deCorrectImage = new DataElement('CS');
@@ -403,8 +385,6 @@ describe('dicom', () => {
     /**
      * Tests for {@link getSuvFactor} with invalid
      * PatientWeight.
-     *
-     * @function module:tests/dicom~getsuvfactorInvalidWeight
      */
     test('invalid weight', () => {
       const deCorrectImage = new DataElement('CS');
@@ -443,8 +423,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getSuvFactor} correct.
-     *
-     * @function module:tests/dicom~getsuvfactorCorrect
      */
     test('correct', () => {
       const deCorrectImage = new DataElement('CS');

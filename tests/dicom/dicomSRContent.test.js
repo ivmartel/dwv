@@ -28,8 +28,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getContentTemplate} undefined.
-   *
-   * @function module:tests/dicom~getcontenttemplate
    */
   test('getContentTemplate', () => {
     const mapping = new DataElement('CS');
@@ -53,8 +51,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link DicomSRContent} toString and hasHeader.
-   *
-   * @function module:tests/dicom~dicomsrcontentTostringHasheader
    */
   test('DicomSRContent toString hasHeader', () => {
     const content = new DicomSRContent(ValueTypes.text);
@@ -102,8 +98,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link isEqualContentItem}.
-   *
-   * @function module:tests/dicom~isequalcontentitem
    */
   test('isEqualContentItem', () => {
     const a = {x: 1, y: 2};
@@ -115,8 +109,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getSRContent}.
-   *
-   * @function module:tests/dicom~getsrcontent
    */
   test('getSRContent', () => {
     const vt = new DataElement('CS');
@@ -162,8 +154,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getDicomSRContentItem}.
-   *
-   * @function module:tests/dicom~getdicomsrcontentitem
    */
   test('getDicomSRContentItem', () => {
     const content = getSRContentFromValue(
@@ -181,8 +171,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getSRContent} with code value type.
-   *
-   * @function module:tests/dicom~getsrcontentCode
    */
   test('getSRContent CODE', () => {
     const vt = new DataElement('CS');

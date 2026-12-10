@@ -32,8 +32,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link isEqualRgb}.
-   *
-   * @function module:tests/utils~isequalrgb
    */
   test('isEqualRgb', () => {
     const rgb00 = {r: 0, g: 0, b: 0};
@@ -63,8 +61,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link ybrToRgb}.
-   *
-   * @function module:tests/utils~ybrtorgb
    */
   test('ybrToRgb', () => {
     const rgb00 = ybrToRgb(0, 0, 0);
@@ -85,8 +81,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link hexToRgb}.
-   *
-   * @function module:tests/utils~hextorgb
    */
   test('hexToRgb', () => {
     const hex00 = '#000000';
@@ -120,8 +114,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link isDarkColour}.
-   *
-   * @function module:tests/utils~isdarkcolour
    */
   test('isDarkColour', () => {
     const test00 = isDarkColour('#000000');
@@ -144,8 +136,6 @@ describe('utils', () => {
    * Tests for {@link cielabToCiexyz}.
    *
    * Ref: {@link https://www.easyrgb.com/en/convert.php}.
-   *
-   * @function module:tests/utils~cielabToCiexyz
    */
   test('cielab to ciexyz', () => {
     const lab00 = {l: 0, a: 0, b: 0};
@@ -165,8 +155,6 @@ describe('utils', () => {
    * Tests for {@link ciexyzToCielab}.
    *
    * Ref: {@link https://www.easyrgb.com/en/convert.php}.
-   *
-   * @function module:tests/utils~ciexyzToCielab
    */
   test('ciexyz to cielab', () => {
     const xyz00 = {x: 0, y: 0, z: 0};
@@ -186,8 +174,6 @@ describe('utils', () => {
    * Tests for {@link ciexyzToSrgb}.
    *
    * Ref: {@link https://www.easyrgb.com/en/convert.php}.
-   *
-   * @function module:tests/utils~ciexyzToSrgb
    */
   test('ciexyz to srgb', () => {
     const xyz00 = {x: 0, y: 0, z: 0};
@@ -207,8 +193,6 @@ describe('utils', () => {
    * Tests for {@link srgbToCiexyz}.
    *
    * Ref: {@link https://www.easyrgb.com/en/convert.php}.
-   *
-   * @function module:tests/utils~srgbToCiexyz
    */
   test('srgb to ciexyz', () => {
     const rgb00 = {r: 0, g: 0, b: 0};
@@ -229,8 +213,6 @@ describe('utils', () => {
    * Tests for {@link cielabToSrgb}.
    *
    * Ref: {@link https://www.easyrgb.com/en/convert.php}.
-   *
-   * @function module:tests/utils~cielabToRgb
    */
   test('cielab to rgb', () => {
     const lab00 = {l: 0, a: 0, b: 0};
@@ -250,8 +232,6 @@ describe('utils', () => {
    * Tests for {@link srgbToCielab}.
    *
    * Ref: {@link https://www.easyrgb.com/en/convert.php}.
-   *
-   * @function module:tests/utils~srgbToCielab
    */
   test('srgb to cielab', () => {
     const rgb00 = {r: 0, g: 0, b: 0};

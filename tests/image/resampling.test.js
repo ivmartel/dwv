@@ -20,8 +20,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link ResamplingFilter}.
-   *
-   * @function module:tests/image~resamplingfilterClass
    */
   test('ResamplingFilter class', () => {
     /* eslint-disable @stylistic/js/list-style */
@@ -402,8 +400,6 @@ describe('image', () => {
   /**
    * Tests that {@link generateWorkerMessages} passes a view on each frame
    * data for 4D data.
-   *
-   * @function module:tests/image~generateWorkerMessages4D
    */
   test('generateWorkerMessages passes frame views for 4D data', () => {
     const {geometry, buffer} = get4DTestData();
@@ -428,8 +424,6 @@ describe('image', () => {
   /**
    * Tests that the resampling task start message holds a compact copy of
    * the frame data and transfers it.
-   *
-   * @function module:tests/image~resamplingTaskStartMessage
    */
   test('ResamplingThread task posts a compact transferred copy', () => {
     const addSpy = vi.spyOn(ThreadPool.prototype, 'addWorkerTask')

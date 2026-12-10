@@ -11,8 +11,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link WindowLut}.
-   *
-   * @function module:tests/image~windowLutClass
    */
   test('WindowLut class', () => {
     const idRsi = new RescaleSlopeAndIntercept(1, 0);

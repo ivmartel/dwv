@@ -17,8 +17,6 @@ describe('dicom', () => {
   /**
    * Tests for {@link dcmdump} using simple DICOM data.
    * Using remote file for CI integration.
-   *
-   * @function module:tests/dicom~dump
    */
   test('dump', () => {
 
@@ -77,8 +75,6 @@ describe('dicom', () => {
    * Tests for {@link dcmdump} using DICOM data with sequences:
    * explicit and undefined length sequences and items, nested sequences.
    * The expected dump matches the DCMTK one (apart from its UID names).
-   *
-   * @function module:tests/dicom~dumpSequence
    */
   test('dump sequence', () => {
     const dicomParser = new DicomParser();
@@ -188,8 +184,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link dcmdump} using encapsulated pixel data.
-   *
-   * @function module:tests/dicom~dumpPixelSequence
    */
   test('dump pixel sequence', () => {
     const dicomParser = new DicomParser();
@@ -213,8 +207,6 @@ describe('dicom', () => {
 
   /**
    * Tests that {@link dcmdump} does not modify its input.
-   *
-   * @function module:tests/dicom~dumpNoChange
    */
   test('dump does not change input', () => {
     const dicomParser = new DicomParser();

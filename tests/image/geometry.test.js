@@ -21,8 +21,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Geometry}.
-   *
-   * @function module:tests/image~geometryClass
    */
   test('Geometry class', () => {
     // case #0: simple, index and points are equal
@@ -108,8 +106,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Geometry#isSimilar}.
-   *
-   * @function module:tests/image~geometryIsSimilar
    */
   test('Geometry isSimilar', () => {
     const size = new Size([3, 3, 2]);
@@ -168,8 +164,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Geometry#intersects}.
-   *
-   * @function module:tests/image~geometryIntersects
    */
   test('Geometry intersects', () => {
     const spacing = new Spacing([1, 1, 1]);
@@ -228,8 +222,6 @@ describe('image', () => {
    * slice for an irregularly spaced grid, instead of naively
    * extrapolating from origin #0 with a single rounded spacing value
    * (which gives an out-of-range index for this data).
-   *
-   * @function module:tests/image~geometryWorldToIndexIrregularSpacing
    */
   test('Geometry worldToIndex resolves the correct slice for ' +
     'irregular spacing', () => {
@@ -257,8 +249,6 @@ describe('image', () => {
    * arithmetic result (and so stays correctly out of range) for a
    * position that isn't actually close to any real origin, instead of
    * spuriously snapping to whichever origin happens to be closest.
-   *
-   * @function module:tests/image~geometryWorldToIndexOutOfRange
    */
   test('Geometry worldToIndex falls back to arithmetic for ' +
     'out-of-range positions', () => {
@@ -295,8 +285,6 @@ describe('image', () => {
    * to fall back on gets this systematically wrong for this data
    * (verified separately: it returned [0,0,-1]..[0,0,-11] for slices
    * 1..10, not merely off-by-one)..
-   *
-   * @function module:tests/image~geometryWorldToIndexGantryTilt
    */
   test('Geometry worldToIndex and getSliceIndex resolve the correct ' +
     'slice for a real gantry-tilted geometry', () => {
@@ -384,8 +372,6 @@ describe('image', () => {
    * orientation, which used to land just under the exact slice
    * boundary and get floored down one slice too far, right back into
    * the mask's valid range.
-   *
-   * @function module:tests/image~geometryWorldToIndexNoBoundaryDuplicate
    */
   test('Geometry worldToIndex does not duplicate the mask\'s last ' +
     'slice at the reference slice just past it', () => {
@@ -455,8 +441,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Geometry#getSliceIndex}.
-   *
-   * @function module:tests/image~geometryGetSliceIndex
    */
   test('Geometry getSliceIndex', () => {
     // irregular Z spacing on purpose: getSliceIndex must not assume
@@ -508,8 +492,6 @@ describe('image', () => {
 
   /**
    * Test {@link Geometry#getSliceIndex} with the optional time argument.
-   *
-   * @function module:tests/image~geometryGetSliceIndexTime
    */
   test('Geometry getSliceIndex with time', () => {
     const size = new Size([1, 1, 1]);
@@ -536,8 +518,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Geometry#checkTimeOrigins}.
-   *
-   * @function module:tests/image~geometryCheckTimeOrigins
    */
   test('Geometry checkTimeOrigins', () => {
     const size = new Size([1, 1, 1]);
@@ -605,8 +585,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Geometry} times that are not positive integers.
-   *
-   * @function module:tests/image~geometryNonIntegerTimes
    */
   test('Geometry non integer times', () => {
     const info = {source: 'EchoTime', tagKey: '00180081'};
@@ -651,8 +629,6 @@ describe('image', () => {
   /**
    * Tests for {@link Geometry#indexToWorld} and
    * {@link Geometry#worldToIndex} with volume ids.
-   *
-   * @function module:tests/image~geometryVolumeIdPosition
    */
   test('Geometry volume id position', () => {
     const info = {source: 'DiffusionBValue'};
@@ -721,8 +697,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Geometry} volume ids with large values.
-   *
-   * @function module:tests/image~geometryLargeVolumeIds
    */
   test('Geometry large volume ids', () => {
     // acquisition times with date (seconds), volumes 60s apart
@@ -752,8 +726,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Geometry#canSyncVolume}.
-   *
-   * @function module:tests/image~geometryCanSyncVolume
    */
   test('Geometry canSyncVolume', () => {
     const info = {source: 'TemporalPositionIdentifier', tagKey: '00200100'};
@@ -780,8 +752,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Geometry} time checks and volume ids updates.
-   *
-   * @function module:tests/image~geometryTimeUpdates
    */
   test('Geometry time checks and updates', () => {
     const origin = new Point3D(0, 0, 0);
@@ -819,8 +789,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Geometry#setVolumeValues}.
-   *
-   * @function module:tests/image~geometrySetVolumeValues
    */
   test('Geometry setVolumeValues', () => {
     const info = {source: 'TemporalPositionIdentifier'};
@@ -854,8 +822,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Geometry#sortOrigins}.
-   *
-   * @function module:tests/image~geometrySortOrigins
    */
   test('Geometry sortOrigins', () => {
     const size = new Size([1, 1, 1]);
@@ -876,8 +842,6 @@ describe('image', () => {
   /**
    * Test that {@link Geometry#sortOrigins} sorts along the
    * orientation's normal, not raw world Z, for a tilted geometry.
-   *
-   * @function module:tests/image~geometrySortOriginsTilted
    */
   test('Geometry sortOrigins orders origins along a tilted normal', () => {
     const cosines = [1.0, -0.0, 0.0, -0.0, 0.98687, 0.16151];
@@ -921,8 +885,6 @@ describe('image', () => {
   /**
    * Test that {@link Geometry#canAppendSlice} tolerates orientation
    * rounding differences between slices of the same series.
-   *
-   * @function module:tests/image~geometryCanAppendSlice
    */
   test('Geometry canAppendSlice orientation tolerance', () => {
     const size = new Size([64, 64, 1]);

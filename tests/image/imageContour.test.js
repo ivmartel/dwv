@@ -11,8 +11,6 @@ describe('ImageContour', () => {
 
   /**
    * Tests for {@link ImageContour} getDistance.
-   *
-   * @function module:tests/image~imageContourGetdistance
    */
   test('ImageContour getDistance', () => {
 

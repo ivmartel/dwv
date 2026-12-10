@@ -16,8 +16,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link capitaliseFirstLetter}.
-   *
-   * @function module:tests/utils~capitalisefirstletter
    */
   test('CapitaliseFirstLetter', () => {
     // undefined
@@ -47,8 +45,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link startsWith}.
-   *
-   * @function module:tests/utils~startswith
    */
   test('StartsWith', () => {
     // undefined
@@ -102,8 +98,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link endsWith}.
-   *
-   * @function module:tests/utils~endswith
    */
   test('EndsWith', () => {
     // undefined
@@ -145,8 +139,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link getFlags}.
-   *
-   * @function module:tests/utils~getflags
    */
   test('getFlags', () => {
     // empty
@@ -189,8 +181,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link replaceFlags}.
-   *
-   * @function module:tests/utils~replaceflags
    */
   test('ReplaceFlags', () => {
     // empty/null
@@ -243,8 +233,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link getFileExtension}.
-   *
-   * @function module:tests/utils~getfileextension
    */
   test('getFileExtension', () => {
     // undefined

@@ -37,8 +37,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link utils.logger}.
-   *
-   * @function module:tests/utils~logging
    */
   test('logging', () => {
     // default console log level is WARN

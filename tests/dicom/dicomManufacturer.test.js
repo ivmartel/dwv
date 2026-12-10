@@ -23,8 +23,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getManufacturer}.
-     *
-     * @function module:tests/dicom~getmanufacturerGoodInput
      */
     test('good input', () => {
       const de = new DataElement('LO');
@@ -40,8 +38,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getManufacturer} returns first.
-     *
-     * @function module:tests/dicom~getmanufacturerReturnsFirst
      */
     test('returns first', () => {
       const de = new DataElement('LO');
@@ -57,8 +53,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getManufacturer} with no tag.
-     *
-     * @function module:tests/dicom~getmanufacturerNoTag
      */
     test('no tag', () => {
       const elements = {};
@@ -68,8 +62,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getManufacturer} with no value.
-     *
-     * @function module:tests/dicom~getmanufacturerNoValue
      */
     test('no value', () => {
       const de = new DataElement('LO');
@@ -85,8 +77,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getManufacturer} with undefined value.
-     *
-     * @function module:tests/dicom~getmanufacturerUndefinedValue
      */
     test('undefined value', () => {
       const de = new DataElement('LO');
@@ -101,8 +91,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getManufacturer} with undefined tag.
-     *
-     * @function module:tests/dicom~getmanufacturerUndefinedTag
      */
     test('undefined tag', () => {
       const elements = {
@@ -119,8 +107,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getNormalisedManufacturer} for GE.
-     *
-     * @function module:tests/dicom~getnormalisedmanufacturerGe
      */
     test('GE', () => {
       const de = new DataElement('LO');
@@ -151,8 +137,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getNormalisedManufacturer} for Siemens.
-     *
-     * @function module:tests/dicom~getnormalisedmanufacturerSiemens
      */
     test('Siemens', () => {
       const de0 = new DataElement('LO');
@@ -183,8 +167,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getNormalisedManufacturer} for Philipss.
-     *
-     * @function module:tests/dicom~getnormalisedmanufacturerPhilips
      */
     test('Philips', () => {
       const de0 = new DataElement('LO');
@@ -215,8 +197,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getNormalisedManufacturer} for Hitachi.
-     *
-     * @function module:tests/dicom~getnormalisedmanufacturerHitachi
      */
     test('Hitachi', () => {
       const de0 = new DataElement('LO');
@@ -238,8 +218,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getNormalisedManufacturer} for unknown.
-     *
-     * @function module:tests/dicom~getnormalisedmanufacturerUnknown
      */
     test('unknown', () => {
       const de0 = new DataElement('LO');
@@ -261,8 +239,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getNormalisedManufacturer} for empty.
-     *
-     * @function module:tests/dicom~getnormalisedmanufacturerEmpty
      */
     test('empty', () => {
       const elements = {};
@@ -272,8 +248,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getNormalisedManufacturer} no value.
-     *
-     * @function module:tests/dicom~getnormalisedmanufacturerNoValue
      */
     test('no value', () => {
       const de = new DataElement('LO');
@@ -290,8 +264,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getNormalisedManufacturer} returns first.
-     *
-     * @function module:tests/dicom~getnormalisedmanufacturerReturnsFirst
      */
     test('returns first', () => {
       const de = new DataElement('LO');

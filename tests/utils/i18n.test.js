@@ -9,8 +9,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link i18n}.
-   *
-   * @function module:tests/utils~i18n
    */
   test('i18n', () => {
     const t0 = i18n.t('unit.mm');

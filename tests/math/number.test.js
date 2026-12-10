@@ -20,8 +20,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link isSimilar}.
-   *
-   * @function module:tests/math~isSimilar
    */
   test('isSimilar', () => {
     // default tol = Number.EPSILON ~ 2e-16
@@ -40,8 +38,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link isAboveEpsilon}.
-   *
-   * @function module:tests/math~isAboveEpsilon
    */
   test('isAboveEpsilon', () => {
     const warnSpy = vi.spyOn(loggerModule.logger, 'warn')
@@ -72,8 +68,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link precisionRound}.
-   *
-   * @function module:tests/utils~precisionround
    */
   test('precisionRound', () => {
     // just to be sure...
@@ -120,8 +114,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link toMaxLengthString}.
-   *
-   * @function module:tests/math~tomaxlengthstring
    */
   test('toMaxLengthString', () => {
     // short values are kept

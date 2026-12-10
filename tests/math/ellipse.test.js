@@ -11,8 +11,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link Ellipse}.
-   *
-   * @function module:tests/math~ellipseClass
    */
   test('Ellipse class - #DWV-REQ-UI-07-003 Draw ellipse',
     () => {
@@ -49,8 +47,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link Ellipse} quantification.
-   *
-   * @function module:tests/math~ellipseQuantification
    */
   test('Ellipse quantification - #DWV-REQ-UI-07-003 Draw ellipse',
     () => {
@@ -95,8 +91,6 @@ describe('math', () => {
 
   /**
    * Tests for getEllipseIndices.
-   *
-   * @function module:tests/math~getellipseindices
    */
   test('getEllipseIndices', () => {
     const center00 = new Index([1, 1]);

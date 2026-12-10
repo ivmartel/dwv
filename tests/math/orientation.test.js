@@ -25,8 +25,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link Matrix33} factories.
-   *
-   * @function module:tests/math~orientationMatrixFactories
    */
   test('orientation matrix factories', () => {
     const theo00 = new Matrix33([1, 0, 0, 0, 1, 0, 0, 0, 1]);
@@ -52,8 +50,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link Matrix33} getOrientationFromCosines.
-   *
-   * @function module:tests/math~getorientationfromcosines
    */
   test('getOrientationFromCosines', () => {
     // axial
@@ -80,8 +76,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link Matrix33} getOrientationStringLPS.
-   *
-   * @function module:tests/math~getorientationstringlps
    */
   test('getOrientationStringLPS', () => {
     // axial
@@ -129,8 +123,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link getOrientationName}.
-   *
-   * @function module:tests/math~getorientationname
    */
   test('getOrientationName', () => {
     const test00 = [1, 0, 0, 0, 1, 0];
@@ -213,8 +205,6 @@ describe('math', () => {
   /**
    * Tests for {@link getOrientationStringLPS}: all the 24 axis
    *   aligned codes.
-   *
-   * @function module:tests/math~getorientationstringlpsall
    */
   test('getOrientationStringLPS all codes', () => {
     for (const code of allCodes) {
@@ -226,8 +216,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link getDisplayOrientation}.
-   *
-   * @function module:tests/math~getdisplayorientation
    */
   test('getDisplayOrientation', () => {
     const axial = getOrientationFromCosines(getCosinesFromCode('LAI'));
@@ -248,8 +236,6 @@ describe('math', () => {
   /**
    * Tests for {@link getViewFlips}: same canvas flips as the
    *   previous hard coded flip flags table.
-   *
-   * @function module:tests/math~getviewflipstable
    */
   test('getViewFlips previous table', () => {
     // previous flip flags table: offset x, y and scale x, y, z flags
@@ -310,8 +296,6 @@ describe('math', () => {
   /**
    * Tests for {@link getViewFlips}: the displayed axes are the
    *   display orientation ones for all codes and views.
-   *
-   * @function module:tests/math~getviewflipsall
    */
   test('getViewFlips all codes', () => {
     for (const code of allCodes) {

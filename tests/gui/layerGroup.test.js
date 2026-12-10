@@ -170,8 +170,6 @@ describe('gui', () => {
 
   /**
    * Tests for {@link LayerGroup} string id.
-   *
-   * @function module:tests/gui~layergroupStringId
    */
   test('LayerGroup string id', () => {
     // test #00
@@ -201,8 +199,6 @@ describe('gui', () => {
 
   /**
    * Tests for {@link LayerGroup} creation.
-   *
-   * @function module:tests/gui~layergroupCreation
    */
   test('LayerGroup creation', () => {
     const element00 = document.createElement('div');
@@ -216,8 +212,6 @@ describe('gui', () => {
 
   /**
    * Tests for {@link LayerGroup} add/remove view layer.
-   *
-   * @function module:tests/gui~layergroupAddRemoveViewLayer
    */
   test('LayerGroup add remove view layer', () => {
     const element00 = document.createElement('div');
@@ -243,8 +237,6 @@ describe('gui', () => {
 
   /**
    * Tests for {@link LayerGroup} add/remove draw layer.
-   *
-   * @function module:tests/gui~layergroupAddRemoveDrawLayer
    */
   test('LayerGroup add remove draw layer', () => {
     const element00 = document.createElement('div');
@@ -727,8 +719,6 @@ describe('gui', () => {
 
   /**
    * Tests for {@link PositionBinder}: same data.
-   *
-   * @function module:tests/gui~positionBinderSameData
    */
   test('PositionBinder binds the full position of the same data', () => {
     const {layerGroup, vc} =
@@ -740,8 +730,6 @@ describe('gui', () => {
 
   /**
    * Tests for {@link PositionBinder}: same volume id origin.
-   *
-   * @function module:tests/gui~positionBinderSameVolumeIdOrigin
    */
   test('PositionBinder follows the volume id of the same origin', () => {
     const source = makeBinderLayerGroup('source', [0, 0, 1, 1], [2, 2, 5, 2],
@@ -756,8 +744,6 @@ describe('gui', () => {
 
   /**
    * Tests for {@link PositionBinder}: no matching volume id.
-   *
-   * @function module:tests/gui~positionBinderNoMatch
    */
   test('PositionBinder keeps the volume without a matching id', () => {
     const binder = new PositionBinder();
@@ -792,8 +778,6 @@ describe('gui', () => {
 
   /**
    * Tests for {@link PositionBinder}: volume only move.
-   *
-   * @function module:tests/gui~positionBinderVolumeOnlyMove
    */
   test('PositionBinder keeps the target slice on a volume only move',
     () => {
@@ -806,8 +790,6 @@ describe('gui', () => {
 
   /**
    * Tests for {@link PositionBinder}: single slice target.
-   *
-   * @function module:tests/gui~positionBinderSingleSlice
    */
   test('PositionBinder follows the in-plane position of a single slice ' +
     'target', () => {
@@ -821,8 +803,6 @@ describe('gui', () => {
 
   /**
    * Tests for {@link PositionBinder}: single slice target volume move.
-   *
-   * @function module:tests/gui~positionBinderSingleSliceVolumeMove
    */
   test('PositionBinder keeps the in-plane position of a single slice ' +
     'target on a volume only move', () => {
@@ -836,8 +816,6 @@ describe('gui', () => {
 
   /**
    * Tests for {@link PositionBinder}: unchanged position.
-   *
-   * @function module:tests/gui~positionBinderUnchanged
    */
   test('PositionBinder ignores an unchanged position', () => {
     const {layerGroup, vc} =
@@ -853,8 +831,6 @@ describe('gui', () => {
 
   /**
    * Tests for {@link PositionBinder}: unchanged position of other data.
-   *
-   * @function module:tests/gui~positionBinderUnchangedOtherData
    */
   test('PositionBinder follows an unchanged index of other data', () => {
     // other data can have a finer grid
@@ -867,8 +843,6 @@ describe('gui', () => {
 
   /**
    * Tests for {@link PositionBinder}: target still loading.
-   *
-   * @function module:tests/gui~positionBinderLoading
    */
   test('PositionBinder ignores a target still loading', () => {
     const layerGroup = {
@@ -881,8 +855,6 @@ describe('gui', () => {
 
   /**
    * Tests for {@link PositionBinder}: shared event value.
-   *
-   * @function module:tests/gui~positionBinderEventValue
    */
   test('PositionBinder does not modify the event value', () => {
     const {layerGroup} =
@@ -895,8 +867,6 @@ describe('gui', () => {
   /**
    * Tests for {@link ViewController#canSyncVolume}, as used by the
    * position binder.
-   *
-   * @function module:tests/gui~viewControllerCanSyncVolume
    */
   test('ViewController canSyncVolume', () => {
     const createViewController = (geometry) => {
@@ -930,8 +900,6 @@ describe('gui', () => {
   /**
    * Tests for {@link PositionBinder} bound through a stage: the event is
    * dispatched by a real source layer group.
-   *
-   * @function module:tests/gui~positionBinderStage
    */
   test('PositionBinder syncs the volume id of stage layer groups', () => {
     const stage = new Stage();
@@ -967,8 +935,6 @@ describe('gui', () => {
 
   /**
    * Tests for {@link WindowLevelBinder}: different data.
-   *
-   * @function module:tests/gui~windowLevelBinderOtherData
    */
   test('WindowLevelBinder ignores an event from different data', () => {
     const {layerGroup, vc} =
@@ -981,8 +947,6 @@ describe('gui', () => {
 
   /**
    * Tests for {@link WindowLevelBinder}: no preset name.
-   *
-   * @function module:tests/gui~windowLevelBinderNoName
    */
   test('WindowLevelBinder sets the window level values when no preset ' +
     'name is given', () => {
@@ -999,8 +963,6 @@ describe('gui', () => {
 
   /**
    * Tests for {@link WindowLevelBinder}: 'manual' preset name.
-   *
-   * @function module:tests/gui~windowLevelBinderManual
    */
   test('WindowLevelBinder sets the window level values for a \'manual\' ' +
     'preset name', () => {
@@ -1018,8 +980,6 @@ describe('gui', () => {
 
   /**
    * Tests for {@link WindowLevelBinder}: known preset name.
-   *
-   * @function module:tests/gui~windowLevelBinderKnownPreset
    */
   test('WindowLevelBinder sets the preset when the name is known', () => {
     const {layerGroup, vc} =
@@ -1033,8 +993,6 @@ describe('gui', () => {
 
   /**
    * Tests for {@link WindowLevelBinder}: unknown preset name.
-   *
-   * @function module:tests/gui~windowLevelBinderUnknownPreset
    */
   test('WindowLevelBinder sets the window level values for an unknown ' +
     'preset name', () => {

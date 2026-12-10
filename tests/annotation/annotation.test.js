@@ -360,8 +360,6 @@ describe('annotation', () => {
 
   /**
    * Tests for {@link Annotation} from dwv034 containing an arrow.
-   *
-   * @function module:tests/annotation~readDwv034Arrow
    */
   test('Read dwv034 arrow', () => {
     const annotationGroup = get034AnnotationGroup(dwv034Arrow);
@@ -371,8 +369,6 @@ describe('annotation', () => {
 
   /**
    * Tests for {@link Annotation} from dwv034 containing a circle.
-   *
-   * @function module:tests/annotation~readDwv034Circle
    */
   test('Read dwv034 circle', () => {
     const annotationGroup = get034AnnotationGroup(dwv034Circle);
@@ -382,8 +378,6 @@ describe('annotation', () => {
 
   /**
    * Tests for {@link Annotation} from dwv034 containing a ellipse.
-   *
-   * @function module:tests/annotation~readDwv034Ellipse
    */
   test('Read dwv034 ellipse', () => {
     const annotationGroup = get034AnnotationGroup(dwv034Ellipse);
@@ -393,8 +387,6 @@ describe('annotation', () => {
 
   /**
    * Tests for {@link Annotation} from dwv034 containing a protractor.
-   *
-   * @function module:tests/annotation~readDwv034Protractor
    */
   test('Read dwv034 protractor', () => {
     const annotationGroup = get034AnnotationGroup(dwv034Protractor);
@@ -404,8 +396,6 @@ describe('annotation', () => {
 
   /**
    * Tests for {@link Annotation} from dwv034 containing a rectangle.
-   *
-   * @function module:tests/annotation~readDwv034Rectangle
    */
   test('Read dwv034 rectangle', () => {
     const annotationGroup = get034AnnotationGroup(dwv034Rectangle);
@@ -415,8 +405,6 @@ describe('annotation', () => {
 
   /**
    * Tests for {@link Annotation} from dwv034 containing a ROI.
-   *
-   * @function module:tests/annotation~readDwv034Roi
    */
   test('Read dwv034 roi', () => {
     const annotationGroup = get034AnnotationGroup(dwv034Roi);
@@ -426,8 +414,6 @@ describe('annotation', () => {
 
   /**
    * Tests for {@link Annotation} from dwv034 containing a ruler.
-   *
-   * @function module:tests/annotation~readDwv034Ruler
    */
   test('Read dwv034 ruler', () => {
     const annotationGroup = get034AnnotationGroup(dwv034Ruler);
@@ -441,8 +427,6 @@ describe('annotation', () => {
 
   /**
    * Tests for {@link Annotation} from tid1500 v0 containing an arrow.
-   *
-   * @function module:tests/annotation~readTid1500V0Arrow
    */
   test(
     'Read tid1500 v0 arrow - #DWV-REQ-IO-06-003 Load DICOM SR annotations',
@@ -454,8 +438,6 @@ describe('annotation', () => {
 
   /**
    * Tests for {@link Annotation} from tid1500 v0 containing a circle.
-   *
-   * @function module:tests/annotation~readTid1500V0Circle
    */
   test(
     'Read tid1500 v0 circle - #DWV-REQ-IO-06-003 Load DICOM SR annotations',
@@ -467,8 +449,6 @@ describe('annotation', () => {
 
   /**
    * Tests for {@link Annotation} from tid1500 v0 containing an ellipse.
-   *
-   * @function module:tests/annotation~readTid1500V0Ellipse
    */
   test(
     'Read tid1500 v0 ellipse - #DWV-REQ-IO-06-003 Load DICOM SR annotations',
@@ -480,8 +460,6 @@ describe('annotation', () => {
 
   /**
    * Tests for {@link Annotation} from tid1500 v0 containing a protractor.
-   *
-   * @function module:tests/annotation~readTid1500V0Protractor
    */
   test(
     'Read tid1500 v0 protractor - #DWV-REQ-IO-06-003 Load DICOM SR annotations',
@@ -493,8 +471,6 @@ describe('annotation', () => {
 
   /**
    * Tests for {@link Annotation} from tid1500 v0 containing a rectangle.
-   *
-   * @function module:tests/annotation~readTid1500V0Rectangle
    */
   test(
     'Read tid1500 v0 rectangle - #DWV-REQ-IO-06-003 Load DICOM SR annotations',
@@ -506,8 +482,6 @@ describe('annotation', () => {
 
   /**
    * Tests for {@link Annotation} from tid1500 v0 containing a roi.
-   *
-   * @function module:tests/annotation~readTid1500V0Roi
    */
   test(
     'Read tid1500 v0 roi - #DWV-REQ-IO-06-003 Load DICOM SR annotations',
@@ -519,8 +493,6 @@ describe('annotation', () => {
 
   /**
    * Tests for {@link Annotation} from tid1500 v0 containing a ruler.
-   *
-   * @function module:tests/annotation~readTid1500V0Ruler
    */
   test(
     'Read tid1500 v0 ruler - #DWV-REQ-IO-06-003 Load DICOM SR annotations',
@@ -601,8 +573,6 @@ describe('annotation', () => {
    * v0.38.0-beta.2. The frame number is read in the referenced SOP
    * item and, as a fallback, in the image reference item (where dwv
    * wrote it up to v0.38.0-beta.2).
-   *
-   * @function module:tests/annotation~readReferencedFrameNumber
    */
   test('Read referenced frame number', () => {
     /**
@@ -687,8 +657,6 @@ describe('annotation', () => {
   /**
    * Tests for {@link Annotation} from tid1500 v0 containing a
    * BidimensionalLine.
-   *
-   * @function module:tests/annotation~readTid1500V0Bidimensional
    */
   test(
     'Read tid1500 v0 bidimensional - ' +
@@ -702,8 +670,6 @@ describe('annotation', () => {
   /**
    * Tests for {@link Annotation} from the synthetic SR data
    * (tests/data/synthetic-sr.json).
-   *
-   * @function module:tests/annotation~readSyntheticSr
    */
   test(
     'Read synthetic SR - #DWV-REQ-IO-06-003 Load DICOM SR annotations',

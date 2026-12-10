@@ -270,8 +270,6 @@ describe('annotation', () => {
   /**
    * Tests for {@link AnnotationGroupFactory} toDicom on acquisition
    * plane annotations: Comprehensive SR, TID 1410 and TID 1501 groups.
-   *
-   * @function module:tests/annotation~writeTid1500Annotations
    */
   test('Write TID 1500 annotations', () => {
     // ruler
@@ -471,8 +469,6 @@ describe('annotation', () => {
 
   /**
    * Tests for the intensity concept of ROI statistics.
-   *
-   * @function module:tests/annotation~writeIntensityConcept
    */
   test('Write intensity concept', () => {
     const cases = [
@@ -498,8 +494,6 @@ describe('annotation', () => {
 
   /**
    * Tests for the character set of a non ASCII label.
-   *
-   * @function module:tests/annotation~writeCharacterSet
    */
   test('Write character set', () => {
     const annotation = getAnnotation(new Point2D(5, 6));
@@ -515,8 +509,6 @@ describe('annotation', () => {
   /**
    * Tests for annotations on a non acquisition plane: SCOORD3D in a
    * Comprehensive 3D SR.
-   *
-   * @function module:tests/annotation~writeScoord3D
    */
   test('Write non acquisition plane annotations', () => {
     /**
@@ -625,8 +617,6 @@ describe('annotation', () => {
 
   /**
    * Tests for a non acquisition plane annotation without view.
-   *
-   * @function module:tests/annotation~writeScoord3DNoView
    */
   test('Write non acquisition plane annotation without view', () => {
     const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -678,8 +668,6 @@ describe('annotation', () => {
   /**
    * Tests for {@link AnnotationGroupFactory} round trip of acquisition
    * plane annotations.
-   *
-   * @function module:tests/annotation~roundTripTid1500Annotations
    */
   test(
     'Round trip TID 1500 annotations - ' +
@@ -828,8 +816,6 @@ describe('annotation', () => {
    * Tests for {@link AnnotationGroupFactory} round trip of annotations
    * on a non acquisition plane: written as SCOORD3D, read as patient
    * geometry, set back on the view plane.
-   *
-   * @function module:tests/annotation~roundTripScoord3D
    */
   test(
     'Round trip non acquisition plane annotations - ' +
@@ -1026,8 +1012,6 @@ describe('annotation', () => {
    * Tests for the patient positions of annotations on a non acquisition
    * plane: the center of a shape pixel (SCOORD convention, i + 0.5) is
    * the center of the image voxel (Image Position (Patient) + i * spacing).
-   *
-   * @function module:tests/annotation~scoord3DPixelCenter
    */
   test('Non acquisition plane annotation pixel center', () => {
     // axial volume, coronal view: plane x is image x (0.5mm),
@@ -1118,8 +1102,6 @@ describe('annotation', () => {
   /**
    * Tests for {@link AnnotationGroupFactory} toDicom of an annotation
    * without shape: TID 1501 group with a source image and no geometry.
-   *
-   * @function module:tests/annotation~writeShapelessAnnotation
    */
   test('Write annotation without shape', () => {
     const shapeless = getShapelessAnnotation('lesion-1');
@@ -1159,8 +1141,6 @@ describe('annotation', () => {
   /**
    * Tests for {@link AnnotationGroupFactory} toDicom of a group of
    * annotations that all have no shape.
-   *
-   * @function module:tests/annotation~writeShapelessOnlyGroup
    */
   test('Write group of annotations without shape', () => {
     const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -1186,8 +1166,6 @@ describe('annotation', () => {
   /**
    * Tests for {@link AnnotationGroupFactory} round trip of annotations
    * without shape.
-   *
-   * @function module:tests/annotation~roundTripShapelessAnnotation
    */
   test('Round trip annotation without shape', () => {
     const shapeless = getShapelessAnnotation('lesion-1');

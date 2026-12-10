@@ -31,8 +31,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link ImageReference} with undefined.
-     *
-     * @function module:tests/dicom~imagereferenceWithUndefined
      */
     test('with undefined', () => {
       const ref = new ImageReference();
@@ -43,8 +41,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link ImageReference}.
-     *
-     * @function module:tests/dicom~imagereferenceClass
      */
     test('class', () => {
       const sopRef = new SopInstanceReference();
@@ -62,8 +58,6 @@ describe('dicom', () => {
     /**
      * Tests for {@link getDicomImageReferenceItem} and
      * {@link getImageReference}.
-     *
-     * @function module:tests/dicom~imagereferenceRoundTrip
      */
     test('round trip', () => {
       const sopDeClass = new DataElement('UI');
@@ -118,8 +112,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getImageReference}.
-     *
-     * @function module:tests/dicom~getimagereferenceGoodInput
      */
     test('good input', () => {
       const deFrame = new DataElement('IS');
@@ -159,8 +151,6 @@ describe('dicom', () => {
      * Tests for {@link getImageReference} with the frame and segment
      * numbers in the image reference item (as written by dwv up to
      * v0.38.0-beta.2), and with both.
-     *
-     * @function module:tests/dicom~getimagereferenceImageItemFallback
      */
     test('image item fallback', () => {
       const getIsElement = function (value) {
@@ -198,8 +188,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getImageReference} with incomplete input.
-     *
-     * @function module:tests/dicom~getimagereferenceIncompleteInput
      */
     test('incomplete input', () => {
       const sopDeClass = new DataElement('UI');
@@ -227,8 +215,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getImageReference} with empty input.
-     *
-     * @function module:tests/dicom~getimagereferenceEmptyInput
      */
     test('empty input', () => {
       const ref = getImageReference({});
@@ -243,8 +229,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getDicomImageReferenceItem}.
-     *
-     * @function module:tests/dicom~getdicomimagereferenceitemGoodInput
      */
     test('good input', () => {
       const sopRef = new SopInstanceReference();
@@ -272,8 +256,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getDicomImageReferenceItem} with undefined input.
-     *
-     * @function module:tests/dicom~getdicomimagereferenceitemUndefinedInput
      */
     test('undefined input', () => {
       const sopRef = new SopInstanceReference();

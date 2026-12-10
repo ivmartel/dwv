@@ -60,8 +60,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link DicomCode} using simple DICOM data.
-   *
-   * @function module:tests/dicom~dicomCodeClass
    */
   test('DICOM code class', () => {
     const meaning0 = 'code0';
@@ -145,8 +143,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link DicomCode} dictionary.
-   *
-   * @function module:tests/dicom~dictionary
    */
   test('dictionary', () => {
     let count = 0;
@@ -163,8 +159,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getSegmentationCode}.
-   *
-   * @function module:tests/dicom~getsegmentationcode
    */
   test('getSegmentationCode', () => {
     const code0 = getSegmentationCode();
@@ -176,8 +170,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getConceptNameCode}.
-   *
-   * @function module:tests/dicom~getconceptnamecode
    */
   test('getConceptNameCode', () => {
     const code0 = getConceptNameCode('test');
@@ -206,8 +198,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getDerivationCode}.
-   *
-   * @function module:tests/dicom~getderivationcode
    */
   test('getDerivationCode', () => {
     assert.equal(getDerivationCode('test'), undefined,
@@ -236,8 +226,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getIntensityConceptCode}.
-   *
-   * @function module:tests/dicom~getintensityconceptcode
    */
   test('getIntensityConceptCode', () => {
     const ct = getIntensityConceptCode('CT');
@@ -251,8 +239,6 @@ describe('dicom', () => {
 
   /**
    * Tests for report level codes.
-   *
-   * @function module:tests/dicom~reportcodes
    */
   test('report codes', () => {
     const colour = getDwvDicomCode(DwvCodes.Colour);
@@ -274,8 +260,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getMeasurementUnitsCode}.
-   *
-   * @function module:tests/dicom~getmeasurementunitscode
    */
   test('getMeasurementUnitsCode', () => {
     const code0 = getMeasurementUnitsCode('test');

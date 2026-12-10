@@ -17,8 +17,6 @@ describe('utils', () => {
   /**
    * Tests for {@link getUrlFromUri}.
    * Test the multiplatform version and the simple one.
-   *
-   * @function module:tests/utils~geturlfromuri
    */
   test('getUrlFromUri', () => {
     // test #00: empty
@@ -76,8 +74,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link splitUri}.
-   *
-   * @function module:tests/utils~splituri
    */
   test(
     'splitUri - #DWV-REQ-IO-02-005 Window location URL scheme',
@@ -154,8 +150,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link getUriQuery}.
-   *
-   * @function module:tests/utils~geturiquery
    */
   test('getURIQuery - #DWV-REQ-IO-02-005 Window location URL scheme',
     () => {
@@ -349,8 +343,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link parseWeasisXMLManifest}.
-   *
-   * @function module:tests/utils~parseWeasisXMLManifest
    */
   test('Parse Manifest - #DWV-REQ-IO-02-006 Load Data Manifest URL',
     () => {

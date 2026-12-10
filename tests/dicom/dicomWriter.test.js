@@ -54,8 +54,6 @@ describe('dicom', () => {
 
   /**
    * Tests {@link getUID}.
-   *
-   * @function module:tests/dicom~getuid
    */
   test('getUID', () => {
     // UUID derived UID: 2.25 root and 39 digits without leading zero
@@ -78,8 +76,6 @@ describe('dicom', () => {
   /**
    * Tests for {@link DicomWriter} using multiframe DICOM data.
    * Using remote file for CI integration.
-   *
-   * @function module:tests/dicom~writeMultiframe
    */
   test('Write multiframe - #DWV-REQ-IO-05-001 Write DICOM file',
     () => {
@@ -127,8 +123,6 @@ describe('dicom', () => {
   /**
    * Tests for {@link DicomWriter} anomnymisation.
    * Using remote file for CI integration.
-   *
-   * @function module:tests/dicom~writeAnonymised
    */
   test('Write anonymised - #DWV-REQ-IO-05-002 Write anonymised DICOM file',
     () => {
@@ -210,8 +204,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link DicomWriter} private tags removal.
-   *
-   * @function module:tests/dicom~writeRemovePrivateTags
    */
   test('Write remove private tags', () => {
     /**
@@ -294,8 +286,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link DicomWriter} setRules warning for name based rules.
-   *
-   * @function module:tests/dicom~setRulesNameWarning
    */
   test('setRules name based rules warning', () => {
     const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -320,8 +310,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link DicomWriter} setRules warning for unknown actions.
-   *
-   * @function module:tests/dicom~setRulesUnknownActionWarning
    */
   test('setRules unknown action warning', () => {
     const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -347,8 +335,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link DicomWriter} unknown action rules fallback.
-   *
-   * @function module:tests/dicom~writeUnknownActionFallback
    */
   test('Write unknown action rules fallback', () => {
     const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -394,8 +380,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link DicomWriter} range rules.
-   *
-   * @function module:tests/dicom~writeRangeRules
    */
   test('Write range rules', () => {
     const writer = new DicomWriter();
@@ -449,8 +433,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link translateWriterRules}.
-   *
-   * @function module:tests/dicom~translateWriterRules
    */
   test('translateWriterRules', () => {
     const copy = {action: 'copy', value: null};
@@ -513,8 +495,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link DicomWriter} rule values not modified by writing.
-   *
-   * @function module:tests/dicom~writeRuleValueReuse
    */
   test('Write rules with sequence value reuse', () => {
     /**
@@ -570,8 +550,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link DicomWriter} replace rules with multiple values.
-   *
-   * @function module:tests/dicom~writeReplaceMultipleValues
    */
   test('Write replace rules with multiple values', () => {
     /**
@@ -621,8 +599,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link DicomWriter} rules applied to sequence items.
-   *
-   * @function module:tests/dicom~writeRulesInSequence
    */
   test('Write rules in sequence', () => {
     /**
@@ -679,8 +655,6 @@ describe('dicom', () => {
   /**
    * Tests for {@link DicomWriter} anomnymisation and add tags.
    * Using remote file for CI integration.
-   *
-   * @function module:tests/dicom~writeAnonymisedAndAddTags
    */
   test(
     // eslint-disable-next-line @stylistic/js/max-len
@@ -943,8 +917,6 @@ describe('dicom', () => {
   /**
    * Tests write/read DICOM data with explicit encoding.
    * Using remote file for CI integration.
-   *
-   * @function module:tests/dicom~readWriteSyntheticExplicit
    */
   test(
     'Read-write synthetic explicit - #DWV-REQ-IO-01-001 Load DICOM file(s)',
@@ -960,8 +932,6 @@ describe('dicom', () => {
   /**
    * Tests write with rules / read DICOM data with explicit encoding.
    * Using remote file for CI integration.
-   *
-   * @function module:tests/dicom~readWriteSyntheticExplicitWithRules
    */
   test(
     // eslint-disable-next-line @stylistic/js/max-len
@@ -981,8 +951,6 @@ describe('dicom', () => {
   /**
    * Tests write/read DICOM data with implicit encoding.
    * Using remote file for CI integration.
-   *
-   * @function module:tests/dicom~readWriteSyntheticImplicit
    */
   test(
     'Read-write synthetic implicit - #DWV-REQ-IO-01-001 Load DICOM file(s)',
@@ -998,8 +966,6 @@ describe('dicom', () => {
   /**
    * Tests write with rules / read DICOM data with implicit encoding.
    * Using remote file for CI integration.
-   *
-   * @function module:tests/dicom~readWriteSyntheticImplicitWithRules
    */
   test(
     // eslint-disable-next-line @stylistic/js/max-len
@@ -1019,8 +985,6 @@ describe('dicom', () => {
   /**
    * Tests write/read DICOM data with explicit big endian encoding.
    * Using remote file for CI integration.
-   *
-   * @function module:tests/dicom~readWriteSyntheticExplicitBigEndian
    */
   test(
     // eslint-disable-next-line @stylistic/js/max-len
@@ -1037,8 +1001,6 @@ describe('dicom', () => {
   /**
    * Tests write with rules / read DICOM data with explicit big endian encoding.
    * Using remote file for CI integration.
-   *
-   * @function module:tests/dicom~readWriteSyntheticExplicitBeWithRules
    */
   test(
     // eslint-disable-next-line @stylistic/js/max-len
@@ -1058,8 +1020,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link DicomWriter} Decimal String (DS) length.
-   *
-   * @function module:tests/dicom~writeDecimalStringLength
    */
   test('Write DS length', () => {
     const parser = new DicomParser();
@@ -1092,8 +1052,6 @@ describe('dicom', () => {
   /**
    * Tests for {@link DicomWriter} and {@link DicomParser} float
    *   'O*' VRs (OF, OD).
-   *
-   * @function module:tests/dicom~writeReadFloatOtherVr
    */
   test('Write-read OF and OD', () => {
     const ofValues = [1.5, -2.25, 3.125, 1e-3];

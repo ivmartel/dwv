@@ -39,8 +39,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link SpatialCoordinate} undefined.
-     *
-     * @function module:tests/dicom~spatialcoordinateUndefined
      */
     test('undefined', () => {
       const coord = new SpatialCoordinate();
@@ -52,8 +50,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link SpatialCoordinate} toString with POINT.
-     *
-     * @function module:tests/dicom~spatialcoordinateTostringPoint
      */
     test('toString POINT', () => {
       const coord = new SpatialCoordinate();
@@ -66,8 +62,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link SpatialCoordinate} toString with POLYLINE.
-     *
-     * @function module:tests/dicom~spatialcoordinateTostringPolyline
      */
     test('toString POLYLINE', () => {
       const coord = new SpatialCoordinate();
@@ -80,8 +74,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link SpatialCoordinate} round trip.
-     *
-     * @function module:tests/dicom~spatialcoordinateRoundTrip
      */
     test('round trip',
       () => {
@@ -137,8 +129,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getSpatialCoordinate}.
-     *
-     * @function module:tests/dicom~getspatialcoordinateGoodInput
      */
     test('good input', () => {
       const deGraphicData = new DataElement('IS');
@@ -170,8 +160,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getSpatialCoordinate} with minimum input.
-     *
-     * @function module:tests/dicom~getspatialcoordinateMinimumInput
      */
     test('minimum input', () => {
       const deGraphicData = new DataElement('IS');
@@ -195,8 +183,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getSpatialCoordinate} with empty input.
-     *
-     * @function module:tests/dicom~getspatialcoordinateEmptyInput
      */
     test('empty input', () => {
       const result = getSpatialCoordinate({});
@@ -209,8 +195,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getSpatialCoordinate} with multiple input.
-     *
-     * @function module:tests/dicom~getspatialcoordinateMultipleInput
      */
     test('multiple input', () => {
       const deGraphicType = new DataElement('CS');
@@ -231,8 +215,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getDicomSpatialCoordinateItem}.
-     *
-     * @function module:tests/dicom~getdicomspatialcoordinateitemGoodInput
      */
     test('good input', () => {
       const coord = new SpatialCoordinate();
@@ -251,8 +233,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getDicomSpatialCoordinateItem} with incomplete input.
-     *
-     * @function module:tests/dicom~getdicomspatialcoordinateitemIncomplete
      */
     test('incomplete', () => {
       const coord = new SpatialCoordinate();
@@ -270,8 +250,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getDicomSpatialCoordinateItem} with undefined input.
-     *
-     * @function module:tests/dicom~getdicomspatialcoordinateitemUndefined
      */
     test('undefined', () => {
       const coord = new SpatialCoordinate();
@@ -286,8 +264,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getScoordFromShape} with Point2D.
-     *
-     * @function module:tests/dicom~getscoordfromshapePoint2d
      */
     test('Point2D', () => {
       const point = new Point2D(10, 20);
@@ -301,8 +277,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getScoordFromShape} with Line.
-     *
-     * @function module:tests/dicom~getscoordfromshapeLine
      */
     test('Line', () => {
       const line = new Line(new Point2D(10, 20), new Point2D(30, 40));
@@ -318,8 +292,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getScoordFromShape} with Circle.
-     *
-     * @function module:tests/dicom~getscoordfromshapeCircle
      */
     test('Circle', () => {
       const circle = new Circle(new Point2D(50, 50), 25);
@@ -337,8 +309,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getScoordFromShape} with Protractor.
-     *
-     * @function module:tests/dicom~getscoordfromshapeProtractor
      */
     test('Protractor', () => {
       const protractor = new Protractor([
@@ -361,8 +331,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getScoordFromShape} with ROI.
-     *
-     * @function module:tests/dicom~getscoordfromshapeRoi
      */
     test('ROI', () => {
       const roi = new ROI();
@@ -386,8 +354,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getScoordFromShape} with Ellipse.
-     *
-     * @function module:tests/dicom~getscoordfromshapeEllipse
      */
     test('Ellipse', () => {
       const ellipse = new Ellipse(new Point2D(50, 50), 30, 20);
@@ -413,8 +379,6 @@ describe('dicom', () => {
     /**
      * Tests for {@link getScoordFromShape} with a vertical Ellipse:
      * the major axis (y) comes first.
-     *
-     * @function module:tests/dicom~getscoordfromshapeVerticalEllipse
      */
     test('Vertical ellipse', () => {
       const ellipse = new Ellipse(new Point2D(50, 50), 20, 30);
@@ -435,8 +399,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getScoordsFromBidimensional}.
-     *
-     * @function module:tests/dicom~getscoordsfrombidimensional
      */
     test('BidimensionalLine axes', () => {
       // main axis (10,10)-(30,10), short axis centre (16,10),
@@ -471,8 +433,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getBidimensionalFromScoords} with bad input.
-     *
-     * @function module:tests/dicom~getbidimensionalfromscoordsBad
      */
     test('BidimensionalLine bad axes', () => {
       const point = new SpatialCoordinate();
@@ -485,8 +445,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getScoordFromShape} with Rectangle.
-     *
-     * @function module:tests/dicom~getscoordfromshapeRectangle
      */
     test('Rectangle', () => {
       const rectangle = new Rectangle(
@@ -517,8 +475,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getScoordFromShape} with BidimensionalLine.
-     *
-     * @function module:tests/dicom~getscoordfromshapeBidimensionalline
      */
     test('BidimensionalLine', () => {
       // Main axis: (10,10)-(30,10), short axis center: (20,20), length: 10
@@ -551,8 +507,6 @@ describe('dicom', () => {
   describe('getShapeFromScoord', () => {
     /**
      * Tests for {@link getShapeFromScoord} with BidimensionalLine polyline.
-     *
-     * @function module:tests/dicom~getshapefromscoordBidimensionalline
      */
     test('BidimensionalLine polyline', () => {
       // 4 points: main axis (10,10)-(30,10), short axis endpoints
@@ -585,8 +539,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getShapeFromScoord} with no data.
-     *
-     * @function module:tests/dicom~getshapefromscoordNoData
      */
     test('no data', () => {
       const scoord = new SpatialCoordinate();
@@ -599,8 +551,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getShapeFromScoord} with no coord.
-     *
-     * @function module:tests/dicom~getshapefromscoordNoCoord
      */
     test('no coord', () => {
       const scoord = new SpatialCoordinate();
@@ -614,8 +564,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getShapeFromScoord} with odd coord.
-     *
-     * @function module:tests/dicom~getshapefromscoordOddCoord
      */
     test('odd coord', () => {
       const scoord = new SpatialCoordinate();
@@ -629,8 +577,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getShapeFromScoord} with point.
-     *
-     * @function module:tests/dicom~getshapefromscoordPoint
      */
     test('point', () => {
       const scoord = new SpatialCoordinate();
@@ -646,8 +592,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getShapeFromScoord} with polyline 2 points.
-     *
-     * @function module:tests/dicom~getshapefromscoordPolyline2Points
      */
     test('polyline 2 points', () => {
       const scoord = new SpatialCoordinate();
@@ -665,8 +609,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getShapeFromScoord} with circle.
-     *
-     * @function module:tests/dicom~getshapefromscoordCircle
      */
     test('circle', () => {
       const scoord = new SpatialCoordinate();
@@ -683,8 +625,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getShapeFromScoord} with bad circle.
-     *
-     * @function module:tests/dicom~getshapefromscoordBadCircle
      */
     test('bad circle', () => {
       const scoord = new SpatialCoordinate();
@@ -698,8 +638,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getShapeFromScoord} with ellipse.
-     *
-     * @function module:tests/dicom~getshapefromscoordEllipse
      */
     test('ellipse', () => {
       const scoord = new SpatialCoordinate();
@@ -719,8 +657,6 @@ describe('dicom', () => {
     /**
      * Tests for {@link getShapeFromScoord} with an ellipse with
      * the major axis on y.
-     *
-     * @function module:tests/dicom~getshapefromscoordVerticalEllipse
      */
     test('vertical ellipse', () => {
       const scoord = new SpatialCoordinate();
@@ -739,8 +675,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getShapeFromScoord} with a rotated ellipse.
-     *
-     * @function module:tests/dicom~getshapefromscoordRotatedEllipse
      */
     test('rotated ellipse', () => {
       const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -764,8 +698,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getShapeFromScoord} with bad ellipse.
-     *
-     * @function module:tests/dicom~getshapefromscoordBadEllipse
      */
     test('bad ellipse', () => {
       const scoord = new SpatialCoordinate();
@@ -779,8 +711,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getShapeFromScoord} with polyline 3 points.
-     *
-     * @function module:tests/dicom~getshapefromscoordPolyline3Points
      */
     test('polyline 3 points', () => {
       const scoord = new SpatialCoordinate();
@@ -801,8 +731,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getShapeFromScoord} with polyline 4 points.
-     *
-     * @function module:tests/dicom~getshapefromscoordPolyline4Points
      */
     test('polyline 4 points',
       () => {
@@ -840,8 +768,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getShapeFromScoord} with polyline 6 points.
-     *
-     * @function module:tests/dicom~getshapefromscoordPolyline6Points
      */
     test('polyline 6 points',
       () => {
@@ -878,8 +804,6 @@ describe('dicom', () => {
 
     /**
      * Tests for {@link getShapeFromScoord} with mulitpoint.
-     *
-     * @function module:tests/dicom~getshapefromscoordMultipoint
      */
     test('multipoint', () => {
       const scoord = new SpatialCoordinate();

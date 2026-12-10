@@ -18,8 +18,6 @@ describe('io', () => {
 
   /**
    * Tests for {@link MultipartLoader#load} with a real multipart buffer.
-   *
-   * @function module:tests/io~multipartLoaderLoad
    */
   test(
     'MultipartLoader load - two DICOM parts end-to-end',

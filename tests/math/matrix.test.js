@@ -16,8 +16,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link Matrix33}.
-   *
-   * @function module:tests/math~matrix33Class
    */
   test('Matrix33 class', () => {
     const m0 = new getIdentityMat33();
@@ -59,8 +57,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link Matrix33} toString.
-   *
-   * @function module:tests/math~matrix33ToString
    */
   test('Matrix33 tostring', () => {
     /* eslint-disable @stylistic/js/list-style */
@@ -76,8 +72,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link Matrix33} vector multiplication.
-   *
-   * @function module:tests/math~matrix33MultiplyVector
    */
   test('Matrix33 multiply vector', () => {
     // id
@@ -119,8 +113,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link Matrix33} multiplication.
-   *
-   * @function module:tests/math~matrix33Multiply
    */
   test('Matrix33 multiply', () => {
     // id
@@ -143,8 +135,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link Matrix33} inversion.
-   *
-   * @function module:tests/math~matrix33Inverse
    */
   test('Matrix33 inverse', () => {
     // id
@@ -179,8 +169,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link Matrix33} getAbs.
-   *
-   * @function module:tests/math~matrix33Abs
    */
   test('Matrix33 abs', () => {
     const m00 = new Matrix33([-1, -2, -3, -4, -5, -6, -7, -8, -9]);
@@ -190,8 +178,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link Matrix33} asOneAndZeros.
-   *
-   * @function module:tests/math~matrix33AsoneAndzeros
    */
   test('Matrix33 asOneAndZeros', () => {
     // test #00
@@ -207,8 +193,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link Matrix33} factories.
-   *
-   * @function module:tests/math~matrix33Factories
    */
   test('Matrix33 factories', () => {
     // test #00

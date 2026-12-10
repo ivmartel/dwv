@@ -18,8 +18,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getElementsFromSimpleTagValues} with typed array values.
-   *
-   * @function module:tests/dicom~getElementsFromSimpleTagValuesTypedArray
    */
   test('getElementsFromSimpleTagValues typed array', () => {
     const points = new Float32Array([1.5, -2.25, 3.125]);

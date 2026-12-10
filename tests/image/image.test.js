@@ -91,8 +91,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Image} getValue.
-   *
-   * @function module:tests/image~imageGetvalue
    */
   test('Image getValue', () => {
     const zeroStats = {min: 0, max: 0, mean: 0, stdDev: 0};
@@ -168,8 +166,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Image} histogram.
-   *
-   * @function module:tests/image~imageHistogram
    */
   test('Image histogram', () => {
     // create a simple image
@@ -223,8 +219,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Image} append.
-   *
-   * @function module:tests/image~imageAppendSlice
    */
   test('Image append slice', () => {
     /**
@@ -365,8 +359,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Image} append slice window presets merge.
-   *
-   * @function module:tests/image~imageAppendSliceWindowPresets
    */
   test('Image append slice window presets', () => {
     const size = 2;
@@ -429,8 +421,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Image} convolute2D.
-   *
-   * @function module:tests/image~imageConvolute2d
    */
   test('Image convolute2D', () => {
     // create a simple image
@@ -471,8 +461,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Image} transform.
-   *
-   * @function module:tests/image~imageTransform
    */
   test('Image transform', () => {
     // create a simple image
@@ -526,8 +514,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Image} compose.
-   *
-   * @function module:tests/image~imageCompose
    */
   test('Image compose', () => {
     // create two simple images
@@ -565,8 +551,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link ImageFactory}.
-   *
-   * @function module:tests/image~imagefactory
    */
   test('ImageFactory', () => {
     const zeroStats = {min: 0, max: 0, mean: 0, stdDev: 0};
@@ -621,8 +605,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Image} hasValues and getOffsets.
-   *
-   * @function module:tests/image~hasvaluesGetoffsets
    */
   test('hasValues', () => {
     const size0 = 3;
@@ -679,8 +661,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Image} clone.
-   *
-   * @function module:tests/image~clone
    */
   test('clone', () => {
     const size00 = 3;
@@ -739,8 +719,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Image#resample} of an image with volume ids.
-   *
-   * @function module:tests/image~imageResampleVolumeIds
    */
   test('Image resample keeps volume ids', async () => {
     vi.stubGlobal('Worker', FakeResamplingWorker);
@@ -807,8 +785,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Image#getRescaledValuesAtPosition}.
-   *
-   * @function module:tests/image~getRescaledValuesAtPosition
    */
   test('Image getRescaledValuesAtPosition', () => {
     // 2x2x2 image, 2 volumes with ids 50 and 1000
@@ -898,8 +874,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Image#getVolumeIndexForImageUid}.
-   *
-   * @function module:tests/image~getVolumeIndexForImageUid
    */
   test('Image getVolumeIndexForImageUid', () => {
     const spacing = new Spacing([1, 1, 1]);
@@ -962,8 +936,6 @@ describe('image', () => {
    * Tests for {@link Image#getImageFrameNumber} and the frame number
    * of {@link Image#getOriginForImageUid}: frames of a multi-frame
    * instance share their UID.
-   *
-   * @function module:tests/image~multiFrameImageUid
    */
   test('Image frame numbers of a multi-frame instance', () => {
     const spacing = new Spacing([1, 1, 1]);

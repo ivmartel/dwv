@@ -58,8 +58,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link DicomFunctionalGroup} using simple DICOM data.
-   *
-   * @function module:tests/dicom~dicomFunctionalGroupClass
    */
   test('DICOM segment functional group class', () => {
     const dimIndex0 = [1, 1];

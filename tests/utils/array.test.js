@@ -20,8 +20,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link toStringId}.
-   *
-   * @function module:tests/utils~tostringid
    */
   test('toStringId', () => {
     // test #00: all dims
@@ -85,8 +83,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link arrayMap}.
-   *
-   * @function module:tests/utils~arraymap
    */
   test('arrayMap', () => {
     // basic case
@@ -134,8 +130,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link arrayContains}.
-   *
-   * @function module:tests/utils~arraycontains
    */
   test('arrayContains', () => {
     assert.notOk(arrayContains(undefined, undefined), 'contains test #000');
@@ -200,8 +194,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link arraySortEquals}.
-   *
-   * @function module:tests/utils~arraysortequals
    */
   test('arraySortEquals', () => {
     // null
@@ -357,8 +349,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link parseMultipart}.
-   *
-   * @function module:tests/utils~parseMultipart
    */
   test('Parse multipart - #DWV-REQ-IO-02-002 Load DICOM multipart URL',
     () => {

@@ -13,8 +13,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link WindowLevel}.
-   *
-   * @function module:tests/image~windowLevelClass
    */
   test('WindowLevel class', () => {
     const wcaw00 = new WindowLevel(0, 2);
@@ -29,8 +27,6 @@ describe('image', () => {
 
   /**
    * Tests for validateWindowLevel.
-   *
-   * @function module:tests/image~validateWindowLevel
    */
   test('validateWindowLevel', () => {
     const range0 = {min: 0, max: 10};
@@ -71,8 +67,6 @@ describe('image', () => {
 
   /**
    * Tests for getMinWindowWidth.
-   *
-   * @function module:tests/image~getMinWindowWidth
    */
   test('getMinWindowWidth', () => {
     assert.equal(getMinWindowWidth(), 1, 'Default min width');
