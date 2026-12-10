@@ -6,6 +6,8 @@ export default defineConfig({
       './tests/**/*.test.js'
     ],
     outputFile: './build/test-results.json',
+    // test line numbers in the json results, for the test-results doc
+    includeTaskLocation: true,
     environment: 'node',
     coverage: {
       provider: 'v8',
