@@ -112,6 +112,8 @@ number, a label (name) and a colour:
 Annotations are loaded from a DICOM SR following the TID 1500 Measurement
 Report template. Each annotation has a shape, a label, measures and
 quantifications, and a reference to the image it was drawn on.
+See the [annotations](/tutorials/annotations-spec#dicom-sr-input)
+specification for the supported SR formats.
 
 ## Load events
 
@@ -155,3 +157,5 @@ label (name) and colour, and references the image it was created on:
 Annotations are written as a DICOM SR following the TID 1500 Measurement
 Report template. Each annotation is written with its shape, its label, its
 measures and quantifications, and a reference to the image it was drawn on.
+See the [annotations](/tutorials/annotations-spec#dicom-sr-output)
+specification for details.

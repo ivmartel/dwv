@@ -1,48 +1,36 @@
 This page is part of the dwv [architecture](/tutorials/architecture) description and
-describes the dwv annotations.
+describes the dwv annotations. It implements the
+[annotations specification](/tutorials/annotations-spec).
 
 Summary:
 
-- [Annotations and masks](#annotations-and-masks)
+- [Annotation model](#annotation-model)
 - [DICOM SR](#dicom-sr)
   - [Shapes](#shapes)
   - [TID 1500 format](#tid-1500-format)
   - [DWV 0.35 to 0.37 format (legacy)](#dwv-035-to-037-format-legacy)
   - [DWV 0.34 format (deprecated)](#dwv-034-format-deprecated)
 
-## Annotations and masks
+## Annotation model
 
-dwv has two parallel models, both stored alongside regular pixel data in
-{@link DicomData}:
-
-- **Masks** (DICOM SEG or RTSTRUCT, stored in `DicomData.image`): one label
-  per voxel in a {@link MaskImage}. It extends {@link Image} and holds the
-  segment aware behaviour: per segment and per slice bookkeeping, brush
-  offset editing, per segment volume, centroid and diameter labeling. Its
-  segment list (number, colour, name) is managed by the
-  {@link MaskSegmentHelper}, which does *not* touch pixels itself: pixel
-  edits go through undoable commands. A `MaskImage` owns a
-  {@link SegmentCollection} (per segment ROI slice buffers) and an
-  {@link ImageContour} for outline style rendering. See
-  [segmentations](/tutorials/segmentation-arch).
-- **Annotations** (DICOM SR or drawing tools, stored in
-  `DicomData.annotationGroup`): vector {@link Annotation}s grouped in an
-  {@link AnnotationGroup}, rendered ([DWV-REQ-UI-02-005](/tutorials/user-stories#dwv-req-ui-02-005-display-annotations)) by the {@link DrawLayer} using
-  [Konva](https://konvajs.org/).
+Annotations (from DICOM SR or drawing tools) are vector {@link Annotation}s
+grouped in an {@link AnnotationGroup}, stored in
+`DicomData.annotationGroup` alongside the image of the {@link DicomData}.
+They are rendered ([DWV-REQ-UI-02-005](/tutorials/user-stories#dwv-req-ui-02-005-display-annotations))
+by the {@link DrawLayer} using [Konva](https://konvajs.org/). The per voxel
+masks are a separate model, see
+[segmentations](/tutorials/segmentation-arch).
 
 ## DICOM SR
 
 Annotations are read from ([DWV-REQ-IO-06-003](/tutorials/user-stories#dwv-req-io-06-003-load-dicom-sr-annotations)) and written to ([DWV-REQ-IO-05-005](/tutorials/user-stories#dwv-req-io-05-005-write-dicom-sr-annotations))
 DICOM SR by the
-{@link AnnotationGroupFactory} (`create` and `toDicom`). The SR structure
-is based on the 'DICOM SR for communicating planar annotations' document
-from David A. Clunie
-([ref](https://docs.google.com/document/d/1bR6m7foTCzofoZKeIRN5YreBrkjgMcBfNA7r9wXEGR4/edit?tab=t.0)).
+{@link AnnotationGroupFactory} (`create` and `toDicom`).
 
 Supported templates:
 
 - [TID 1500](https://dicom.nema.org/medical/dicom/2024a/output/chtml/part16/chapter_A.html#sect_TID_1500)
-  "Measurement Report": read and written, the default annotation format,
+  "Measurement Report": read and written,
 - [TID 4100](https://dicom.nema.org/medical/dicom/2024a/output/chtml/part16/sect_ChestCADSRIODTemplates.html#sect_TID_4100)
   "Chest CAD SR": read and written as a `CADReport` (`createCADReport`
   and `toDicomCADReport`), its TID 4104 single image findings are read as
@@ -72,27 +60,17 @@ in their point list. A bidimensional line is written as two TID 300
 measurements ('Long Axis' and 'Short Axis'), each inferred from a two point
 polyline.
 
-An annotation references the image it was drawn on with its SOP Instance
-UID and, for a frame of a multi-frame instance, the 1-based
-`Referenced Frame Number` of that frame: the frames of a multi-frame
-instance share their UID, the frame number gives the annotation slice
-(and time). Annotations on single frame instances have no frame number:
-the UID gives their slice and time, a frame number read for them is
-dropped. An annotation on a multi-frame instance without frame number
-is located on its frame with the lowest number. The frame number is
-written in the Referenced SOP Sequence item, as the
+The referenced frame number of an annotation on a multi-frame instance
+is written in the Referenced SOP Sequence item, as the
 [Image Reference Macro](https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_C.18.4.html#table_C.18.4-1)
 defines it. dwv up to v0.38.0-beta.2 wrote it (and the
 `Referenced Segment Number`) one level up, in the IMAGE content item:
 when reading, it is taken from the Referenced SOP Sequence item and,
 if not there, from the content item.
 
-dwv up to v0.38.0-beta.2 wrote the time index plus one as frame number
-for images with a time dimension, single or multi-frame, and no frame
-number otherwise. When reading files from these versions, the value is
-kept as the annotation `legacyTimeIndex`: it gives the annotation time
-and, for a multi-frame instance, its frame is the one with the lowest
-number in that volume (the slice was not saved).
+The frame number written by dwv up to v0.38.0-beta.2 for images with a
+time dimension (the time index plus one) is kept as the annotation
+`legacyTimeIndex` when read.
 
 The time index of an annotation (`Annotation.getTimeIndex()`) is set
 when it is drawn, from the drawing position, or, for a read annotation,
@@ -100,16 +78,12 @@ from its referenced image when it is associated to a view.
 
 The annotation plane origin (`Annotation.planeOrigin`, not saved) is
 the origin of its referenced image. Data with SOP Instance UIDs
-repeated over slices (not DICOM conformant, for example from a faulty
-anonymiser) is loaded since slices are placed by position, but the
-reference does not identify one image: a drawn annotation keeps the
-origin and time of its drawing position, a read one is located on the
-first image with its UID (its time is then the one of that image).
+repeated over slices is loaded since slices are placed by position, but
+the reference does not identify one image: a drawn annotation keeps the
+origin and time of its drawing position.
 
-The SOP class is
-[Comprehensive SR](https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_A.35.3.html), or
-[Comprehensive 3D SR](https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_A.35.13.html)
-when the content holds a SCOORD3D (see
+The Comprehensive 3D SR SOP class is used when the content holds a
+SCOORD3D (see
 [Non acquisition plane annotations](#non-acquisition-plane-annotations)).
 
 ### TID 1500 format
@@ -167,8 +141,7 @@ Sequence" (0008,0110) of the written file, see `DwvCodes` in
 
 #### Non acquisition plane annotations
 
-Annotations drawn on a plane that is not the acquisition plane (for ex
-a coronal view of an axial acquisition) cannot be written as a SCOORD
+Annotations drawn on a non acquisition plane cannot be written as a SCOORD
 selected from an image: their geometry is written in patient coordinates as
 a SCOORD3D (which has no `SELECTED FROM` child) with the referenced frame of
 reference. The group then also contains:
@@ -180,9 +153,8 @@ reference. The group then also contains:
 
 When read, the SCOORD3D geometry is kept as the annotation
 `patientGeometry`: it gets a math shape once the annotation is set on a
-view. Such an annotation can only be written if its view is known (to
-convert plane positions to patient positions), otherwise it is skipped with
-a warning.
+view. Writing it needs its view, to convert plane positions to patient
+positions.
 
 #### Example
 
@@ -241,11 +213,7 @@ dwv 0.35 to 0.37 wrote TID 1500 reports without header nor image library,
 with only TID 1410 measurement groups, the label and colour as
 `HAS CONCEPT MOD` items (colour with the `(718499004, SCT, 'Color')` code),
 the label position as a DCM 'Reference Points' SCOORD and the plane of non
-acquisition plane annotations as a 'Reference Geometry' SCOORD3D. This
-format is still read.
-
-Referenced frame numbers written by dwv 0.34 to 0.37.0-beta.17 were 0-based
-(instead of 1-based), they are corrected when read.
+acquisition plane annotations as a 'Reference Geometry' SCOORD3D.
 
 ```bash
 CONTAINER: (126000, DCM, 'Imaging Measurement Report') = SEPARATE
@@ -285,8 +253,7 @@ Example DICOM SR file following the DWV 0.35 to 0.37 format with 3 rulers.
 
 ### DWV 0.34 format (deprecated)
 
-dwv 0.34 wrote a 'Measurement Group' root without content template. This
-format is still read.
+dwv 0.34 wrote a 'Measurement Group' root without content template.
 
 ```bash
 CONTAINER: (125007, DCM, 'Measurement Group') =
