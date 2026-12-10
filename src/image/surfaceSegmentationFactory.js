@@ -1,6 +1,5 @@
 import {
   getDicomSegmentDescriptionItem,
-  getDicomSegmentAlgorithmName,
   getDicomCIELabValue
 } from '../dicom/dicomSegment.js';
 import {
@@ -302,7 +301,8 @@ class SourceReferences {
  * - the Surface Points Normals Sequence (0066,0012) is not written,
  *   it is type 2,
  * - the Segment Sequence items have a Segment Algorithm Name (0062,0009),
- *   which is not part of the Surface Segmentation Module,
+ *   which is not part of the Surface Segmentation Module: it is the
+ *   segment one, empty if not set, whatever the algorithm type,
  * - with the `useTrianglePointIndexList` option, the retired 16 bit
  *   Triangle Point Index List (0066,0023) is used for the surfaces of
  *   at most 65535 points (retired in 2015c, see the note of
@@ -482,9 +482,8 @@ export class SurfaceSegmentationFactory {
         });
       }
       const segmentItem = getDicomSegmentDescriptionItem(segment);
-      // written even for MANUAL segments (see class doc)
-      segmentItem.SegmentAlgorithmName =
-        getDicomSegmentAlgorithmName(segment) ?? '';
+      // written for all segments, empty if not set (see class doc)
+      segmentItem.SegmentAlgorithmName = segment.algorithmName ?? '';
       segmentItem.SurfaceCount = meshes.length;
       segmentItem.ReferencedSurfaceSequence = {value: referencedSurfaces};
       segmentItems.push(segmentItem);
