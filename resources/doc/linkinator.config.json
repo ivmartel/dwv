@@ -1,0 +1,11 @@
+{
+  "recurse": true,
+  "checkFragments": true,
+  "skip": [
+    "^https?://(?!(localhost|127\\.0\\.0\\.1)[:/])",
+    "^http://localhost:(8042|8080)/",
+    "^http://127\\.0\\.0\\.1/cgi-bin/"
+  ],
+  "skipFragment": ["^L[0-9]+$"],
+  "verbosity": "error"
+}

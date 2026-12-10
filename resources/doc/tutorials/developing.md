@@ -41,7 +41,7 @@ For the application behaviour, check these tools:
     1. review changes
     1. run the `resources/scripts/finish-release` script with the release and next version
 1.  Create release from [github releases](https://github.com/ivmartel/dwv/releases) (creates the tag)
-1.  Create the doc for the release `yarn run doc` and push it on the `gh-pages` branch
+1.  Create the doc for the release `yarn run doc`, check its links with `yarn run doc-check` and push it on the `gh-pages` branch
 1.  Publish npm package: `npm publish` in the main directory on the `master` branch
 1.  Check the examples: on class doc or [examples](/tutorials/examples)
 1.  Create snapshots

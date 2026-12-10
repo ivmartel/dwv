@@ -99,6 +99,9 @@ When upgrading to a newer edition, update together:
 - `yarn build-demo` — builds the demo pages (`config/webpack.demo.js`), used
   by CI to publish to `gh-pages`.
 - `yarn doc` — generates jsdoc site (`resources/doc/jsdoc.conf.json`).
+- `yarn doc-check` — checks the links and anchors of the generated jsdoc
+  site in `build/doc` with linkinator (`resources/doc/linkinator.config.json`,
+  external links are not checked); run it after `yarn doc`. Needs Node >= 22.
 
 Tests live in `tests/<area>/*.test.js` mirroring `src/<area>/`, using vitest
 with `environment: 'node'` (jsdom pulled in as needed) and DICOM/zip/DICOMDIR
