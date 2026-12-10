@@ -109,6 +109,9 @@ number, a label (name) and a colour:
   Of Interest (ROI) becomes a segment and its contours are converted to a mask
   aligned with the referenced image.
 
+See the [segmentations](/tutorials/segmentation-spec#loading) specification for
+details.
+
 Annotations are loaded from a DICOM SR following the TID 1500 Measurement
 Report template. Each annotation has a shape, a label, measures and
 quantifications, and a reference to the image it was drawn on.
@@ -153,6 +156,9 @@ label (name) and colour, and references the image it was created on:
 - **Surface Segmentation**: each connected region of a segment becomes a
   closed triangulated surface, in the patient coordinates of the referenced
   image.
+
+See the [segmentations](/tutorials/segmentation-spec#saving) specification for
+details.
 
 Annotations are written as a DICOM SR following the TID 1500 Measurement
 Report template. Each annotation is written with its shape, its label, its

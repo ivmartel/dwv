@@ -4,6 +4,7 @@ does, as seen by its users. See:
 - [Input/output](/tutorials/io-spec)
 - [Tools](/tutorials/tools-spec)
 - [Annotations](/tutorials/annotations-spec)
+- [Segmentations](/tutorials/segmentation-spec)
 
 The specifications are the first documents, the others derive from them:
 
@@ -30,6 +31,7 @@ The user story groups derive from these specification sections:
 | `ui-tools` | view tools and filters | [view tools](/tutorials/tools-spec#view-tools), [filters](/tutorials/tools-spec#filters) |
 | `ui-draw` | draw tools | [draw tools](/tutorials/tools-spec#draw-tools) |
 | not split yet | annotations content and DICOM SR input/output | [annotations](/tutorials/annotations-spec) |
+| not split yet | segmentations content, display, editing and DICOM input/output | [segmentations](/tutorials/segmentation-spec) |
 
 For the parts of the DICOM standard that are supported, see the DICOM
 [conformance](/tutorials/conformance) page.
