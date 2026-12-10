@@ -27,7 +27,7 @@ const TagKeys = {
 };
 
 /**
- * Tests for the 'dicom/dicomPet.js' file.
+ * @file Tests for the 'dicom/dicomPet.js' file.
  */
 
 describe('dicom', () => {

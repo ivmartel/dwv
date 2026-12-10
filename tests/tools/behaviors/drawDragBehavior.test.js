@@ -16,6 +16,10 @@ import {
 } from './utils.js';
 
 /**
+ * @file Tests for the 'tools/behaviors/drawDragBehavior.js' file.
+ */
+
+/**
  * @returns {object} App stub for {@link DrawDragBehavior}.
  */
 function makeDrawDragApp() {

@@ -7,7 +7,7 @@ import {Index} from '../../src/math/index.js';
 import {Point3D} from '../../src/math/point.js';
 
 /**
- * Tests for the 'image/positionHelper.js' file.
+ * @file Tests for the 'image/positionHelper.js' file.
  */
 
 // ---------------------------------------------------------------------------

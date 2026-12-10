@@ -9,6 +9,10 @@ import {
   makeMockLayerGroup
 } from './utils.js';
 
+/**
+ * @file Tests for the 'tools/behaviors/twoTouchBehavior.js' file.
+ */
+
 describe('tools/behaviors', () => {
   describe('TwoTouchBehavior', () => {
     let behavior;

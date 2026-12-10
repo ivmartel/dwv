@@ -11,7 +11,7 @@ import {Point3D} from '../../src/math/point.js';
 import {Matrix33} from '../../src/math/matrix.js';
 
 /**
- * Tests for the production of surface meshes from masks.
+ * @file Tests for the production of surface meshes from masks.
  */
 
 /**

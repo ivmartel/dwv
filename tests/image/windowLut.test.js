@@ -4,7 +4,7 @@ import {WindowLut} from '../../src/image/windowLut.js';
 import {RescaleSlopeAndIntercept} from '../../src/image/rsi.js';
 
 /**
- * Tests for the 'image/windowLut.js' file.
+ * @file Tests for the 'image/windowLut.js' file.
  */
 
 describe('image', () => {

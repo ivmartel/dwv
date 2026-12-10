@@ -6,7 +6,7 @@ import {
 import {getTagFromDictionary} from '../../src/dicom/dicomTagInfo.js';
 
 /**
- * Tests for the 'dicom/dicomTagInfo.js' file.
+ * @file Tests for the 'dicom/dicomTagInfo.js' file.
  */
 
 describe('dicom', () => {

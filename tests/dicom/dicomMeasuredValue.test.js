@@ -22,7 +22,7 @@ const TagKeys = {
 };
 
 /**
- * Tests for the 'dicom/dicomMeasuredValue.js' file.
+ * @file Tests for the 'dicom/dicomMeasuredValue.js' file.
  */
 
 describe('dicom', () => {

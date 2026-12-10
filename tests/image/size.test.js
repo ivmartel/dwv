@@ -4,7 +4,7 @@ import {Index} from '../../src/math/index.js';
 import {Point} from '../../src/math/point.js';
 
 /**
- * Tests for the 'image/size.js' file.
+ * @file Tests for the 'image/size.js' file.
  */
 
 describe('image', () => {

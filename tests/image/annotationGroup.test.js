@@ -5,6 +5,10 @@ import {
 } from '../../src/image/annotationGroup.js';
 import * as loggerModule from '../../src/utils/logger.js';
 
+/**
+ * @file Tests for the 'image/annotationGroup.js' file.
+ */
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------

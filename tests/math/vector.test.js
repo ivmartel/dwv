@@ -2,7 +2,7 @@ import {describe, test, assert} from 'vitest';
 import {Vector3D} from '../../src/math/vector.js';
 
 /**
- * Tests for the 'math/point.js' file.
+ * @file Tests for the 'math/point.js' file.
  */
 
 describe('math', () => {

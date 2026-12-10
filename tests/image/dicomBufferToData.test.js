@@ -77,7 +77,7 @@ import syntheticImgData from '/tests/data/synthetic-img.json';
 import syntheticKosData from '/tests/data/synthetic-kos.json';
 
 /**
- * Tests for the 'image/dicomBufferToData.js' file.
+ * @file Tests for the 'image/dicomBufferToData.js' file.
  */
 
 // ---------------------------------------------------------------------------

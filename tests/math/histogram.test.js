@@ -3,7 +3,7 @@ import {Histogram} from '../../src/math/histogram.js';
 import {getStats} from '../../src/math/stats.js';
 
 /**
- * Tests for the 'math/histogram.js' file.
+ * @file Tests for the 'math/histogram.js' file.
  */
 
 /**

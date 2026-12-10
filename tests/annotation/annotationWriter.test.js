@@ -41,9 +41,8 @@ import {BidimensionalLine} from '../../src/math/bidimensionalLine.js';
  */
 
 /**
- * Tests for the TID 1500 annotation writer.
+ * @file Tests for the TID 1500 annotation writer.
  */
-/** @module tests/annotation */
 
 const CT_SOP_CLASS = '1.2.840.10008.5.1.4.1.1.2';
 const MR_SOP_CLASS = '1.2.840.10008.5.1.4.1.1.4';

@@ -22,7 +22,7 @@ const TagKeys = {
 
 
 /**
- * Tests for the 'dicom/dicomImageReference.js' file.
+ * @file Tests for the 'dicom/dicomImageReference.js' file.
  */
 
 describe('dicom', () => {

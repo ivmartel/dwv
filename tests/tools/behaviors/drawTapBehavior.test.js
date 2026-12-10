@@ -15,6 +15,10 @@ import {
 } from './utils.js';
 
 /**
+ * @file Tests for the 'tools/behaviors/drawTapBehavior.js' file.
+ */
+
+/**
  * Minimal mock for {@link DrawSelect}
  * (methods used by {@link DrawTapBehavior}).
  *

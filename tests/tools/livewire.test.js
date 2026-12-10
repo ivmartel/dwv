@@ -27,6 +27,10 @@ import {Livewire} from '../../src/tools/livewire.js';
 import {LayerGroupPointer} from '../../src/tools/layerGroupPointer.js';
 
 /**
+ * @file Tests for the 'tools/livewire.js' file.
+ */
+
+/**
  * Minimal app stub for {@link Livewire} and {@link LayerGroupPointer}.
  *
  * @returns {object} Mock application.

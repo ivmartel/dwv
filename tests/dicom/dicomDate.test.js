@@ -13,7 +13,7 @@ import {
 } from '../../src/dicom/dicomDate.js';
 
 /**
- * Tests for the 'dicom/dicomDate.js' file.
+ * @file Tests for the 'dicom/dicomDate.js' file.
  */
 
 describe('dicom', () => {

@@ -2,7 +2,7 @@ import {describe, test, assert} from 'vitest';
 import {i18n} from '../../src/utils/i18n.js';
 
 /**
- * Tests for the 'utils/colour' file.
+ * @file Tests for the 'utils/colour' file.
  */
 
 describe('utils', () => {

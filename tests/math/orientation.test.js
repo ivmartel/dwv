@@ -18,7 +18,7 @@ import {
 } from '../../src/math/orientation.js';
 
 /**
- * Tests for the 'math/point.js' file.
+ * @file Tests for the 'math/point.js' file.
  */
 
 describe('math', () => {

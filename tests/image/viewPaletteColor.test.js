@@ -10,6 +10,10 @@ import {
   opaqueAlpha
 } from './utils/viewTestHelpers.js';
 
+/**
+ * @file Tests for the 'image/viewPaletteColor.js' file.
+ */
+
 describe('image', () => {
 
   afterEach(() => {

@@ -2,7 +2,7 @@ import {describe, test, expect, vi} from 'vitest';
 import {logger} from '../../src/utils/logger.js';
 
 /**
- * Tests for the 'utils/logger' file.
+ * @file Tests for the 'utils/logger' file.
  */
 
 describe('utils', () => {

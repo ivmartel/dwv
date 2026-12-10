@@ -10,7 +10,7 @@ import {DeleteSegmentCommand} from '../../src/command/deleteSegmentCommand.js';
 import {logger} from '../../src/utils/logger.js';
 
 /**
- * Tests for the 'command/deleteSegmentCommand.js' file.
+ * @file Tests for the 'command/deleteSegmentCommand.js' file.
  */
 
 describe('DeleteSegmentCommand', () => {

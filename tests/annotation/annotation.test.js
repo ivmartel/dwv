@@ -44,9 +44,8 @@ import tid1500v0Bidimensional from './tid1500-0/sr-bidimensional.dcm?inline';
 import syntheticSrData from '/tests/data/synthetic-sr.json';
 
 /**
- * Tests for the annotation I/O.
+ * @file Tests for the annotation I/O.
  */
-/** @module tests/annotation */
 
 describe('annotation', () => {
   /**

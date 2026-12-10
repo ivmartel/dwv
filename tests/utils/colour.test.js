@@ -14,7 +14,7 @@ import {
 } from '../../src/utils/colour.js';
 
 /**
- * Tests for the 'utils/colour' file.
+ * @file Tests for the 'utils/colour' file.
  */
 
 describe('utils', () => {

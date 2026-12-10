@@ -5,6 +5,10 @@ import {getLoaderList} from '../../src/io/loaderList.js';
 import {MockIoLoader} from './utils/mockIoLoader.js';
 
 /**
+ * @file Tests for the 'io/filesLoader.js' file.
+ */
+
+/**
  * Test double for `FileReader` used by `FilesLoader`.
  * It simulates success, error, abort and pending read behaviors.
  */

@@ -10,7 +10,7 @@ import {Spacing} from '../../src/image/spacing.js';
 import {Point3D} from '../../src/math/point.js';
 
 /**
- * Tests for the 'command/drawBrushCommand.js' file.
+ * @file Tests for the 'command/drawBrushCommand.js' file.
  */
 
 /**

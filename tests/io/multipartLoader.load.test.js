@@ -8,11 +8,10 @@ import bbmri53323131 from '../data/bbmri-53323131.dcm?inline';
 import bbmri53323275 from '../data/bbmri-53323275.dcm?inline';
 
 /**
- * End-to-end load tests for the 'io/multipartLoader.js' file.
+ * @file End-to-end load tests for the 'io/multipartLoader.js' file.
  * These tests use real multipart buffers and the full loader pipeline
  * (parseMultipart → MemoryLoader → DicomDataLoader) without any mocks.
  */
-/** @module tests/io */
 
 describe('io', () => {
 

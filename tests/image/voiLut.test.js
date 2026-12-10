@@ -5,7 +5,7 @@ import {
 } from '../../src/image/voiLut.js';
 
 /**
- * Tests for the 'image/voiLut.js' file.
+ * @file Tests for the 'image/voiLut.js' file.
  */
 
 describe('image', () => {

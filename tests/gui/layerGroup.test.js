@@ -21,7 +21,7 @@ import {getIdentityMat33} from '../../src/math/matrix.js';
 import * as loggerModule from '../../src/utils/logger.js';
 
 /**
- * Tests for the 'gui/layerGroup.js' file.
+ * @file Tests for the 'gui/layerGroup.js' file.
  */
 
 /**

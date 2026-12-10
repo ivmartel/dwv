@@ -9,7 +9,7 @@ import {Spacing} from '../../src/image/spacing.js';
 import {Geometry} from '../../src/image/geometry.js';
 
 /**
- * Tests for the 'image/planeHelper.js' file.
+ * @file Tests for the 'image/planeHelper.js' file.
  */
 
 // ---------------------------------------------------------------------------

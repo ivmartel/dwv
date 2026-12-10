@@ -6,6 +6,10 @@ import {
   opaqueAlpha
 } from './utils/viewTestHelpers.js';
 
+/**
+ * @file Tests for the 'image/viewRgb.js' file.
+ */
+
 describe('image', () => {
 
   /**

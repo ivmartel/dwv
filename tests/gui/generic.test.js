@@ -6,9 +6,8 @@ import {
 } from '../../src/gui/generic.js';
 
 /**
- * Tests for the 'gui/generic.js' file.
+ * @file Tests for the 'gui/generic.js' file.
  */
-/** @module tests/gui */
 
 /**
  * Create a mock document whose canvases pass or fail

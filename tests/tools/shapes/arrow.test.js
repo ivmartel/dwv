@@ -7,6 +7,10 @@ import {Point2D} from '../../../src/math/point.js';
 import {makeAnnotation} from './utils.js';
 
 /**
+ * @file Tests for the 'tools/shapes/arrow.js' file.
+ */
+
+/**
  * @param {number} x X.
  * @param {number} y Y.
  * @returns {Point2D} Point.

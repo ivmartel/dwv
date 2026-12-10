@@ -10,6 +10,10 @@ import {Point2D} from '../../../src/math/point.js';
 import {makeAnnotation} from './utils.js';
 
 /**
+ * @file Tests for the 'tools/shapes/protractor.js' file.
+ */
+
+/**
  * @param {number} x X.
  * @param {number} y Y.
  * @returns {Point2D} Point.

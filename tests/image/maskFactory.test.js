@@ -36,7 +36,7 @@ import syntheticSegData from '/tests/data/synthetic-seg.json';
 const syntheticData = [...syntheticImgData, ...syntheticSegData];
 
 /**
- * Tests for the 'image/maskFactory.js' file.
+ * @file Tests for the 'image/maskFactory.js' file.
  */
 
 // ---------------------------------------------------------------------------

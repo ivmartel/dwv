@@ -15,7 +15,7 @@ import {DicomCode} from '../../src/dicom/dicomCode.js';
 import {RGB} from '../../src/utils/colour.js';
 
 /**
- * Tests for the DICOM Surface Segmentation writer.
+ * @file Tests for the DICOM Surface Segmentation writer.
  */
 
 /**

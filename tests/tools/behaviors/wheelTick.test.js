@@ -3,6 +3,10 @@ import {describe, test, assert, beforeEach} from 'vitest';
 import {WheelTick} from '../../../src/tools/behaviors/wheelTick.js';
 import {makeMockWheelEvent} from './utils.js';
 
+/**
+ * @file Tests for the 'tools/behaviors/wheelTick.js' file.
+ */
+
 describe('tools/behaviors', () => {
   describe('WheelTick', () => {
     let wheelTick;

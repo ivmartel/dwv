@@ -20,6 +20,10 @@ vi.mock('../../src/app/application.js', () => ({
 import {ZoomAndPan} from '../../src/tools/zoomPan.js';
 import {PositionSetTapBehavior} from '../../src/tools/behaviors/tapBehavior.js';
 
+/**
+ * @file Tests for the 'tools/zoomPan.js' file.
+ */
+
 describe('ZoomAndPan', () => {
 
   afterEach(() => {

@@ -5,6 +5,10 @@ import {getLoaderList} from '../../src/io/loaderList.js';
 import {MockIoLoader} from './utils/mockIoLoader.js';
 
 /**
+ * @file Tests for the 'io/urlsLoader.js' file.
+ */
+
+/**
  * Test double for `XMLHttpRequest` used by `UrlsLoader`.
  */
 class MockXMLHttpRequest {

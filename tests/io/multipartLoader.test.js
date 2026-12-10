@@ -22,9 +22,8 @@ import {fileContentTypes} from '../../src/io/filesLoader.js';
 import {urlContentTypes} from '../../src/io/urlsLoader.js';
 
 /**
- * Tests for the 'io/multipartLoader.js' file.
+ * @file Tests for the 'io/multipartLoader.js' file.
  */
-/** @module tests/io */
 
 describe('io', () => {
 

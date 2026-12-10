@@ -3,7 +3,7 @@ import {Point2D} from '../../src/math/point.js';
 import {ROI} from '../../src/math/roi.js';
 
 /**
- * Tests for the 'math/roi.js' file.
+ * @file Tests for the 'math/roi.js' file.
  */
 
 describe('math', () => {

@@ -28,7 +28,7 @@ import syntheticRtssData from '/tests/data/synthetic-rtss.json';
 const syntheticData = [...syntheticImgData, ...syntheticRtssData];
 
 /**
- * Tests for the 'image/rtStructFactory.js' file.
+ * @file Tests for the 'image/rtStructFactory.js' file.
  */
 
 // ---------------------------------------------------------------------------

@@ -9,6 +9,10 @@ import {
   makeMockLayerGroup
 } from './utils.js';
 
+/**
+ * @file Tests for the 'tools/behaviors/hoverBehavior.js' file.
+ */
+
 describe('tools/behaviors', () => {
   describe('HoverBehavior', () => {
     let behavior;

@@ -5,7 +5,7 @@ import {
 import * as loggerModule from '../../src/utils/logger.js';
 
 /**
- * Tests for the 'image/maskSegmentViewHelper.js' file.
+ * @file Tests for the 'image/maskSegmentViewHelper.js' file.
  */
 
 describe('image', () => {

@@ -3,9 +3,8 @@ import {ToolboxController} from '../../src/app/toolboxController.js';
 import {InteractionEventNames} from '../../src/gui/generic.js';
 
 /**
- * Tests for the 'app/toolboxController.js' file.
+ * @file Tests for the 'app/toolboxController.js' file.
  */
-/** @module tests/app */
 
 /**
  * Test tool that records its calls.

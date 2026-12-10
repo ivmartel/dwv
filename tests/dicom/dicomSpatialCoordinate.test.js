@@ -30,7 +30,7 @@ const TagKeys = {
 };
 
 /**
- * Tests for the 'dicom/dicomSpatialCoordinate.js' file.
+ * @file Tests for the 'dicom/dicomSpatialCoordinate.js' file.
  */
 
 describe('dicom', () => {

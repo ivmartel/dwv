@@ -7,9 +7,8 @@ import {
 } from '../../src/dicom/dataElement.js';
 
 /**
- * Tests for the 'dicom/dataElement.js' file.
+ * @file Tests for the 'dicom/dataElement.js' file.
  */
-/** @module tests/dicom */
 
 describe('dicom', () => {
 

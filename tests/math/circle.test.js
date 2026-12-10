@@ -4,7 +4,7 @@ import {Index} from '../../src/math/index.js';
 import {Circle} from '../../src/math/circle.js';
 
 /**
- * Tests for the 'math/circle.js' file.
+ * @file Tests for the 'math/circle.js' file.
  */
 
 describe('math', () => {

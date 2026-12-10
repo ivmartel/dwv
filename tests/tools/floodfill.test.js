@@ -31,6 +31,10 @@ import {LayerGroupPointer} from '../../src/tools/layerGroupPointer.js';
 import {Floodfill} from '../../src/tools/floodfill.js';
 
 /**
+ * @file Tests for the 'tools/floodfill.js' file.
+ */
+
+/**
  * Minimal app stub for {@link Floodfill} and {@link LayerGroupPointer}.
  *
  * @returns {object} Mock application.

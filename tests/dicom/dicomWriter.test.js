@@ -47,7 +47,7 @@ const syntheticData = [
 ];
 
 /**
- * Tests for the 'dicom/dicomWriter.js' file.
+ * @file Tests for the 'dicom/dicomWriter.js' file.
  */
 
 describe('dicom', () => {

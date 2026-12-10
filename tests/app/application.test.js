@@ -16,7 +16,7 @@ import syntheticSegData from '/tests/data/synthetic-seg.json';
 import syntheticRtssData from '/tests/data/synthetic-rtss.json';
 
 /**
- * Tests for the 'app/application.js' file.
+ * @file Tests for the 'app/application.js' file.
  */
 
 describe('app', () => {

@@ -4,7 +4,7 @@ import {Index} from '../../src/math/index.js';
 import {Ellipse, getEllipseIndices} from '../../src/math/ellipse.js';
 
 /**
- * Tests for the 'math/ellipse.js' file.
+ * @file Tests for the 'math/ellipse.js' file.
  */
 
 describe('math', () => {

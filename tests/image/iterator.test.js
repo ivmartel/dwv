@@ -19,7 +19,7 @@ import {
 import {Image} from '../../src/image/image.js';
 
 /**
- * Tests for the 'image/iterator.js' file.
+ * @file Tests for the 'image/iterator.js' file.
  */
 
 describe('image', () => {

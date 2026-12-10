@@ -35,7 +35,7 @@ class FakeResamplingWorker {
 }
 
 /**
- * Tests for the 'image/image.js' file.
+ * @file Tests for the 'image/image.js' file.
  */
 
 describe('image', () => {

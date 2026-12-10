@@ -78,9 +78,8 @@ vi.mock('../../src/io/memoryLoader.js', () => ({
 import {LoadController, loadEventNames} from '../../src/app/loadController.js';
 
 /**
- * Tests for the 'app/loadController.js' file.
+ * @file Tests for the 'app/loadController.js' file.
  */
-/** @module tests/app */
 
 /**
  * Listen to all load events of a controller.

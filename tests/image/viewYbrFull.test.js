@@ -9,6 +9,10 @@ import {
   opaqueAlpha
 } from './utils/viewTestHelpers.js';
 
+/**
+ * @file Tests for the 'image/viewYbrFull.js' file.
+ */
+
 describe('image', () => {
 
   /**

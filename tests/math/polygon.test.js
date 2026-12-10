@@ -2,7 +2,7 @@ import {describe, test, assert} from 'vitest';
 import {simplifyPolygon} from '../../src/math/polygon.js';
 
 /**
- * Tests for the 'math/polygon.js' file.
+ * @file Tests for the 'math/polygon.js' file.
  */
 
 describe('math', () => {

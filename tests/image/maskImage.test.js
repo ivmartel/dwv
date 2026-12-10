@@ -45,7 +45,7 @@ function countOf(histogram, value) {
 }
 
 /**
- * Tests for the 'image/maskImage.js' file.
+ * @file Tests for the 'image/maskImage.js' file.
  */
 
 describe('MaskImage', () => {

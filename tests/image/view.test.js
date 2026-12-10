@@ -10,7 +10,7 @@ import {RescaleSlopeAndIntercept} from '../../src/image/rsi.js';
 import {WindowLevel} from '../../src/image/windowLevel.js';
 
 /**
- * Tests for the 'image/view.js' file.
+ * @file Tests for the 'image/view.js' file.
  */
 
 describe('image', () => {

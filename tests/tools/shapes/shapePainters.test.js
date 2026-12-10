@@ -14,6 +14,10 @@ import {
   makeAnnotation as _makeAnnotation
 } from './utils.js';
 
+/**
+ * @file Tests for the 'tools/shapes/shapePainters.js' file.
+ */
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------

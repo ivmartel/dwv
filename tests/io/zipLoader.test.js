@@ -3,7 +3,7 @@ import {describe, test, assert} from 'vitest';
 import {ZipLoader} from '../../src/io/zipLoader.js';
 
 /**
- * Tests for the 'io/zipLoader.js' file.
+ * @file Tests for the 'io/zipLoader.js' file.
  */
 
 describe('io', () => {

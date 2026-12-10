@@ -11,7 +11,7 @@ import {b64urlToArrayBuffer} from './utils.js';
 import dwvTestAnonymise from '/tests/data/dwv-test-anonymise.dcm?inline';
 
 /**
- * Tests for the 'dicom/simpleTagValues.js' file.
+ * @file Tests for the 'dicom/simpleTagValues.js' file.
  */
 
 describe('dicom', () => {

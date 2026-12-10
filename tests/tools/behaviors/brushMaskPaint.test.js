@@ -14,6 +14,10 @@ import {Size} from '../../../src/image/size.js';
 import {Spacing} from '../../../src/image/spacing.js';
 import {Point3D} from '../../../src/math/point.js';
 
+/**
+ * @file Tests for the 'tools/behaviors/brushMaskPaint.js' file.
+ */
+
 describe('BrushMaskPaint', () => {
   /** @type {BrushMaskPaint} */
   let paint;

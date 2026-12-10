@@ -21,6 +21,11 @@ import {
   makeShapeGroupWithAnchors,
 } from './utils.js';
 
+/**
+ * @file Tests for the 'tools/shapes/shapeRenderer.js' file, through
+ * the shape factories.
+ */
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------

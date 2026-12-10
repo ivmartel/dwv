@@ -2,7 +2,7 @@ import {describe, test, assert} from 'vitest';
 import {Spacing} from '../../src/image/spacing.js';
 
 /**
- * Tests for the 'image/spacing.js' file.
+ * @file Tests for the 'image/spacing.js' file.
  */
 
 describe('image', () => {

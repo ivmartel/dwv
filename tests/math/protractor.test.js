@@ -3,7 +3,7 @@ import {Point2D} from '../../src/math/point.js';
 import {Protractor} from '../../src/math/protractor.js';
 
 /**
- * Tests for the 'math/protractor.js' file.
+ * @file Tests for the 'math/protractor.js' file.
  */
 
 describe('math', () => {

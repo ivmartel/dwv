@@ -17,7 +17,7 @@ import {Spacing} from '../../src/image/spacing.js';
 import {Matrix33} from '../../src/math/matrix.js';
 
 /**
- * Tests for the 'dicom/dicomImage.js' file.
+ * @file Tests for the 'dicom/dicomImage.js' file.
  */
 
 describe('dicom', () => {

@@ -16,6 +16,10 @@ import {
 } from './utils.js';
 import * as loggerModule from '../../../src/utils/logger.js';
 
+/**
+ * @file Tests for the 'tools/behaviors/doubleClickBehavior.js' file.
+ */
+
 describe('tools/behaviors', () => {
   describe('DoubleClickBehavior', () => {
     let behavior;

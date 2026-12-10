@@ -12,9 +12,8 @@ import {
 } from '../../src/utils/array.js';
 
 /**
- * Tests for the 'utils/array' file.
+ * @file Tests for the 'utils/array' file.
  */
-/** @module tests/utils */
 
 describe('utils', () => {
 

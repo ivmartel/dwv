@@ -12,7 +12,7 @@ import bbmriZip from '../data/bbmri.zip?inline';
 import dwvTestBadZip from '../data/dwv-test_bad.zip?inline';
 
 /**
- * Tests for the 'io/memoryLoader.js' file.
+ * @file Tests for the 'io/memoryLoader.js' file.
  */
 
 describe('io', () => {

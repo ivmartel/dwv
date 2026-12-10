@@ -6,7 +6,7 @@ import {
 } from '../../src/image/windowLevel.js';
 
 /**
- * Tests for the 'image/windowLevel.js' file.
+ * @file Tests for the 'image/windowLevel.js' file.
  */
 
 describe('image', () => {

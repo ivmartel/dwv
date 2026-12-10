@@ -18,6 +18,10 @@ import {
 } from './utils.js';
 import * as loggerModule from '../../../src/utils/logger.js';
 
+/**
+ * @file Tests for the 'tools/behaviors/dragBehavior.js' file.
+ */
+
 describe('tools/behaviors', () => {
   describe('DragStep', () => {
     test('stores points and computes delta Scalar2D', () => {

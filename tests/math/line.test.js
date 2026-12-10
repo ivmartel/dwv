@@ -11,7 +11,7 @@ import {
 } from '../../src/math/line.js';
 
 /**
- * Tests for the 'math/line.js' file.
+ * @file Tests for the 'math/line.js' file.
  */
 
 describe('math', () => {

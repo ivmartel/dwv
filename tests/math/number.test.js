@@ -9,7 +9,7 @@ import {
 import * as loggerModule from '../../src/utils/logger.js';
 
 /**
- * Tests for the 'math/number.js' file.
+ * @file Tests for the 'math/number.js' file.
  */
 
 describe('math', () => {

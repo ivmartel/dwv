@@ -4,7 +4,7 @@ import {Stage} from '../../src/gui/stage.js';
 import * as loggerModule from '../../src/utils/logger.js';
 
 /**
- * Tests for the 'gui/stage.js' file.
+ * @file Tests for the 'gui/stage.js' file.
  */
 
 /**

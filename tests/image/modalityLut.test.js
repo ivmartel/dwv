@@ -6,7 +6,7 @@ import {
 import {RescaleSlopeAndIntercept} from '../../src/image/rsi.js';
 
 /**
- * Tests for the 'image/modalityLut.js' file.
+ * @file Tests for the 'image/modalityLut.js' file.
  */
 
 describe('image', () => {

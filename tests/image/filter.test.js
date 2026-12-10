@@ -11,7 +11,7 @@ import {Image} from '../../src/image/image.js';
 import {Point3D} from '../../src/math/point.js';
 
 /**
- * Tests for the 'image/filter.js' file.
+ * @file Tests for the 'image/filter.js' file.
  */
 
 // ---------------------------------------------------------------------------

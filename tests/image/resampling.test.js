@@ -13,7 +13,7 @@ import {
 import {ThreadPool} from '../../src/utils/thread.js';
 
 /**
- * Tests for the 'image/resamplingFilter.js' file.
+ * @file Tests for the 'image/resamplingFilter.js' file.
  */
 
 describe('image', () => {

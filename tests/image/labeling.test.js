@@ -7,7 +7,7 @@ import {LabelingFilter} from '../../src/image/labelingFilter.js';
 import {generateWorkerMessage} from '../../src/image/labelingThread.js';
 
 /**
- * Tests for the 'image/labelingFilter.js' file.
+ * @file Tests for the 'image/labelingFilter.js' file.
  */
 
 describe('image', () => {

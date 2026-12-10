@@ -6,7 +6,7 @@ import {
 } from '../../src/image/maskPolygons.js';
 
 /**
- * Tests for the 'image/maskPolygons.js' file.
+ * @file Tests for the 'image/maskPolygons.js' file.
  */
 
 /**

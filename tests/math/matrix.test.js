@@ -9,7 +9,7 @@ import {
 import {BIG_EPSILON} from '../../src/math/number.js';
 
 /**
- * Tests for the 'math/point.js' file.
+ * @file Tests for the 'math/point.js' file.
  */
 
 describe('math', () => {

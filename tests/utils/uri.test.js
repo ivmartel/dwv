@@ -9,7 +9,7 @@ import {
 } from '../../src/utils/uri.js';
 
 /**
- * Tests for the 'utils/uri.js' file.
+ * @file Tests for the 'utils/uri.js' file.
  */
 
 describe('utils', () => {

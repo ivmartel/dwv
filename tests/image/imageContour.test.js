@@ -4,7 +4,7 @@ import {Size} from '../../src/image/size.js';
 import {ImageContour} from '../../src/image/imageContour.js';
 
 /**
- * Tests for the 'image/imageContour.js' file.
+ * @file Tests for the 'image/imageContour.js' file.
  */
 
 describe('ImageContour', () => {

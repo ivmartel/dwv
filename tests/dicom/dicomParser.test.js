@@ -35,7 +35,7 @@ import dwvTestSequence from '../data/dwv-test-sequence.dcm?inline';
 import dwvDicomDir from '../data/DICOMDIR?inline';
 
 /**
- * Tests for the 'dicom/dicomParser.js' file.
+ * @file Tests for the 'dicom/dicomParser.js' file.
  */
 
 describe('dicom', () => {

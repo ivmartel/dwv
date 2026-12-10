@@ -19,6 +19,10 @@ vi.mock('../../src/app/application.js', () => ({
 
 import {Opacity} from '../../src/tools/opacity.js';
 
+/**
+ * @file Tests for the 'tools/opacity.js' file.
+ */
+
 describe('Opacity', () => {
 
   afterEach(() => {

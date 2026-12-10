@@ -17,7 +17,7 @@ import {cielabToSrgb, uintLabToLab} from '../../src/utils/colour.js';
  */
 
 /**
- * Tests for the 'dicom/dicomSegment.js' file.
+ * @file Tests for the 'dicom/dicomSegment.js' file.
  */
 
 describe('dicom', () => {

@@ -11,6 +11,10 @@ import {
   makeMockWheelEvent
 } from './utils.js';
 
+/**
+ * @file Tests for the 'tools/behaviors/wheelBehavior.js' file.
+ */
+
 describe('tools/behaviors', () => {
   describe('WheelBehavior', () => {
     let behavior;

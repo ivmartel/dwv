@@ -6,7 +6,7 @@ import {
 } from '../../src/image/domReader.js';
 
 /**
- * Tests for the 'image/domReader.js' file.
+ * @file Tests for the 'image/domReader.js' file.
  */
 
 // ---------------------------------------------------------------------------

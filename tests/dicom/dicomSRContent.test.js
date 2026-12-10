@@ -12,6 +12,10 @@ import {
 import {DataElement} from '../../src/dicom/dataElement.js';
 import {DicomCode} from '../../src/dicom/dicomCode.js';
 
+/**
+ * @file Tests for the 'dicom/dicomSRContent.js' file.
+ */
+
 // Tag keys used in tests (must match module TagKeys)
 const TagKeys = {
   ContentTemplateSequence: '0040A504',

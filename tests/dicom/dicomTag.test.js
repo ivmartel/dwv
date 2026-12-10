@@ -5,7 +5,7 @@ import {
 } from '../../src/dicom/dicomTag.js';
 
 /**
- * Tests for the 'dicom/dicomTag.js' file.
+ * @file Tests for the 'dicom/dicomTag.js' file.
  */
 
 describe('dicom', () => {

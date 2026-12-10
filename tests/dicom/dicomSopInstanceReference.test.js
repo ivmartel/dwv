@@ -7,7 +7,7 @@ import {
 import {DataElement} from '../../src/dicom/dataElement.js';
 
 /**
- * Tests for the 'dicom/dicomSopInstanceReference.js' file.
+ * @file Tests for the 'dicom/dicomSopInstanceReference.js' file.
  */
 
 /**

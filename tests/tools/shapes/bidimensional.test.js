@@ -11,6 +11,10 @@ import {
 } from './utils.js';
 
 /**
+ * @file Tests for the 'tools/shapes/bidimensional.js' file.
+ */
+
+/**
  * Build a horizontal BidimensionalLine annotation via the factory.
  * The short axis is fully initialised by setAnnotationMathShape.
  *

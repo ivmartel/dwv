@@ -9,7 +9,7 @@ import {
 } from '../../src/utils/string.js';
 
 /**
- * Tests for the 'utils/string' file.
+ * @file Tests for the 'utils/string' file.
  */
 
 describe('utils', () => {

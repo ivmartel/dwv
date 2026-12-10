@@ -19,6 +19,10 @@ import {Protractor} from '../../../src/math/protractor.js';
 import {Point2D} from '../../../src/math/point.js';
 import {makeAnnotation as _makeAnnotation} from './utils.js';
 
+/**
+ * @file Tests for the 'tools/shapes/shapeAnnotators.js' file.
+ */
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------

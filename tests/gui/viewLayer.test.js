@@ -13,7 +13,7 @@ import {custom} from '../../src/app/custom.js';
 import {CanvasSizeChecker} from '../../src/gui/generic.js';
 
 /**
- * Tests for the 'gui/viewLayer.js' file.
+ * @file Tests for the 'gui/viewLayer.js' file.
  */
 
 /**

@@ -2,7 +2,7 @@ import {describe, test, assert} from 'vitest';
 import {mergeObjects} from '../../src/utils/operator.js';
 
 /**
- * Tests for the 'utils/operator.js' file.
+ * @file Tests for the 'utils/operator.js' file.
  */
 
 describe('utils', () => {

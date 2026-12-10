@@ -47,6 +47,10 @@ vi.mock('../../src/utils/thread.js', () => {
 import {PixelBufferDecoder} from '../../src/image/decoder.js';
 import {ThreadPool} from '../../src/utils/thread.js';
 
+/**
+ * @file Tests for the 'image/decoder.js' file.
+ */
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------

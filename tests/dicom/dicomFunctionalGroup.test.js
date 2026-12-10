@@ -10,7 +10,7 @@ import {
 } from '../../src/dicom/simpleTagValues.js';
 
 /**
- * Tests for the 'dicom/dicomFunctionalGroup.js' file.
+ * @file Tests for the 'dicom/dicomFunctionalGroup.js' file.
  */
 
 describe('dicom', () => {

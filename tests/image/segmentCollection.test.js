@@ -8,7 +8,7 @@ import {SegmentCollection} from '../../src/image/segmentCollection.js';
 import * as loggerModule from '../../src/utils/logger.js';
 
 /**
- * Tests for the 'image/segmentCollection.js' file.
+ * @file Tests for the 'image/segmentCollection.js' file.
  */
 
 // ---------------------------------------------------------------------------

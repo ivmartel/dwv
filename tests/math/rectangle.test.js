@@ -7,7 +7,7 @@ import {
 } from '../../src/math/rectangle.js';
 
 /**
- * Tests for the 'math/rectangle.js' file.
+ * @file Tests for the 'math/rectangle.js' file.
  */
 
 describe('math', () => {

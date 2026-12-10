@@ -10,6 +10,10 @@ import {
 } from './utils/viewTestHelpers.js';
 
 /**
+ * @file Tests for the 'image/viewMonochrome.js' file.
+ */
+
+/**
  * Build a minimal WindowLut mock whose `getValue` returns its input unchanged.
  *
  * @returns {{getValue: Function}} Identity window LUT.

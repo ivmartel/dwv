@@ -23,6 +23,10 @@ import {LayerGroupPointer} from '../../src/tools/layerGroupPointer.js';
 import {RectangleFactory} from '../../src/tools/shapes/rectangle.js';
 
 /**
+ * @file Tests for the 'tools/draw.js' file.
+ */
+
+/**
  * @param {object} [overrides] Override app methods.
  * @returns {object} Minimal {@link App} stub for {@link Draw}.
  */

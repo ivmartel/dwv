@@ -11,13 +11,13 @@ import {
 } from '../../dev/pacs/ups.js';
 
 /**
- * Tests for the 'dev/pacs/ups.js' file (UPS-RS client, PS3.18 section 11).
+ * @file Tests for the 'dev/pacs/ups.js' file (UPS-RS client,
+ * PS3.18 section 11).
  *
  * The HTTP and WebSocket layers are injected, so no network is touched: the
  * requestFactory records every call and returns scripted responses, and the
  * WebSocket factory returns a hand-controlled mock.
  */
-/** @module tests/pacs */
 
 const SOP_INSTANCE_UID = '00080018';
 const PROCEDURE_STEP_STATE = '00741000';

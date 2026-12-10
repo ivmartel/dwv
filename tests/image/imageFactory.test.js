@@ -31,7 +31,7 @@ const creationCases = [
 ];
 
 /**
- * Tests for the 'image/imageFactory.js' file.
+ * @file Tests for the 'image/imageFactory.js' file.
  */
 
 /**

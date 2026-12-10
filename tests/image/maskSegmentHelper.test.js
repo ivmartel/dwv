@@ -10,7 +10,7 @@ import {Point3D} from '../../src/math/point.js';
 import * as loggerModule from '../../src/utils/logger.js';
 
 /**
- * Tests for the 'image/maskSegmentHelper.js' file.
+ * @file Tests for the 'image/maskSegmentHelper.js' file.
  */
 
 // ---------------------------------------------------------------------------

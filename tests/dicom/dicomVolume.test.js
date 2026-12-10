@@ -21,7 +21,7 @@ import {
 import syntheticData from '/tests/data/synthetic-img.json';
 
 /**
- * Tests for the 'dicom/dicomVolume.js' file.
+ * @file Tests for the 'dicom/dicomVolume.js' file.
  */
 
 /**

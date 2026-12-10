@@ -18,9 +18,8 @@ import {getStructureElementsList} from '../../dev/dicom/dataStructures.js';
 import syntheticData from '/tests/data/synthetic-img.json';
 
 /**
- * Tests for the 'app/dataController.js' file.
+ * @file Tests for the 'app/dataController.js' file.
  */
-/** @module tests/app */
 
 /**
  * Related DICOM tag keys.

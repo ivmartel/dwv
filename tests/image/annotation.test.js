@@ -11,6 +11,10 @@ import {Rectangle} from '../../src/math/rectangle.js';
 import {Path} from '../../src/math/path.js';
 import * as loggerModule from '../../src/utils/logger.js';
 
+/**
+ * @file Tests for the 'image/annotation.js' file.
+ */
+
 // ---------------------------------------------------------------------------
 // Mock ViewController
 // ---------------------------------------------------------------------------

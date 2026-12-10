@@ -9,7 +9,7 @@ import dwvTestSequence from '../data/dwv-test-sequence.dcm?inline';
 import leadtoolsRle from '../data/leadtools-flowers-8-mono2-rle.dcm?inline';
 
 /**
- * Tests for the 'dicom/dicomElementsWrapper.js' file.
+ * @file Tests for the 'dicom/dicomElementsWrapper.js' file.
  */
 
 describe('dicom', () => {

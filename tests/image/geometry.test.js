@@ -13,9 +13,8 @@ import {Matrix33, getIdentityMat33} from '../../src/math/matrix.js';
 import {getOrientationFromCosines} from '../../src/math/orientation.js';
 
 /**
- * Tests for the 'image/geometry.js' file.
+ * @file Tests for the 'image/geometry.js' file.
  */
-/** @module tests/image */
 
 describe('image', () => {
 

@@ -6,7 +6,7 @@ import {
 } from '../../src/math/stats.js';
 
 /**
- * Tests for the 'math/stats.js' file.
+ * @file Tests for the 'math/stats.js' file.
  */
 
 describe('math', () => {

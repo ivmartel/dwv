@@ -25,6 +25,10 @@ import {TwoTouchBehavior} from '../../src/tools/behaviors/twoTouchBehavior.js';
 import * as generic from '../../src/gui/generic.js';
 
 /**
+ * @file Tests for the 'tools/layerGroupPointer.js' file.
+ */
+
+/**
  * Minimal layer DOM: canvas inside `.layer` div
  * (see {@link getLayerDetailsFromEvent}).
  *
