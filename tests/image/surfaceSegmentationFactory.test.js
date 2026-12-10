@@ -412,10 +412,19 @@ describe('image', () => {
         Error, 'without segments');
       assert.throws(() => factory.toDicom(mask, [segments[2]], source),
         Error, 'without segment voxels');
-      // non MANUAL segment without algorithm name
-      const noName = new MaskSegment(1, 'Gland', 'AUTOMATIC');
-      assert.throws(() => factory.toDicom(mask, [noName], source),
-        Error, 'missing algorithm name');
+    });
+
+    test('toDicom: segment without algorithm name', () => {
+      const {mask, source} = getTestData();
+      // not MANUAL: the name is not required by the module
+      const segment = new MaskSegment(1, 'Gland', 'AUTOMATIC');
+      const elements = roundTrip(new SurfaceSegmentationFactory().toDicom(
+        mask, [segment], source));
+      const segmentItem = getValue(elements, Keys.SegmentSequence)[0];
+      assert.equal(getValue(segmentItem, Keys.SegmentAlgorithmType),
+        'AUTOMATIC', 'algorithm type');
+      assert.equal(getValue(segmentItem, Keys.SegmentAlgorithmName), '',
+        'empty algorithm name');
     });
 
     test('toDicom: grayscale segment', () => {
