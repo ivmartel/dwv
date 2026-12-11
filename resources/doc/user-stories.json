@@ -23,7 +23,7 @@
     },
     {
       "name": "ui",
-      "description": "Definitions:\n- _View_: the display of an image (or part of it) in an HTML `<canvas>` element. Multiple views can display the same data, for example with different orientations."
+      "description": "Specification: [integration](/tutorials/display-spec#integration), [image display](/tutorials/display-spec#image-display) (display specification).\n\nDefinitions:\n- _View_: the display of an image (or part of it) in an HTML `<canvas>` element. Multiple views can display the same data, for example with different orientations.\n\nIntegration of the library in a web application and display of the loaded data: views, intensities, window/level and colours."
     },
     {
       "name": "ui-events",
@@ -234,6 +234,42 @@
       "name": "Display annotations",
       "group": "ui",
       "description": "The user can display annotations (loaded from a DICOM SR file or drawn by the user) over the image they reference. Each annotation is shown on the slice it was drawn on, with its label, measures and quantifications."
+    },
+    {
+      "id": "DWV-REQ-UI-02-006",
+      "name": "Intensity rescale",
+      "group": "ui",
+      "description": "The displayed intensities are the stored pixel values converted with the Modality LUT: `value = slope * stored + intercept`, using the Rescale Slope (0028,1053) and Rescale Intercept (0028,1052), which can change from frame to frame."
+    },
+    {
+      "id": "DWV-REQ-UI-02-007",
+      "name": "PET SUV",
+      "group": "ui",
+      "description": "For PET (`PT` modality) monochrome images that are not secondary captures, the displayed intensities are Standardized Uptake Values (SUV) when the data allows it. When it does not, the image is displayed without the SUV conversion and the load reports a warning."
+    },
+    {
+      "id": "DWV-REQ-UI-02-008",
+      "name": "Initial window/level",
+      "group": "ui",
+      "description": "The initial window/level is the first one defined in the DICOM data (Window Center (0028,1050) and Window Width (0028,1051)), and otherwise the 'minmax' one that covers the full intensity range of the image."
+    },
+    {
+      "id": "DWV-REQ-UI-02-009",
+      "name": "VOI LUT function",
+      "group": "ui",
+      "description": "The window/level is applied with the VOI LUT Function (0028,1056) of the data (`LINEAR`, `LINEAR_EXACT` or `SIGMOID`), otherwise with `LINEAR_EXACT` for floating point data and `LINEAR` for the others."
+    },
+    {
+      "id": "DWV-REQ-UI-02-010",
+      "name": "Colour map",
+      "group": "ui",
+      "description": "Monochrome intensities are displayed with a grey scale colour map, inverted for `MONOCHROME1` images. The user can choose another colour map: `plain`, `invPlain`, `rainbow`, `hot`, `hot_iron`, `pet`, `hot_metal_blue` or `pet_20step`."
+    },
+    {
+      "id": "DWV-REQ-UI-02-011",
+      "name": "Colour images",
+      "group": "ui",
+      "description": "Colour images (`RGB`, `YBR`, `PALETTE COLOR`) are displayed with their own colours: they are not affected by the window/level or the colour map."
     },
     {
       "id": "DWV-REQ-UI-03-001",

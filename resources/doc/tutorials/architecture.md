@@ -4,7 +4,7 @@ library implements its [specifications](/tutorials/specifications). See:
 - [App and controllers](/tutorials/app-arch)
 - [Data load](/tutorials/io-arch)
 - [Layout](/tutorials/layout-arch)
-- [View creation](/tutorials/view-create-arch)
+- [Display](/tutorials/display-arch)
 - [Tools](/tutorials/tools-arch)
 - [Annotations](/tutorials/annotations-arch)
 - [Segmentations](/tutorials/segmentation-arch)

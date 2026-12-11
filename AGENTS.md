@@ -211,7 +211,8 @@ utilities) and follow its links to the subsystem pages: `app-arch`
 (App and controllers), `io-arch` (loaders, DICOM parsing, pixel
 decompression, image construction, multi-volume data; implements the
 `io-spec`), `layout-arch`
-(stage, layer groups, layers), `view-create-arch` (LUTs and rendering),
+(stage, layer groups, layers), `display-arch` (LUTs and rendering;
+implements `display-spec`),
 `tools-arch` (tools and commands; implements `tools-spec`),
 `annotations-arch` (annotations vs
 masks, DICOM SR), `segmentation-arch` (masks, DICOM SEG and RTSTRUCT).

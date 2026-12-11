@@ -153,8 +153,12 @@ The user can load annotations from a DICOM Structured Report (SR) file following
 The user can load data that contains multiple volumes of the same geometry, for example a time series or a diffusion acquisition with multiple b-values. The data can be provided as multiple single-frame files or as one multi-frame file. The volumes are identified using DICOM tags such as Temporal Position Identifier, Temporal Position Index or Diffusion b-value. The embedding application can change the list of tags used.
 
 ## ui
+Specification: [integration](/tutorials/display-spec#integration), [image display](/tutorials/display-spec#image-display) (display specification).
+
 Definitions:
 - _View_: the display of an image (or part of it) in an HTML `<canvas>` element. Multiple views can display the same data, for example with different orientations.
+
+Integration of the library in a web application and display of the loaded data: views, intensities, window/level and colours.
 
 ### DWV-REQ-UI-01-001 Integration in web application
 The library can be integrated in a web application, a browser without any extensions must be sufficient to run the application. The supported browsers are the last two versions of browsers that have more than 1% audience worldwide (at the time of the dwv package creation).
@@ -173,6 +177,24 @@ The user can display a segmentation (loaded from a DICOM SEG or RTSTRUCT file, o
 
 ### DWV-REQ-UI-02-005 Display annotations
 The user can display annotations (loaded from a DICOM SR file or drawn by the user) over the image they reference. Each annotation is shown on the slice it was drawn on, with its label, measures and quantifications.
+
+### DWV-REQ-UI-02-006 Intensity rescale
+The displayed intensities are the stored pixel values converted with the Modality LUT: `value = slope * stored + intercept`, using the Rescale Slope (0028,1053) and Rescale Intercept (0028,1052), which can change from frame to frame.
+
+### DWV-REQ-UI-02-007 PET SUV
+For PET (`PT` modality) monochrome images that are not secondary captures, the displayed intensities are Standardized Uptake Values (SUV) when the data allows it. When it does not, the image is displayed without the SUV conversion and the load reports a warning.
+
+### DWV-REQ-UI-02-008 Initial window/level
+The initial window/level is the first one defined in the DICOM data (Window Center (0028,1050) and Window Width (0028,1051)), and otherwise the 'minmax' one that covers the full intensity range of the image.
+
+### DWV-REQ-UI-02-009 VOI LUT function
+The window/level is applied with the VOI LUT Function (0028,1056) of the data (`LINEAR`, `LINEAR_EXACT` or `SIGMOID`), otherwise with `LINEAR_EXACT` for floating point data and `LINEAR` for the others.
+
+### DWV-REQ-UI-02-010 Colour map
+Monochrome intensities are displayed with a grey scale colour map, inverted for `MONOCHROME1` images. The user can choose another colour map: `plain`, `invPlain`, `rainbow`, `hot`, `hot_iron`, `pet`, `hot_metal_blue` or `pet_20step`.
+
+### DWV-REQ-UI-02-011 Colour images
+Colour images (`RGB`, `YBR`, `PALETTE COLOR`) are displayed with their own colours: they are not affected by the window/level or the colour map.
 
 ## ui-events
 Events fired when the display of an image changes, whatever the origin of the change: a tool, the API or a views synchronisation. Each event contains the changed values.
@@ -289,6 +311,9 @@ The user can draw a ruler shape on the displayed data. A ruler is characterised 
 
 ### DWV-REQ-UI-07-008 Draw ROI
 The user can draw a Region Of Interest (ROI) shape on the displayed data. A ROI is a closed shape characterised by multiple modifiable anchor points. The shape can be moved in its entirety. No measures nor quantifications are provided with the shape.
+
+### DWV-REQ-UI-07-009 Measure units
+Shape lengths are in millimetres and surfaces in square centimetres when the image has a pixel spacing, and in pixels otherwise. On a projection image whose spacing only comes from the Imager Pixel Spacing, with no magnification factor or source distances to correct it, the measures are the sizes at the detector plane and their units are labelled 'mm (detector)' and 'cm² (detector)'.
 
 ### DWV-REQ-UI-08-001 Draw delete
 The user can delete draws.
