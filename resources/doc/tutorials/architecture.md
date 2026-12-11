@@ -2,7 +2,7 @@ This page is the entry point for the dwv architecture description: how the
 library implements its [specifications](/tutorials/specifications). See:
 
 - [App and controllers](/tutorials/app-arch)
-- [Data load](/tutorials/io-arch)
+- [Input/output](/tutorials/io-arch)
 - [Layout](/tutorials/layout-arch)
 - [Display](/tutorials/display-arch)
 - [Tools](/tutorials/tools-arch)
