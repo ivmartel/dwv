@@ -401,7 +401,7 @@ export class ImageFactory {
       logger.warn(`Badly sized pixel buffer: ${
         pixelBuffer.length } != ${bufferSize}`);
       if (bufferSize < pixelBuffer.length) {
-        pixelBuffer = pixelBuffer.slice(0, numberOfPixels);
+        pixelBuffer = pixelBuffer.slice(0, bufferSize);
       } else {
         throw new Error('Underestimated buffer size, can\'t fix it...');
       }
