@@ -451,6 +451,34 @@ describe('SegmentCollection', () => {
     }
   );
 
+  test(
+    'shiftSlices keeps the content of adjacent slices added in ' +
+    'ascending order',
+    () => {
+      // segment 1 on consecutive slices 0, 1 and 2, added in
+      // ascending order (as a loaded mask can be)
+      const geom = makeGeometry(3, 1, 3);
+      const collection = new SegmentCollection(geom);
+      collection.addFrame(1, makePixelBuffer(3, [0]), 0, 0, 3, 1);
+      collection.addFrame(1, makePixelBuffer(3, [1]), 0, 1, 3, 1);
+      collection.addFrame(1, makePixelBuffer(3, [2]), 0, 2, 3, 1);
+
+      // a slice was inserted before the first one
+      collection.shiftSlices(0, 1);
+
+      const sliceMap = collection.getAll().get(1);
+      assert.deepEqual(
+        [...sliceMap.keys()].sort(), [1, 2, 3], 'all slices shifted by one'
+      );
+      assert.deepEqual(
+        Array.from(sliceMap.get(1)), [1, 0, 0], 'old slice 0 now at 1');
+      assert.deepEqual(
+        Array.from(sliceMap.get(2)), [0, 1, 0], 'old slice 1 now at 2');
+      assert.deepEqual(
+        Array.from(sliceMap.get(3)), [0, 0, 1], 'old slice 2 now at 3');
+    }
+  );
+
   test('shiftSlices is a no-op for a brush-created mask (no #segments)',
     () => {
       const geom = makeGeometry(3, 1, 2);

@@ -277,8 +277,12 @@ export class SegmentCollection {
       return;
     }
     for (const sliceMap of this.#segments.values()) {
+      // shift the highest slices first: moving a slice in place of one
+      // not yet shifted would overwrite it (the map is in insertion
+      // order, which is often ascending for a loaded mask)
       const toShift = [...sliceMap.keys()]
-        .filter(sliceIndex => sliceIndex >= sliceIndexThreshold);
+        .filter(sliceIndex => sliceIndex >= sliceIndexThreshold)
+        .sort((a, b) => b - a);
       for (const sliceIndex of toShift) {
         const sliceBuf = sliceMap.get(sliceIndex);
         sliceMap.delete(sliceIndex);
