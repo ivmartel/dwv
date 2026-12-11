@@ -11,6 +11,8 @@ Summary:
 
 1. [Integration](#integration): where the library runs
 1. [Image display](#image-display): how the loaded data is shown
+1. [Views synchronisation](#views-synchronisation): how linked views follow
+   each other
 
 ## Integration
 
@@ -27,6 +29,10 @@ The user can generate a view of the loaded image data, either on request or
 automatically once the first item of the data is loaded. The view is created
 in a `<canvas>` HTML element inside an HTML element provided by the user (via
 its `id`). It shows one slice of the image.
+
+The user configures the views of each loaded data, or of all data at once:
+the HTML element that holds the view, its orientation, its initial
+window/level (values or preset name), its colour map and its opacity.
 
 The user can decide which orientation the view uses: the acquisition
 orientation, 'axial', 'coronal' or 'sagittal'. Axial uses `z` as main axis,
@@ -94,3 +100,24 @@ colour map is a grey scale, inverted (white for the minimum) for
 
 Colour images (`RGB`, `YBR`, `PALETTE COLOR`) are displayed with their own
 colours: they are not affected by the window/level or the colour map.
+
+## Views synchronisation
+
+Views displayed in different HTML elements can be linked, for example the
+axial, coronal and sagittal views of a multi-planar reconstruction (MPR). The
+user decides which display properties are synchronised between the linked
+views, none by default. A change made in one view, by a tool or through the
+API, is then applied to the others:
+
+- window/level: to the views of the same data, with the same preset when the
+  target view has it, otherwise with the same window values;
+- position: to all views; a view of a single slice keeps its slice. For
+  multi-volume data, the volume of a view of other data follows when both
+  data identify their volumes the same way and it has the displayed volume;
+  otherwise it keeps its volume;
+- zoom and pan: to all views;
+- opacity: to the views of the same data that are displayed over another
+  data;
+- colour map: to the views of the same data;
+- segmentation display (fill opacity and contour thickness): to the views of
+  the same segmentation.

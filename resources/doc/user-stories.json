@@ -31,7 +31,7 @@
     },
     {
       "name": "ui-sync",
-      "description": "Synchronisation of the display properties (window/level, position, zoom/pan, opacity) between different views."
+      "description": "Specification: [views synchronisation](/tutorials/display-spec#views-synchronisation) (display specification).\n\nSynchronisation of the display properties (window/level, position, zoom/pan, opacity, colour map, segmentation display) between different views."
     },
     {
       "name": "ui-tools",
@@ -324,6 +324,18 @@
       "name": "Views opacity synchronisation",
       "group": "ui-sync",
       "description": "The user can decide to synchronise or not the opacity between different views of the same data."
+    },
+    {
+      "id": "DWV-REQ-UI-04-005",
+      "name": "Views colour map synchronisation",
+      "group": "ui-sync",
+      "description": "The user can decide to synchronise or not the colour map between different views of the same data."
+    },
+    {
+      "id": "DWV-REQ-UI-04-006",
+      "name": "Views segmentation display synchronisation",
+      "group": "ui-sync",
+      "description": "The user can decide to synchronise or not the segmentation display (fill opacity and contour thickness) between different views of the same segmentation."
     },
     {
       "id": "DWV-REQ-UI-05-001",

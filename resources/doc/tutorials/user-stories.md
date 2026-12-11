@@ -215,7 +215,9 @@ The user can listen to `opacitychange` events. The event is fired when the opaci
 For multi-volume data, the user can listen to `positionchange` events when the displayed volume changes. The position in the volume is kept, only the volume index of the position changes.
 
 ## ui-sync
-Synchronisation of the display properties (window/level, position, zoom/pan, opacity) between different views.
+Specification: [views synchronisation](/tutorials/display-spec#views-synchronisation) (display specification).
+
+Synchronisation of the display properties (window/level, position, zoom/pan, opacity, colour map, segmentation display) between different views.
 
 ### DWV-REQ-UI-04-001 Views window/level synchronisation
 The user can decide to synchronise or not the window/level between different views of the same data.
@@ -228,6 +230,12 @@ The user can decide to synchronise or not the zoom/pan between different views.
 
 ### DWV-REQ-UI-04-004 Views opacity synchronisation
 The user can decide to synchronise or not the opacity between different views of the same data.
+
+### DWV-REQ-UI-04-005 Views colour map synchronisation
+The user can decide to synchronise or not the colour map between different views of the same data.
+
+### DWV-REQ-UI-04-006 Views segmentation display synchronisation
+The user can decide to synchronise or not the segmentation display (fill opacity and contour thickness) between different views of the same segmentation.
 
 ## ui-tools
 Specification: [view tools](/tutorials/tools-spec#view-tools), [filters](/tutorials/tools-spec#filters) (tools specification).

@@ -1,13 +1,80 @@
 This page is part of the dwv [architecture](/tutorials/architecture) description and
-describes the dwv view creation. It implements the
-[image display](/tutorials/display-spec#image-display) part of the
-[display specification](/tutorials/display-spec).
+describes the dwv display: the layering mechanism and the view creation. It
+implements the [display specification](/tutorials/display-spec).
 
 Summary:
 
+- [View config](#view-config)
+- [Layers](#layers)
+- [Views synchronisation](#views-synchronisation)
 - [View creation](#view-creation)
 
+## View config
+
+The library uses a `dataId` indexed list of view configurations ({@link ViewConfig}) mainly to provide the `divId` of the HTML element where to generate the canvas associated to dicom data. It also allows to set window/level, colour map, orientation and opacity. The `*` allows to use the same configuration for all data. The `App` class provides various methods to manipulate the 'DataViewConfig'.
+
+## Layers
+
+![classes-layers](classes-layers.png)
+
+The first level is the {@link Stage}, this class handles a list of {@link LayerGroup} for optional synchronisation. A layerGroup is
+a group of layers associated to an HTML element, for now of type `View` ({@link ViewLayer}) or `Draw` ({@link DrawLayer}). The configuration of the stage
+is done at the creation of the app. See [app::init]{@link App#init} method for details. Each layer class will
+create its own HTML div with an id created by {@link getLayerDivId}. Layers
+will typically contain a HTML canvas to display its content. Use the {@link getLayerDetailsFromEvent} method to extract the layer details from an event generated from a layer canvas.
+You can then access the layer group object via the app `getLayerGroupByDivId` method.
+
+A layer group can also have an optional `InfoLayer` (overlay text, see
+`src/gui/infoData.js`). The {@link StageController} owns the stage, it
+builds the layers at render time.
+
+![classes-layers-view](classes-layers-view.png)
+
+The View class contains a 2D view of the image that could be 3D + t. Layers follow the [model-view-controller](https://en.wikipedia.org/wiki/Model%E2%80%93view%E2%80%93controller) (MVC) design. In the view case, the model is the View, the view the ViewLayer and the controller the ViewController.
+
+![classes-layers-draw](classes-layers-draw.png)
+
+In the case of the draw, the model is the {@link AnnotationGroup}, the view is the DrawLayer and the controller is the DrawController.
+The shape will use the ViewController for quantification when it needs to access the underlying pixel values.
+
+## Views synchronisation
+
+This part implements the
+[views synchronisation](/tutorials/display-spec#views-synchronisation) part
+of the display specification.
+
+The binders (`src/gui/binders.js`, listed in `binderList`) synchronise the
+display properties across the layer groups of the {@link Stage}, for example
+the axial, coronal and sagittal MPR views. They are set with the `binders`
+app option or the `StageController::setBinders` method
+(`App::setLayerGroupsBinders` takes binder names). Each binder listens to one
+layer group event and applies its value to the other layer groups; the stage
+removes the binder listeners of the target while it applies the value, so that
+the change does not bounce back:
+
+- `WindowLevelBinder` (`wlchange`, [DWV-REQ-UI-04-001](/tutorials/user-stories#dwv-req-ui-04-001-views-windowlevel-synchronisation)):
+  uses the preset name when the target has it, the raw values otherwise;
+- `PositionBinder` (`positionchange`, [DWV-REQ-UI-04-002](/tutorials/user-stories#dwv-req-ui-04-002-views-position-synchronisation)):
+  for other data, it uses the base view layer of the target and
+  `ViewController::canSyncVolume` (see
+  [multi-volume data](/tutorials/io-arch#multi-volume-data)) to decide whether
+  the volume follows;
+- `ZoomBinder` (`zoomchange`) and `OffsetBinder` (`offsetchange`)
+  ([DWV-REQ-UI-04-003](/tutorials/user-stories#dwv-req-ui-04-003-views-zoompan-synchronisation)):
+  act on the whole layer group;
+- `OpacityBinder` (`opacitychange`, [DWV-REQ-UI-04-004](/tutorials/user-stories#dwv-req-ui-04-004-views-opacity-synchronisation)):
+  skips the base view layer;
+- `ColourMapBinder` (`colourmapchange`, [DWV-REQ-UI-04-005](/tutorials/user-stories#dwv-req-ui-04-005-views-colour-map-synchronisation));
+- `MaskViewBinder` (`maskviewchange`, [DWV-REQ-UI-04-006](/tutorials/user-stories#dwv-req-ui-04-006-views-segmentation-display-synchronisation)).
+
+Except for zoom and pan, the binders only act on the view layers of the event
+data (`getViewLayersByDataId`).
+
 ## View creation
+
+This part implements the
+[image display](/tutorials/display-spec#image-display) part of the display
+specification.
 
 The view creation ([DWV-REQ-UI-02-001](/tutorials/user-stories#dwv-req-ui-02-001-display-image)) is triggered when calling the `app.render` method. It can also be triggered
 when the app receives a `loaditem` event if the application options contain a true `viewOnFirstLoadItem`.

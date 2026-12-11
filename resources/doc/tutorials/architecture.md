@@ -3,7 +3,6 @@ library implements its [specifications](/tutorials/specifications). See:
 
 - [App and controllers](/tutorials/app-arch)
 - [Input/output](/tutorials/io-arch)
-- [Layout](/tutorials/layout-arch)
 - [Display](/tutorials/display-arch)
 - [Tools](/tutorials/tools-arch)
 - [Annotations](/tutorials/annotations-arch)

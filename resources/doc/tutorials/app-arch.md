@@ -34,7 +34,7 @@ forwarding wrappers, deprecated since v0.37: the controllers, reachable via
   render time (one `View` per layer, even for a shared {@link Image}), builds
   the {@link ViewLayer}s and {@link DrawLayer}s, and keeps each stored
   {@link ViewConfig} in sync with user-driven window/level, opacity and
-  colour map changes. See [layout](/tutorials/layout-arch).
+  colour map changes. See [display](/tutorials/display-arch).
 - {@link ToolboxController}: holds the tool instances, tracks the selected
   tool and binds a layer group's pointer and keyboard events to the active
   tool. See [tools](/tutorials/tools-arch).

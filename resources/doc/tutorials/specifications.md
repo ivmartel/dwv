@@ -28,7 +28,7 @@ The user story groups derive from these specification sections:
 | `io-dicom-out` | segmentations and annotations output | [DICOM output](/tutorials/io-spec#dicom-output) |
 | `ui` | integration and image display | [integration](/tutorials/display-spec#integration), [image display](/tutorials/display-spec#image-display) |
 | `ui-events` | display change events | not written yet |
-| `ui-sync` | views synchronisation | not written yet |
+| `ui-sync` | views synchronisation | [views synchronisation](/tutorials/display-spec#views-synchronisation) |
 | `ui-tools` | view tools and filters | [view tools](/tutorials/tools-spec#view-tools), [filters](/tutorials/tools-spec#filters) |
 | `ui-draw` | draw tools | [draw tools](/tutorials/tools-spec#draw-tools) |
 | not split yet | annotations content and DICOM SR input/output | [annotations](/tutorials/annotations-spec) |
