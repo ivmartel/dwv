@@ -124,14 +124,14 @@ When reading, dwv also accepts the geometry from a group level SCOORD (TID
 [DWV 0.35 to 0.37 format](#dwv-035-to-037-format-legacy)).
 
 Measurement units are written as UCUM codes (`QuantificationUnit2UcumKey`
-in `src/dicom/dicomCode.js`, for ex 'mm', 'cm2', 'deg'). The detector plane
-units of projection images with an uncorrected Imager Pixel Spacing
-('unit.mmDetector' and 'unit.cm2Detector', see the tools specification
-[measure units](/tutorials/tools-spec#measure-units)) have no UCUM
-equivalent: they are written as 'mm' and 'cm2' and read back as 'unit.mm'
-and 'unit.cm2', so the detector reference is lost in the SR. The
-quantification gets the detector unit again when it is updated on a view
-(`Annotation.updateQuantification`, which uses the view length unit).
+in `src/dicom/dicomCode.js`, for ex 'mm', 'cm2', 'deg'). The length
+reference of a measurement (`NumberValue` `reference`, 'detector' for
+projection images with an uncorrected Imager Pixel Spacing, see the tools
+specification [measure units](/tutorials/tools-spec#measure-units)) is not
+written: the SR has the UCUM unit only, so a read quantification has no
+reference. It gets it again when it is updated on a view
+(`Annotation.updateQuantification`, which uses the view length unit and
+reference).
 
 #### DWV local codes
 

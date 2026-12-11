@@ -59,6 +59,7 @@ describe('BidimensionalLine', () => {
     const viewController = {
       get2DSpacing: () => ({x: 1, y: 1}),
       getLengthUnit: () => 'mm',
+      getLengthReference: () => undefined,
     };
     const result = b.quantify(viewController);
     assert.deepEqual(result, {
@@ -78,6 +79,7 @@ describe('BidimensionalLine', () => {
     const viewController = {
       get2DSpacing: () => ({x: 2, y: 2}),
       getLengthUnit: () => 'cm',
+      getLengthReference: () => undefined,
     };
     const result = b.quantify(viewController);
     // Main axis: (0,0)-(10,0) with spacing 2: length = 20

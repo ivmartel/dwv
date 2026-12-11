@@ -628,14 +628,18 @@ describe('ImageFactory', () => {
 
     // raw imager spacing: size at the detector
     const image0 = new ImageFactory().create(elements, buffer, 1);
-    assert.equal(image0.getMeta().lengthUnit, 'unit.mmDetector',
-      'raw ImagerPixelSpacing gives mm at detector');
+    assert.equal(image0.getMeta().lengthUnit, 'unit.mm',
+      'raw ImagerPixelSpacing gives mm');
+    assert.equal(image0.getMeta().lengthReference, 'detector',
+      'raw ImagerPixelSpacing gives detector reference');
 
     // corrected imager spacing: estimated size in the patient
     elements['00181114'] = {value: [2], vr: 'DS'};
     const image1 = new ImageFactory().create(elements, buffer, 1);
     assert.equal(image1.getMeta().lengthUnit, 'unit.mm',
       'corrected ImagerPixelSpacing gives mm');
+    assert.isUndefined(image1.getMeta().lengthReference,
+      'corrected ImagerPixelSpacing gives no reference');
 
     warnSpy.mockRestore();
   });

@@ -3,43 +3,52 @@
  */
 
 /**
- * Length unit to surface unit, for length units that are millimetres.
+ * Get a number value, with its reference if defined.
+ *
+ * @param {number} value The value.
+ * @param {string} [unit] The value unit.
+ * @param {string} [reference] The length reference, for example
+ *   'detector'.
+ * @returns {NumberValue} The number value.
  */
-const SurfaceUnits = {
-  'unit.mm': 'unit.cm2',
-  'unit.mmDetector': 'unit.cm2Detector'
-};
+export function getNumberValue(value, unit, reference) {
+  /** @type {NumberValue} */
+  const res = {value, unit};
+  if (typeof reference !== 'undefined') {
+    res.reference = reference;
+  }
+  return res;
+}
 
 /**
- * Get a surface value with its unit from a surface in squared length unit.
+ * Get a length value with its unit and reference.
  *
- * Millimetre based surfaces are converted to squared centimetres,
+ * @param {number} length The length in length unit.
+ * @param {string} [lengthUnit] The length unit.
+ * @param {string} [reference] The length reference, for example
+ *   'detector'.
+ * @returns {NumberValue} The length value.
+ */
+export function getLengthValue(length, lengthUnit, reference) {
+  return getNumberValue(length, lengthUnit, reference);
+}
+
+/**
+ * Get a surface value with its unit and reference from a surface in
+ *   squared length unit.
+ *
+ * Millimetre surfaces are converted to squared centimetres,
  * other surfaces keep the length unit.
  *
  * @param {number} surface The surface in squared length unit.
  * @param {string} [lengthUnit] The length unit.
- * @returns {NumberValue} The surface value and unit.
+ * @param {string} [reference] The length reference, for example
+ *   'detector'.
+ * @returns {NumberValue} The surface value.
  */
-export function getSurfaceValue(surface, lengthUnit) {
-  const surfaceUnit = SurfaceUnits[lengthUnit];
-  if (typeof surfaceUnit !== 'undefined') {
-    return {
-      value: surface / 100,
-      unit: surfaceUnit
-    };
+export function getSurfaceValue(surface, lengthUnit, reference) {
+  if (lengthUnit === 'unit.mm') {
+    return getNumberValue(surface / 100, 'unit.cm2', reference);
   }
-  return {
-    value: surface,
-    unit: lengthUnit
-  };
-}
-
-/**
- * Check if a length unit is millimetre based.
- *
- * @param {string} [lengthUnit] The length unit.
- * @returns {boolean} True if millimetre based.
- */
-export function isMillimetreUnit(lengthUnit) {
-  return typeof SurfaceUnits[lengthUnit] !== 'undefined';
+  return getNumberValue(surface, lengthUnit, reference);
 }

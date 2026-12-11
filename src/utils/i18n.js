@@ -19,9 +19,6 @@ export const i18n = {
       const units = {
         mm: 'mm',
         cm2: 'cm²',
-        // projection radiography: size at the detector
-        mmDetector: 'mm (detector)',
-        cm2Detector: 'cm² (detector)',
         ml: 'ml',
         degree: '°',
         pixel: 'pixels',
@@ -30,6 +27,15 @@ export const i18n = {
         smm2: 's/mm²'
       };
       res = units[props[1]];
+    }
+    // length references look like 'reference.detector'
+    if (props.length === 2 &&
+      props[0] === 'reference') {
+      const references = {
+        // projection radiography: size at the detector
+        detector: 'detector'
+      };
+      res = references[props[1]];
     }
     return res;
   }

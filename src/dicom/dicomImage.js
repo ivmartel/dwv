@@ -106,11 +106,22 @@ function get2DSpacingValuesFromFuncGroup(funcGroupElements) {
 }
 
 /**
- * Pixel spacing values and their length unit.
+ * Pixel spacing length unit and reference.
  *
- * @typedef {object} SpacingAndUnit
+ * @typedef {object} LengthInfo
+ * @property {string} unit The length unit i18n key.
+ * @property {string} [reference] The plane where the lengths are valid
+ *   when it is not the patient: 'detector' for an uncorrected Imager
+ *   Pixel Spacing.
+ */
+
+/**
+ * Pixel spacing values with their length unit and reference.
+ *
+ * @typedef {object} SpacingInfo
  * @property {number[]} values The spacing as [columnSpacing, rowSpacing].
  * @property {string} unit The length unit i18n key.
+ * @property {string} [reference] The length reference, see LengthInfo.
  */
 
 /**
@@ -120,17 +131,18 @@ function get2DSpacingValuesFromFuncGroup(funcGroupElements) {
  * housing, see {@link https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_C.8.11.4.html}.
  * When a magnification factor is available, the values are corrected
  * to give an estimated size in the patient, see {@link https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_C.8.11.5.html}.
- * Otherwise the length unit is 'unit.mmDetector'.
+ * Otherwise the length reference is 'detector'.
  *
  * @param {Record<string, DataElement>} elements The DICOM elements.
- * @returns {SpacingAndUnit|undefined} The values and unit if present.
+ * @returns {SpacingInfo|undefined} The values, unit and reference
+ *   if present.
  */
 function getProjection2DSpacingValues(elements) {
   // ImagerPixelSpacing
   const values = get2DSpacingValues(elements, TagKeys.ImagerPixelSpacing);
   let res;
   if (typeof values !== 'undefined') {
-    res = {values, unit: 'unit.mmDetector'};
+    res = {values, unit: 'unit.mm', reference: 'detector'};
     let factor;
     const magnification = parseFloat(
       safeGet(elements, TagKeys.EstimatedRadiographicMagnificationFactor));
@@ -214,36 +226,41 @@ function getMultiFrame2DSpacingValues(elements) {
  *   undefined if not present.
  */
 export function getPixelSpacing(elements) {
-  return getPixelSpacingAndUnit(elements)?.values;
+  return getPixelSpacingInfo(elements)?.values;
 }
 
 /**
- * Get the length unit of the pixel spacing.
+ * Get the length unit and reference of the pixel spacing.
  *
- * Returns 'unit.mmDetector' when the spacing comes from an uncorrected
- * Imager Pixel Spacing (size at the detector), 'unit.mm' for other
- * spacings and 'unit.pixel' when there is no spacing.
+ * The unit is 'unit.mm' when there is a spacing and 'unit.pixel'
+ * otherwise. The reference is 'detector' when the spacing comes from
+ * an uncorrected Imager Pixel Spacing (size at the detector), and
+ * undefined otherwise.
  *
  * @param {Record<string, DataElement>} elements The DICOM elements.
- * @returns {string} The length unit i18n key.
+ * @returns {LengthInfo} The length unit and reference.
  */
-export function getLengthUnit(elements) {
-  const res = getPixelSpacingAndUnit(elements);
-  if (typeof res === 'undefined') {
-    return 'unit.pixel';
+export function getLengthInfo(elements) {
+  const info = getPixelSpacingInfo(elements);
+  if (typeof info === 'undefined') {
+    return {unit: 'unit.pixel'};
   }
-  return res.unit;
+  const res = {unit: info.unit};
+  if (typeof info.reference !== 'undefined') {
+    res.reference = info.reference;
+  }
+  return res;
 }
 
 /**
- * Get the pixel spacing and its length unit from the different
- *   spacing tags.
+ * Get the pixel spacing with its length unit and reference from the
+ *   different spacing tags.
  *
  * @param {Record<string, DataElement>} elements The DICOM elements.
- * @returns {SpacingAndUnit|undefined} The spacing and unit or
+ * @returns {SpacingInfo|undefined} The spacing, unit and reference or
  *   undefined if not present.
  */
-function getPixelSpacingAndUnit(elements) {
+function getPixelSpacingInfo(elements) {
   // main tag
   let values = get2DSpacingValues(elements, TagKeys.PixelSpacing);
   // projection related

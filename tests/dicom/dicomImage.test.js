@@ -2,7 +2,7 @@ import {describe, test, expect, vi} from 'vitest';
 import {
   getImage2DSize,
   getPixelSpacing,
-  getLengthUnit,
+  getLengthInfo,
   getPixelAspectRatio,
   getSpacingFromMeasure,
   getTagPixelUnit,
@@ -145,9 +145,9 @@ describe('dicom', () => {
   });
 
   /**
-   * Tests for {@link getLengthUnit}.
+   * Tests for {@link getLengthInfo}.
    */
-  test('getLengthUnit - #DWV-REQ-UI-07-009 Measure units', () => {
+  test('getLengthInfo - #DWV-REQ-UI-07-009 Measure units', () => {
     const TagKeys = {
       PixelSpacing: '00280030',
       ImagerPixelSpacing: '00181164',
@@ -160,23 +160,24 @@ describe('dicom', () => {
     const values = [1.2, 1.1];
 
     // no spacing: pixel
-    expect(getLengthUnit({})).toBe('unit.pixel');
+    expect(getLengthInfo({})).toStrictEqual({unit: 'unit.pixel'});
 
     // PixelSpacing: mm
     const elements01 = {};
     elements01[TagKeys.PixelSpacing] = {value: values};
-    expect(getLengthUnit(elements01)).toBe('unit.mm');
+    expect(getLengthInfo(elements01)).toStrictEqual({unit: 'unit.mm'});
 
     // PixelSpacing and ImagerPixelSpacing: mm (PixelSpacing wins)
     const elements02 = {};
     elements02[TagKeys.PixelSpacing] = {value: values};
     elements02[TagKeys.ImagerPixelSpacing] = {value: values};
-    expect(getLengthUnit(elements02)).toBe('unit.mm');
+    expect(getLengthInfo(elements02)).toStrictEqual({unit: 'unit.mm'});
 
     // raw ImagerPixelSpacing: mm at detector
     const elements10 = {};
     elements10[TagKeys.ImagerPixelSpacing] = {value: values};
-    expect(getLengthUnit(elements10)).toBe('unit.mmDetector');
+    expect(getLengthInfo(elements10)).toStrictEqual(
+      {unit: 'unit.mm', reference: 'detector'});
 
     // ImagerPixelSpacing corrected by magnification factor: mm
     const elements11 = {};
@@ -184,19 +185,19 @@ describe('dicom', () => {
     elements11[TagKeys.EstimatedRadiographicMagnificationFactor] = {
       value: [1.5]
     };
-    expect(getLengthUnit(elements11)).toBe('unit.mm');
+    expect(getLengthInfo(elements11)).toStrictEqual({unit: 'unit.mm'});
 
     // ImagerPixelSpacing corrected by distances: mm
     const elements12 = {};
     elements12[TagKeys.ImagerPixelSpacing] = {value: values};
     elements12[TagKeys.DistanceSourceToDetector] = {value: [4]};
     elements12[TagKeys.DistanceSourceToPatient] = {value: [2]};
-    expect(getLengthUnit(elements12)).toBe('unit.mm');
+    expect(getLengthInfo(elements12)).toStrictEqual({unit: 'unit.mm'});
 
     // NominalScannedPixelSpacing: mm
     const elements20 = {};
     elements20[TagKeys.NominalScannedPixelSpacing] = {value: values};
-    expect(getLengthUnit(elements20)).toBe('unit.mm');
+    expect(getLengthInfo(elements20)).toStrictEqual({unit: 'unit.mm'});
 
     consoleSpy.mockRestore();
   });

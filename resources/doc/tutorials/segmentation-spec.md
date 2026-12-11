@@ -106,7 +106,10 @@ annotations, not segmentation voxels.
 
 The user can compute the connected components of a segmentation. Each
 component has its segment, voxel count, volume (in millilitres, or in voxels
-without spacing), centroid, diameters and slice range. An event announces
+without spacing), centroid, diameters and slice range. As for the draw tool
+[measure units](/tutorials/tools-spec#measure-units), the volume and
+diameters of a segmentation on a projection image with an uncorrected Imager
+Pixel Spacing are labelled as sizes at the detector plane. An event announces
 the new result. The user can also get the histogram of the referenced image
 intensities in a segment.
 

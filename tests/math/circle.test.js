@@ -61,6 +61,9 @@ describe('math', () => {
         },
         getLengthUnit() {
           return 'unit.mm';
+        },
+        getLengthReference() {
+          return undefined;
         }
       };
       const theoQuant0 = {
@@ -97,13 +100,19 @@ describe('math', () => {
           return {x: 1, y: 1};
         },
         getLengthUnit() {
-          return 'unit.mmDetector';
+          return 'unit.mm';
+        },
+        getLengthReference() {
+          return 'detector';
         }
       };
       const resQuant0 = c0.quantify(mockVc0, new Index([0, 0, 0]));
-      assert.equal(resQuant0.radius.unit, 'unit.mmDetector', 'radius unit');
+      assert.equal(resQuant0.radius.unit, 'unit.mm', 'radius unit');
       assert.equal(
-        resQuant0.surface.unit, 'unit.cm2Detector', 'surface unit');
+        resQuant0.radius.reference, 'detector', 'radius reference');
+      assert.equal(resQuant0.surface.unit, 'unit.cm2', 'surface unit');
+      assert.equal(
+        resQuant0.surface.reference, 'detector', 'surface reference');
       assert.equal(
         resQuant0.surface.value, 0.12566370614359174, 'surface value');
     }

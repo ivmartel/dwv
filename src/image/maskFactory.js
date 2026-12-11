@@ -547,6 +547,10 @@ export class MaskFactory {
 
     // get length unit from ref image
     meta.lengthUnit = refImage.getMeta().lengthUnit;
+    const lengthReference = refImage.getMeta().lengthReference;
+    if (typeof lengthReference !== 'undefined') {
+      meta.lengthReference = lengthReference;
+    }
 
     // slice capacity: in this case equal to number slices,
     //   used to calculate buffer size

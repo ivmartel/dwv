@@ -43,6 +43,7 @@ export function createRectangleDrawIntegrationSetup() {
     getIndexFromPosition: vi.fn(() => new Index([0, 0, 0])),
     get2DSpacing: vi.fn(() => ({x: 1, y: 1})),
     getLengthUnit: vi.fn(() => 'unit.mm'),
+    getLengthReference: vi.fn(() => undefined),
     canQuantifyImage: vi.fn(() => false),
     validatePlanePoint: vi.fn(() => true)
   };

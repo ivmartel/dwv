@@ -8,7 +8,7 @@ import {ColourMap} from './luts.js';
 import {safeGet, safeGetAll} from '../dicom/dataElement.js';
 import {
   getImage2DSize,
-  getLengthUnit,
+  getLengthInfo,
   getTagPixelUnit,
   getPhotometricInterpretation,
   isMonochrome,
@@ -509,8 +509,12 @@ export class ImageFactory {
       }
     }
 
-    // length unit
-    meta.lengthUnit = getLengthUnit(dataElements);
+    // length unit and reference
+    const lengthInfo = getLengthInfo(dataElements);
+    meta.lengthUnit = lengthInfo.unit;
+    if (typeof lengthInfo.reference !== 'undefined') {
+      meta.lengthReference = lengthInfo.reference;
+    }
 
     // window level presets
     const presets = getWindowPresets(dataElements, intensityFactor);

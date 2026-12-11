@@ -1,7 +1,8 @@
 import {describe, test, assert} from 'vitest';
 import {
-  getSurfaceValue,
-  isMillimetreUnit
+  getNumberValue,
+  getLengthValue,
+  getSurfaceValue
 } from '../../src/math/units.js';
 
 /**
@@ -19,10 +20,13 @@ describe('math', () => {
     assert.equal(s0.value, 2.5, 'mm value');
     assert.equal(s0.unit, 'unit.cm2', 'mm unit');
 
+    assert.notProperty(s0, 'reference', 'mm no reference');
+
     // mm at detector: surface in cm2 at detector
-    const s1 = getSurfaceValue(250, 'unit.mmDetector');
+    const s1 = getSurfaceValue(250, 'unit.mm', 'detector');
     assert.equal(s1.value, 2.5, 'mm detector value');
-    assert.equal(s1.unit, 'unit.cm2Detector', 'mm detector unit');
+    assert.equal(s1.unit, 'unit.cm2', 'mm detector unit');
+    assert.equal(s1.reference, 'detector', 'mm detector reference');
 
     // pixel: surface kept as is
     const s2 = getSurfaceValue(250, 'unit.pixel');
@@ -36,13 +40,19 @@ describe('math', () => {
   });
 
   /**
-   * Tests for {@link isMillimetreUnit}.
+   * Tests for {@link getLengthValue} and {@link getNumberValue}.
    */
-  test('isMillimetreUnit', () => {
-    assert.ok(isMillimetreUnit('unit.mm'), 'mm');
-    assert.ok(isMillimetreUnit('unit.mmDetector'), 'mm detector');
-    assert.notOk(isMillimetreUnit('unit.pixel'), 'pixel');
-    assert.notOk(isMillimetreUnit(undefined), 'undefined');
+  test('getLengthValue', () => {
+    assert.deepEqual(
+      getLengthValue(2, 'unit.mm'), {value: 2, unit: 'unit.mm'}, 'mm');
+    assert.deepEqual(
+      getLengthValue(2, 'unit.mm', 'detector'),
+      {value: 2, unit: 'unit.mm', reference: 'detector'},
+      'mm at detector');
+    assert.deepEqual(
+      getNumberValue(3, 'unit.ml', 'detector'),
+      {value: 3, unit: 'unit.ml', reference: 'detector'},
+      'ml at detector');
   });
 
 });

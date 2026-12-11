@@ -34,6 +34,10 @@
  * @property {string} [unit] The value unit, passed to `i18n.t` for
  *   display: an i18n key (for example 'unit.mm') or a plain unit
  *   (for example 'HU').
+ * @property {string} [reference] The plane where a length, surface or
+ *   volume is valid when it is not the patient, passed to `i18n.t` as
+ *   'reference.<reference>' for display: 'detector' for projection
+ *   images with an uncorrected Imager Pixel Spacing.
  */
 
 /**

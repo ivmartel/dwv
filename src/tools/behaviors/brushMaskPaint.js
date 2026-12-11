@@ -152,6 +152,10 @@ export function getBrushMaskMeta(sourceImage, sliceIndex) {
 
   // get length unit from ref image
   firstSliceMeta.lengthUnit = sourceImage.getMeta().lengthUnit;
+  const lengthReference = sourceImage.getMeta().lengthReference;
+  if (typeof lengthReference !== 'undefined') {
+    firstSliceMeta.lengthReference = lengthReference;
+  }
 
   return firstSliceMeta;
 }

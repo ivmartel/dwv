@@ -1,5 +1,5 @@
 import {getStats} from './stats.js';
-import {getSurfaceValue} from './units.js';
+import {getLengthValue, getSurfaceValue} from './units.js';
 
 /**
  * @import {Index} from './index.js';
@@ -182,14 +182,13 @@ export class Circle {
     // shape quantification
     const spacing2D = viewController.get2DSpacing();
     const lengthUnit = viewController.getLengthUnit();
-    const radius = {
-      value: this.getRadius() * spacing2D.x,
-      unit: lengthUnit
-    };
+    const lengthReference = viewController.getLengthReference();
+    const radius = getLengthValue(
+      this.getRadius() * spacing2D.x, lengthUnit, lengthReference);
     const worldSurface = this.getWorldSurface(spacing2D);
     let surface;
     if (worldSurface !== null) {
-      surface = getSurfaceValue(worldSurface, lengthUnit);
+      surface = getSurfaceValue(worldSurface, lengthUnit, lengthReference);
     }
 
     // shape quantification

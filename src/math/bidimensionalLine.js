@@ -1,9 +1,11 @@
 import {Point2D} from './point.js';
 import {Line, getDistanceToSegment} from './line.js';
+import {getLengthValue} from './units.js';
 
 /**
  * @import {ViewController} from '../app/viewController.js';
  * @import {Annotation} from '../image/annotation.js';
+ * @import {NumberValue} from './types.js';
  */
 
 /**
@@ -221,8 +223,8 @@ export class BidimensionalLine {
    *
    *  @param {ViewController} viewController The associated view controller.
    *  @returns {{
-   *    longAxis: { value: number, unit: string },
-   *    shortAxis: { value: number, unit: string }
+   *    longAxis: NumberValue,
+   *    shortAxis: NumberValue
    *  }}
    *    Quantification object.
    */
@@ -283,17 +285,19 @@ export class BidimensionalLine {
 
     let res;
     if (longWorld !== null) {
+      const lengthUnit = viewController.getLengthUnit();
+      const lengthReference = viewController.getLengthReference();
       res = {
-        longAxis: {
-          value: hasShort
-            ? Math.max(longWorld, shortWorld)
-            : longWorld,
-          unit: viewController.getLengthUnit()
-        },
-        shortAxis: {
-          value: hasShort ? Math.min(longWorld, shortWorld) : null,
-          unit: viewController.getLengthUnit()
-        }
+        longAxis: getLengthValue(
+          hasShort ? Math.max(longWorld, shortWorld) : longWorld,
+          lengthUnit,
+          lengthReference
+        ),
+        shortAxis: getLengthValue(
+          hasShort ? Math.min(longWorld, shortWorld) : null,
+          lengthUnit,
+          lengthReference
+        )
       };
     }
     return res;

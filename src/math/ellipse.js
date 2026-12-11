@@ -1,5 +1,5 @@
 import {getStats} from './stats.js';
-import {getSurfaceValue} from './units.js';
+import {getLengthValue, getSurfaceValue} from './units.js';
 import {Index} from './index.js';
 
 /**
@@ -208,20 +208,17 @@ export class Ellipse {
     // shape quantification
     const spacing2D = viewController.get2DSpacing();
     const lengthUnit = viewController.getLengthUnit();
+    const lengthReference = viewController.getLengthReference();
     const twoALength = 2 * this.getA() * spacing2D.x;
     const twoBLength = 2 * this.getB() * spacing2D.y;
-    const longAxis = {
-      value: Math.max(twoALength, twoBLength),
-      unit: lengthUnit
-    };
-    const shortAxis = {
-      value: Math.min(twoALength, twoBLength),
-      unit: lengthUnit
-    };
+    const longAxis = getLengthValue(
+      Math.max(twoALength, twoBLength), lengthUnit, lengthReference);
+    const shortAxis = getLengthValue(
+      Math.min(twoALength, twoBLength), lengthUnit, lengthReference);
     const worldSurface = this.getWorldSurface(spacing2D);
     let surface;
     if (worldSurface !== null) {
-      surface = getSurfaceValue(worldSurface, lengthUnit);
+      surface = getSurfaceValue(worldSurface, lengthUnit, lengthReference);
     }
 
     // shape quantification

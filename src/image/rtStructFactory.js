@@ -337,6 +337,9 @@ export class RtStructFactory {
     if (typeof refMeta.lengthUnit !== 'undefined') {
       meta.lengthUnit = refMeta.lengthUnit;
     }
+    if (typeof refMeta.lengthReference !== 'undefined') {
+      meta.lengthReference = refMeta.lengthReference;
+    }
     image.setMeta(meta);
 
     return image;

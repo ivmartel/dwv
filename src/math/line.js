@@ -1,4 +1,5 @@
 import {Point2D} from './point.js';
+import {getLengthValue} from './units.js';
 import {
   isSimilar,
   REAL_WORLD_EPSILON,
@@ -206,10 +207,11 @@ export class Line {
     const worldLength = this.getWorldLength(spacing2D);
     let length;
     if (worldLength !== null) {
-      length = {
-        value: worldLength,
-        unit: viewController.getLengthUnit()
-      };
+      length = getLengthValue(
+        worldLength,
+        viewController.getLengthUnit(),
+        viewController.getLengthReference()
+      );
     }
     // return
     return {length};

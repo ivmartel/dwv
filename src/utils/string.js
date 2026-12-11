@@ -109,7 +109,7 @@ export function getFlags(inputStr) {
  * braces.
  *
  * @param {string} inputStr The input string.
- * @param {object} values A object of {value, unit}.
+ * @param {object} values A object of {value, unit, reference}.
  * @returns {string} The result string.
  */
 export function replaceFlags(inputStr, values) {
@@ -142,6 +142,11 @@ export function replaceFlags(inputStr, values) {
           valueStr += ' ';
         }
         valueStr += i18n.t(valueObj.unit);
+      }
+      // add reference if available, for example 'mm (detector)'
+      if (typeof valueObj.reference !== 'undefined') {
+        const reference = i18n.t(`reference.${valueObj.reference}`);
+        valueStr += ` (${reference})`;
       }
       // flag to replace
       const flag = `{${keys[i]}}`;
