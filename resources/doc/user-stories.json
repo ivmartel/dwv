@@ -386,6 +386,12 @@
       "description": "The user can draw a Region Of Interest (ROI) shape on the displayed data. A ROI is a closed shape characterised by multiple modifiable anchor points. The shape can be moved in its entirety. No measures nor quantifications are provided with the shape."
     },
     {
+      "id": "DWV-REQ-UI-07-009",
+      "name": "Measure units",
+      "group": "ui-draw",
+      "description": "Shape lengths are in millimetres and surfaces in square centimetres when the image has a pixel spacing, and in pixels otherwise. On a projection image whose spacing only comes from the Imager Pixel Spacing, with no magnification factor or source distances to correct it, the measures are the sizes at the detector plane and their units are labelled 'mm (detector)' and 'cm² (detector)'."
+    },
+    {
       "id": "DWV-REQ-UI-08-001",
       "name": "Draw delete",
       "group": "ui-draw",

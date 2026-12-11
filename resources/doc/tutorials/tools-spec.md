@@ -94,6 +94,18 @@ and every shape can be moved in its entirety.
   median, 25th and 75th percentiles of the intensities covered by the shape.
 - A label can be associated with the arrow, circle and ellipse shapes.
 
+### Measure units
+
+Lengths are in millimetres (mm) and surfaces in square centimetres (cm²)
+when the image has a pixel spacing, and in pixels otherwise.
+
+On a projection image (for ex X-ray) whose spacing only comes from the
+Imager Pixel Spacing (0018,1164), with no magnification factor or source
+distances to correct it, the measures are the sizes at the detector plane,
+not in the patient, see
+[C.8.11.4](https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_C.8.11.4.html).
+Their units are labelled 'mm (detector)' and 'cm² (detector)'.
+
 ### Delete and undo/redo
 
 The user can delete a drawn shape.

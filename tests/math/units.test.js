@@ -5,15 +5,13 @@ import {
 } from '../../src/math/units.js';
 
 /**
- * Tests for the 'math/units.js' file.
+ * @file Tests for the 'math/units.js' file.
  */
 
 describe('math', () => {
 
   /**
    * Tests for {@link getSurfaceValue}.
-   *
-   * @function module:tests/math~getsurfacevalue
    */
   test('getSurfaceValue', () => {
     // mm: surface in cm2
@@ -39,8 +37,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link isMillimetreUnit}.
-   *
-   * @function module:tests/math~ismillimetreunit
    */
   test('isMillimetreUnit', () => {
     assert.ok(isMillimetreUnit('unit.mm'), 'mm');

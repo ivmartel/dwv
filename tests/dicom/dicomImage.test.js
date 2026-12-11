@@ -146,10 +146,8 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getLengthUnit}.
-   *
-   * @function module:tests/dicom~getlengthunit
    */
-  test('getLengthUnit', () => {
+  test('getLengthUnit - #DWV-REQ-UI-07-009 Measure units', () => {
     const TagKeys = {
       PixelSpacing: '00280030',
       ImagerPixelSpacing: '00181164',

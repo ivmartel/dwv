@@ -162,7 +162,10 @@ its content:
 
 - `ImageFactory`: builds an {@link Image} (pixel buffer and
   {@link Geometry}, rescale slope and intercept, SUV factor for PET,
-  per-frame functional groups),
+  per-frame functional groups, the meta `lengthUnit` from the pixel spacing
+  origin: 'unit.mm', 'unit.mmDetector' for an uncorrected Imager Pixel
+  Spacing, or 'unit.pixel' without spacing, see `getLengthUnit` in
+  `src/dicom/dicomImage.js`),
 - {@link MaskFactory} ([DWV-REQ-IO-06-001](/tutorials/user-stories#dwv-req-io-06-001-load-dicom-seg)): builds a {@link MaskImage} from DICOM SEG,
 - {@link AnnotationGroupFactory} ([DWV-REQ-IO-06-003](/tutorials/user-stories#dwv-req-io-06-003-load-dicom-sr-annotations)): parses DICOM SR into an
   {@link AnnotationGroup} (see [annotations](/tutorials/annotations-arch)),
