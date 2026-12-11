@@ -629,6 +629,27 @@ describe('app', () => {
       controller.get('0').image.getGeometry().getSize().get(2), 2);
   });
 
+  test('DataController creates an image with a factory warning', () => {
+    // PET image without the tags needed for the SUV: the image
+    // factory returns a warning
+    const config = structuredClone(syntheticData[0]);
+    config.tags.Modality = 'PT';
+    config.tags.SOPClassUID = '1.2.840.10008.5.1.4.1.1.128';
+    const elements = getStructureElementsList(
+      config, '1.2.840.10008.1.2.1', {genOptions: {}})[0];
+    const data = new DicomData(elements);
+    data.buffer = elements['7FE00010'].value;
+    data.numberOfItems = 1;
+
+    const controller = new DataController();
+    assert.deepEqual(
+      controller.addLoadItem('load0', data), {dataId: '0', isNew: true});
+    const added = controller.get('0');
+    assert.isDefined(added.image, 'image is created');
+    assert.equal(added.warn.length, 1, 'one warning');
+    assert.include(added.warn[0], 'Cannot calculate PET SUV');
+  });
+
   test('DataController removeLoadData ignores the next items', () => {
     const controller = new DataController();
     const sr0 = new DicomData(

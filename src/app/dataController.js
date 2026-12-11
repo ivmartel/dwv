@@ -919,14 +919,15 @@ export class DataController extends EventTarget {
       } else {
         // image case
         factory = new ImageFactory();
-        if (typeof factory.checkElements(data.meta) === 'undefined') {
-          data.image = factory.create(
-            data.meta,
-            data.buffer,
-            data.numberOfItems,
-            data.frameNumber
-          );
-        }
+        // throws on error; a returned warning (for ex a PET
+        // without SUV) does not prevent the image creation
+        factory.checkElements(data.meta);
+        data.image = factory.create(
+          data.meta,
+          data.buffer,
+          data.numberOfItems,
+          data.frameNumber
+        );
       }
     } else if (modality === 'SR') {
       // annotation case
