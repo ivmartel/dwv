@@ -282,6 +282,10 @@ export const DcmCodes = {
     value: '121049',
     meaning: 'Language of Content Item and Descendants'
   },
+  CleanPixelDataOption: {
+    value: '113101',
+    meaning: 'Clean Pixel Data Option'
+  },
   Path: {
     value: '121055',
     meaning: 'Path'
