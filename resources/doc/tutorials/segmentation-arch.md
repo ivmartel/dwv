@@ -137,7 +137,12 @@ images.
 - [RtStructFactory::toDicom]{@link RtStructFactory#toDicom} ([DWV-REQ-IO-05-004](/tutorials/user-stories#dwv-req-io-05-004-write-dicom-rtstruct)) writes an
   RTSTRUCT: the regions of each segment and slice are traced along the
   pixel edges (`bufferToPolygons` and `findHolePolygons`) and converted to
-  patient coordinates.
+  patient coordinates, with per contour image references: the source
+  image of the contour slice, found by position in the source image, with
+  its frame number for a multi-frame source image
+  (`Image.getImageFrameNumber`). The RT Referenced Series Sequence lists
+  each source instance once, with its frame numbers for a multi-frame
+  source image.
 
 {@link SurfaceSegmentationFactory} also has a
 `toDicom(image, segments, sourceImage, extraTags, options)` method that

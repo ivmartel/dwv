@@ -959,7 +959,7 @@ describe('RtStructFactory', () => {
       checkVoxelSlices(image, [12, 12], 1, new Set(), `${label} hole`);
     });
 
-    test(`toDicom: contours and source images ${
+    test(`toDicom: contours and source images (and frames) ${
       structure.short} - #DWV-REQ-IO-05-004 Write DICOM RTSTRUCT`, () => {
       const refImage = buildStructureRefImage(structure);
       const config = getStructureRtssConfigByName('test-rtss-00', structure);
@@ -980,22 +980,50 @@ describe('RtStructFactory', () => {
           // the source is the first image (time point or volume) at the
           // contour position
           const expected = imageRefs.find((ref) => ref.position[2] === z);
-          const sourceUid = safeGet(
-            safeGetAll(contour, '30060016')[0], '00081155');
+          const source = safeGetAll(contour, '30060016')[0];
+          const sourceUid = safeGet(source, '00081155');
           sourceUids.add(sourceUid);
           assert.equal(sourceUid, expected.sopInstanceUid,
             `ROI ${number} source image for z ${z}`);
+          // the frame number for a multi-frame image
+          if (typeof expected.frameNumber === 'undefined') {
+            assert.isUndefined(source['00081160'],
+              `ROI ${number} no source frame for z ${z}`);
+          } else {
+            assert.equal(Number(safeGet(source, '00081160')),
+              expected.frameNumber, `ROI ${number} source frame for z ${z}`);
+          }
         }
         assert.deepEqual(zs, roiSlices.get(number), `ROI ${number} slices`);
       }
-      // the contour image sequence lists the source instances
+      // the contour image sequence lists each source instance once,
+      // with the frame numbers of the image slices for a multi-frame
+      // instance (the first time point or volume)
+      const sliceRefs = imageRefs.filter((ref, i) => imageRefs.findIndex(
+        (item) => item.position.join() === ref.position.join()) === i);
+      const expectedItems = new Map();
+      for (const ref of sliceRefs) {
+        if (!expectedItems.has(ref.sopInstanceUid)) {
+          expectedItems.set(ref.sopInstanceUid, []);
+        }
+        if (typeof ref.frameNumber !== 'undefined') {
+          expectedItems.get(ref.sopInstanceUid).push(ref.frameNumber);
+        }
+      }
       const seriesItem = safeGetAll(
         safeGetAll(safeGetAll(outElements, '30060010')[0], '30060012')[0],
         '30060014')[0];
-      const refInstances = safeGetAll(seriesItem, '30060016')
-        .map((item) => safeGet(item, '00081155'));
-      assert.includeMembers(refInstances, [...sourceUids],
-        'referenced instances');
+      const refItems = new Map(safeGetAll(seriesItem, '30060016')
+        .map((item) => [
+          safeGet(item, '00081155'),
+          (item['00081160']?.value ?? []).map(Number)
+        ]));
+      assert.equal(refItems.size,
+        safeGetAll(seriesItem, '30060016').length,
+        'each referenced instance once');
+      assert.deepEqual(refItems, expectedItems, 'referenced instances');
+      assert.includeMembers([...refItems.keys()], [...sourceUids],
+        'contour source instances are referenced');
     });
   }
 

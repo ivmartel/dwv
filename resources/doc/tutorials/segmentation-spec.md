@@ -137,7 +137,9 @@ each referenced image once.
 Each segment is an ROI of closed planar contours (one or more per slice) in
 patient coordinates. The contours go around the voxels, so loading the file
 gives back the same mask. An ROI with holes is written as `CLOSEDPLANAR_XOR`,
-otherwise as `CLOSED_PLANAR`.
+otherwise as `CLOSED_PLANAR`. Each contour references the image of its slice,
+with its frame number for a multi-frame image. The referenced series lists
+each referenced image once, with its frame numbers for a multi-frame image.
 
 ### DICOM Surface Segmentation
 

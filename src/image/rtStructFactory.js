@@ -448,7 +448,11 @@ export class RtStructFactory {
     const sourceGeometry = sourceImage.getGeometry();
 
     /**
-     * Get the source image SOP reference of a mask slice.
+     * Get the source image SOP reference of a mask slice, with its
+     * frame number for a multi-frame source image (Image SOP Instance
+     * Reference Macro).
+     *
+     * Ref: {@link https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_10.3.html}.
      *
      * @param {number} k The mask slice index.
      * @returns {object} The SOP reference item.
@@ -458,23 +462,46 @@ export class RtStructFactory {
       const sourceIndex = sourceGeometry.worldToIndex(
         new Point([posPat.getX(), posPat.getY(), posPat.getZ()])
       );
-      return {
+      const item = {
         ReferencedSOPClassUID: sourceMeta.SOPClassUID,
         ReferencedSOPInstanceUID: sourceImage.getImageUid(sourceIndex)
       };
+      const frameNumber = sourceImage.getImageFrameNumber(sourceIndex);
+      if (typeof frameNumber !== 'undefined') {
+        item.ReferencedFrameNumber = frameNumber;
+      }
+      return item;
     };
 
     // referenced study, series and images: the contour image sequence
-    //   lists all the source images
+    //   lists all the source images, each SOP instance once with
+    //   the frame numbers of its slices for a multi-frame instance
+    //   (the loaded frames may not be all the frames of the instance)
     // https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_C.8.8.5.html
-    const contourImages = [];
+    /** @type {Map<string, number[]>} */
+    const instanceFrames = new Map();
     const sourceSize = sourceGeometry.getSize();
     for (let k = 0; k < sourceSize.get(2); ++k) {
-      contourImages.push({
+      const index = new Index([0, 0, k]);
+      const uid = sourceImage.getImageUid(index);
+      if (!instanceFrames.has(uid)) {
+        instanceFrames.set(uid, []);
+      }
+      const frameNumber = sourceImage.getImageFrameNumber(index);
+      if (typeof frameNumber !== 'undefined') {
+        instanceFrames.get(uid).push(frameNumber);
+      }
+    }
+    const contourImages = [];
+    for (const [uid, frames] of instanceFrames) {
+      const item = {
         ReferencedSOPClassUID: sourceMeta.SOPClassUID,
-        ReferencedSOPInstanceUID:
-          sourceImage.getImageUid(new Index([0, 0, k]))
-      });
+        ReferencedSOPInstanceUID: uid
+      };
+      if (frames.length !== 0) {
+        item.ReferencedFrameNumber = frames.sort((a, b) => a - b);
+      }
+      contourImages.push(item);
     }
     tags.ReferencedFrameOfReferenceSequence = {
       value: [{

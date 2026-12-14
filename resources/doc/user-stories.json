@@ -161,7 +161,7 @@
       "id": "DWV-REQ-IO-05-004",
       "name": "Write DICOM RTSTRUCT",
       "group": "io-dicom-out",
-      "description": "The user can save a segmentation as a DICOM RT Structure Set (RTSTRUCT) file. The segments are converted to closed planar contours (one or more per slice) that reference the image the segmentation was created on. Each segment is saved as a Region Of Interest (ROI) that keeps its number, name and colour."
+      "description": "The user can save a segmentation as a DICOM RT Structure Set (RTSTRUCT) file. The segments are converted to closed planar contours (one or more per slice) that reference the image the segmentation was created on: each contour references the image (and frame, for a multi-frame image) of its slice. Each segment is saved as a Region Of Interest (ROI) that keeps its number, name and colour."
     },
     {
       "id": "DWV-REQ-IO-05-005",
