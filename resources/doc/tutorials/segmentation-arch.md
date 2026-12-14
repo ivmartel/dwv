@@ -130,7 +130,9 @@ images.
 - [MaskFactory::toDicom]{@link MaskFactory#toDicom} ([DWV-REQ-IO-05-003](/tutorials/user-stories#dwv-req-io-05-003-write-dicom-seg)) writes the
   DICOM SEG frames from the per segment buffers, with
   `[segment number, position]` dimension indices and per frame derivation
-  image references.
+  image references: the source image of the frame slice, found by position
+  in the source image, with its frame number for a multi-frame source
+  image (`Image.getImageFrameNumber`).
 - [RtStructFactory::toDicom]{@link RtStructFactory#toDicom} ([DWV-REQ-IO-05-004](/tutorials/user-stories#dwv-req-io-05-004-write-dicom-rtstruct)) writes an
   RTSTRUCT: the regions of each segment and slice are traced along the
   pixel edges (`bufferToPolygons` and `findHolePolygons`) and converted to

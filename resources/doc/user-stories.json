@@ -155,7 +155,7 @@
       "id": "DWV-REQ-IO-05-003",
       "name": "Write DICOM SEG",
       "group": "io-dicom-out",
-      "description": "The user can save a segmentation as a DICOM Segmentation (SEG) file. The segmentation is saved as a binary segmentation that references the image it was created on. Each segment keeps its number, label and colour."
+      "description": "The user can save a segmentation as a DICOM Segmentation (SEG) file. The segmentation is saved as a binary segmentation that references the image it was created on: each frame references the image (and frame, for a multi-frame image) of its slice. Each segment keeps its number, label and colour."
     },
     {
       "id": "DWV-REQ-IO-05-004",

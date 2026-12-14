@@ -843,7 +843,7 @@ describe('MaskFactory', () => {
     }
 
     test(`toDicom: one position dimension index per position ${
-      structure.short}`, () => {
+      structure.short} - #DWV-REQ-IO-05-003 Write DICOM SEG`, () => {
       const refImage = buildStructureRefImage(structure);
       const elements = getStructureSegElements('test-seg-00', structure);
       const image = new MaskFactory().create(
@@ -875,10 +875,14 @@ describe('MaskFactory', () => {
           // one file per slice
           assert.equal(sourceUid, sourceRefs[z]['00080018'].value[0],
             `source image for z ${z}`);
+          assert.isUndefined(source['00081160'],
+            `no source frame for z ${z}`);
         } else {
           // one file, one frame per slice
           assert.equal(sourceUid, sourceRefs[0]['00080018'].value[0],
             `source image for z ${z}`);
+          assert.equal(Number(source['00081160'].value[0]), z + 1,
+            `source frame for z ${z}`);
         }
         if (zByIndex.has(index)) {
           assert.equal(z, zByIndex.get(index), `same z for index ${index}`);

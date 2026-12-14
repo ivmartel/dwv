@@ -750,6 +750,7 @@ export class MaskFactory {
         const sourceIndex = sourceGeometry.worldToIndex(
           new Point([posPat.getX(), posPat.getY(), posPat.getZ()])
         );
+        // (with its frame number for a multi-frame source image)
         funcGroup.derivationImages = [
           {
             sourceImages: [
@@ -757,7 +758,9 @@ export class MaskFactory {
                 referencedSOPInstanceUID:
                   sourceImage.getImageUid(sourceIndex),
                 referencedSOPClassUID:
-                  (sourceImage.getMeta()).SOPClassUID
+                  (sourceImage.getMeta()).SOPClassUID,
+                referencedFrameNumber:
+                  sourceImage.getImageFrameNumber(sourceIndex)
               }
             ]
           }
