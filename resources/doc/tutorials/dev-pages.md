@@ -78,11 +78,10 @@ display looks like.
   (`mf`), a multi-slice (`mss`), a multi-frame multi-slice (`mfms`) and
   a multi-volume multi-frame (`mfmv`) version of its image, with its
   annotations spread over the slices (or frames). Each SEG is also listed
-  referencing a multi-slice (`mss`) and a multi-frame multi-slice
-  (`mfms`) version of its image, with its segments spread over the
-  slices (or frames): for ex with 2 segments and 5 slices, segment 1 on
-  slices 0 to 2 and segment 2 on slices 2 to 4 (see
-  `getStructureSegConfig`). The page generates the
+  referencing the same `mf`, `mss`, `mfms` and `mfmv` versions of its
+  image, with its segments spread over the slices of the first time point
+  (or volume): for ex with 2 segments and 5 slices, segment 1 on slices 0
+  to 2 and segment 2 on slices 2 to 4 (see `getStructureSegConfig`). The page generates the
   data as closely as possible to the tests: same configs
   (`tests/data/synthetic-*.json`) and same generation code
   (`dev/dicom/dataStructures.js`), so the data of a failing test can be

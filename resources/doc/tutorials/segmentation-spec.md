@@ -43,7 +43,9 @@ with:
   [Segment Sequence](https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_C.8.20.4.html)
   (0062,0002),
 - its frames placed in the geometry of the referenced image from their image
-  position.
+  position. The segmentation is 3D: for an image with several time points
+  or volumes, the frames of different time points or volumes at the same
+  position are merged in one slice.
 
 The segments are shown with their recommended display colour, or else with
 their display value.

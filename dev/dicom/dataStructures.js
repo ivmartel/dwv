@@ -281,25 +281,29 @@ export function getImageReferences(config, structure) {
 
 /**
  * Structures of the referenced image of the SEG variants: besides the
- * single slice one, each SEG is also generated for a multi-slice
- * (one file per slice) and a multi-frame multi-slice (one file, one
- * frame per slice) referenced image, see {@link getStructureSegConfig}.
+ * single slice one, each SEG is also generated for a multi-frame (one
+ * file, frames without position), a multi-slice (one file per slice),
+ * a multi-frame multi-slice (one file, one frame per slice) and a
+ * multi-frame multi-volume (one file, one frame per slice and volume)
+ * referenced image, see {@link getStructureSegConfig}.
  */
 export const segReferenceStructures = [
+  dataStructures.multiframe,
   dataStructures.multipleSingleSlice,
-  dataStructures.multiframeMultiSlice
+  dataStructures.multiframeMultiSlice,
+  dataStructures.multiframeMultiVolume
 ];
 
 /**
- * Get the slice range of a segment when the segments are spread over
- * the slices of an image: the slices are split in one range per
- * segment, consecutive ranges sharing their border slice (for ex with
- * 2 segments and 5 slices: slices 0 to 2 and 2 to 4).
+ * Get the slice (or frame) range of a segment when the segments are
+ * spread over the slices (or frames) of an image: they are split in one
+ * range per segment, consecutive ranges sharing their border slice (for
+ * ex with 2 segments and 5 slices: slices 0 to 2 and 2 to 4).
  *
  * @param {number} index The segment index (0-based).
  * @param {number} numberOfSegments The number of segments.
- * @param {number} numberOfSlices The number of slices.
- * @returns {number[]} The first and last slice indices.
+ * @param {number} numberOfSlices The number of slices (or frames).
+ * @returns {number[]} The first and last slice (or frame) indices.
  */
 export function getSegmentSliceRange(index, numberOfSegments, numberOfSlices) {
   const step = (numberOfSlices - 1) / numberOfSegments;
@@ -311,13 +315,15 @@ export function getSegmentSliceRange(index, numberOfSegments, numberOfSlices) {
  * structure, from the configuration of a SEG referencing its single
  * slice image.
  *
- * The segments are spread over the slices of the image (see
- * {@link getSegmentSliceRange}): a segment has one frame per slice of
- * its range, with the slice position, the dimension index values
- * [segment number, slice index + 1] and the source image (and frame
- * for multi-frame data) of the slice. The frames are in segment then
- * slice order. The referenced series lists all the instances of the
- * image. The SEG gets new UIDs.
+ * The segments are spread over the slices of the first time point (or
+ * volume) of the image, in file then frame order (see
+ * {@link getSegmentSliceRange}): dwv masks are 3D, a segmentation
+ * referencing several time points would have its frames at the same
+ * position merged when loaded. A segment has one frame per slice of its
+ * range, with its position, the dimension index values [segment number,
+ * slice index + 1] and its source image (and frame for multi-frame
+ * data). The frames are in segment then slice order. The referenced
+ * series lists the referenced instances. The SEG gets new UIDs.
  *
  * @param {object} config The SEG configuration.
  * @param {object} refConfig The configuration of the referenced image.
@@ -329,7 +335,11 @@ export function getSegmentSliceRange(index, numberOfSegments, numberOfSlices) {
 export function getStructureSegConfig(config, refConfig, structure, index) {
   const res = structuredClone(config);
   const tags = res.tags;
-  const refs = getImageReferences(refConfig, structure);
+  // the references of the first time point (or volume): the first
+  // one at each position
+  const allRefs = getImageReferences(refConfig, structure);
+  const refs = allRefs.filter((ref, i) => allRefs.findIndex((item) =>
+    item.position.join() === ref.position.join()) === i);
 
   // new UIDs
   // (the SOP instance UID is generated if not in the config)

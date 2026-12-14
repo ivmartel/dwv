@@ -238,6 +238,22 @@ describe('app', () => {
     assert.isTrue(dataController.get('1').getComplete());
   });
 
+  /**
+   * Expected mask values of the test-seg-00 SEG of each structure at
+   * the corner of its segment squares (see synthetic-seg.json), per
+   * slice. The segments are spread over the slices of the first time
+   * point (or volume) of the image (see getStructureSegConfig).
+   */
+  const expectedStructureMasks = {
+    // 3 time frames at the same position: both segments on the first
+    mf: {segment1: [1], segment2: [2]},
+    // segment 1 on slices 0 to 2, segment 2 on slices 2 to 4
+    mss: {segment1: [1, 1, 1, 0, 0], segment2: [0, 0, 2, 2, 2]},
+    mfms: {segment1: [1, 1, 1, 0, 0], segment2: [0, 0, 2, 2, 2]},
+    // 2 volumes of 5 slices: on the slices of the first volume
+    mfmv: {segment1: [1, 1, 1, 0, 0], segment2: [0, 0, 2, 2, 2]}
+  };
+
   for (const [index, structure] of segReferenceStructures.entries()) {
     test(`App load creates a segmentation of a ${structure.name} image`,
       async () => {
@@ -261,18 +277,20 @@ describe('app', () => {
         const mask = dataController.get('1').image;
         assert.equal(mask.constructor.name, 'MaskImage');
         // the mask has the image slices
+        const expected = expectedStructureMasks[structure.short];
+        const numberOfSlices = expected.segment1.length;
         const imageSize = dataController.get('0').image.getGeometry().getSize();
         const maskSize = mask.getGeometry().getSize();
-        assert.equal(imageSize.get(2), 5, 'image slices');
-        assert.equal(maskSize.get(2), 5, 'mask slices');
-        // segment 1 on slices 0 to 2, segment 2 on slices 2 to 4
-        // (square corners, see synthetic-seg.json)
+        assert.equal(imageSize.get(2), numberOfSlices, 'image slices');
+        assert.equal(maskSize.get(2), numberOfSlices, 'mask slices');
+        // the segment values per slice at the square corners
         const sliceSize = maskSize.getDimSize(2);
         const buffer = mask.getBuffer();
-        const valuesAt = (offset) => Array.from({length: 5},
+        const valuesAt = (offset) => Array.from({length: numberOfSlices},
           (_, k) => buffer[k * sliceSize + offset]);
-        assert.deepEqual(valuesAt(4 * 32 + 4), [1, 1, 1, 0, 0], 'segment 1');
-        assert.deepEqual(valuesAt(12 * 32 + 12), [0, 0, 2, 2, 2], 'segment 2');
+        assert.deepEqual(valuesAt(4 * 32 + 4), expected.segment1, 'segment 1');
+        assert.deepEqual(valuesAt(12 * 32 + 12), expected.segment2,
+          'segment 2');
       });
   }
 

@@ -23,7 +23,7 @@ import {Point3D} from '../../src/math/point.js';
 import * as loggerModule from '../../src/utils/logger.js';
 
 import {
-  getSegmentSliceRange,
+  getImageReferences,
   getStructureElementsList,
   getStructureSegConfig,
   segReferenceStructures,
@@ -779,22 +779,47 @@ describe('MaskFactory', () => {
 
 
   // -------------------------------------------------------------------------
-  // Multi-slice and multi-frame multi-slice references — test-seg-00 and
-  // test-seg-01 spread over the 5 slices of test-img-00: segment 1 on
-  // slices 0 to 2, segment 2 on slices 2 to 4
+  // Multi-frame, multi-slice, multi-frame multi-slice and multi-frame
+  // multi-volume references: test-seg-00 and test-seg-01 spread over the
+  // slices of the first time point (or volume) of test-img-00 (see
+  // getStructureSegConfig), for ex with 5 slices: segment 1 on slices
+  // 0 to 2, segment 2 on slices 2 to 4.
   // -------------------------------------------------------------------------
 
   /**
+   * Get the slices of each segment of an input SEG: the z of its frames.
+   *
+   * @param {Record<string, object>} elements The SEG data elements.
+   * @returns {Map<number, Set<number>>} The slice z set per segment number.
+   */
+  function getSegmentSlices(elements) {
+    const res = new Map();
+    for (const frame of safeGetAll(elements, '52009230')) {
+      const number = frame['0062000A'].value[0]['0062000B'].value[0];
+      const z = Number(frame['00209113'].value[0]['00200032'].value[2]);
+      if (!res.has(number)) {
+        res.set(number, new Set());
+      }
+      res.get(number).add(z);
+    }
+    return res;
+  }
+
+  /**
    * Check the segment voxels of a mask: each segment square is on the
-   * slices of its range only.
+   * slices of its input frames only.
    *
    * @param {MaskImage} image The mask image.
    * @param {object} config The single slice SEG config.
+   * @param {Map<number, Set<number>>} segmentSlices The slices per segment,
+   *   see getSegmentSlices.
+   * @param {number} numberOfSlices The number of image slices.
    * @param {string} label The assert label.
    */
-  function checkStructureMask(image, config, label) {
+  function checkStructureMask(
+    image, config, segmentSlices, numberOfSlices, label) {
     const size = image.getGeometry().getSize();
-    assert.equal(size.get(2), 5, `${label} number of slices`);
+    assert.equal(size.get(2), numberOfSlices, `${label} number of slices`);
     const segments = config.tags.SegmentSequence.value;
     const squares = segments.map(
       (segment) => config.segmentSquares[String(segment.SegmentNumber)]);
@@ -807,11 +832,9 @@ describe('MaskFactory', () => {
       const [i, j] = isInOther(square.minI, square.minJ)
         ? [square.maxI - 1, square.maxJ - 1] : [square.minI, square.minJ];
       assert.isFalse(isInOther(i, j), `${label} segment ${number} voxel`);
-      const [first, last] = getSegmentSliceRange(s, segments.length, 5);
-      for (let k = 0; k < 5; ++k) {
+      for (let k = 0; k < numberOfSlices; ++k) {
         const offset = k * size.getDimSize(2) + j * size.get(0) + i;
-        const hasSegment = k >= first && k <= last;
-        if (hasSegment) {
+        if (segmentSlices.get(number).has(k)) {
           assert.equal(image.getBuffer()[offset], number,
             `${label} segment ${number} on slice ${k}`);
         } else {
@@ -823,22 +846,33 @@ describe('MaskFactory', () => {
   }
 
   for (const structure of segReferenceStructures) {
+    const refConfig = syntheticData.find(c => c.name === 'test-img-00');
+    // the source image references, in file then frame order
+    const imageRefs = getImageReferences(refConfig, structure);
+    const numberOfSlices =
+      new Set(imageRefs.map((ref) => ref.position.join())).size;
+
     for (const configName of ['test-seg-00', 'test-seg-01']) {
       const label = `${configName} ${structure.short}`;
 
       test(`create: ${label}`, () => {
-        if (configName === 'test-seg-01') {
-          // overlapping segments are logged
-          vi.spyOn(loggerModule.logger, 'warn').mockImplementation(() => {});
-        }
+        // overlapping segments are logged
+        vi.spyOn(loggerModule.logger, 'warn').mockImplementation(() => {});
         const config = syntheticData.find(c => c.name === configName);
         const elements = getStructureSegElements(configName, structure);
         const image = new MaskFactory().create(
           elements, elements['7FE00010'].value,
           buildStructureRefImage(structure));
-        checkStructureMask(image, config, label);
+        const segmentSlices = getSegmentSlices(elements);
+        checkStructureMask(
+          image, config, segmentSlices, numberOfSlices, label);
+        // the segment squares overlap in test-seg-01, on the slices
+        // that have both segments
+        const sharedSlices = [...segmentSlices.get(1)]
+          .filter((z) => segmentSlices.get(2).has(z));
         assert.equal(image.getHasOverlap(),
-          configName === 'test-seg-01', `${label} overlap`);
+          configName === 'test-seg-01' && sharedSlices.length !== 0,
+          `${label} overlap`);
       });
     }
 
@@ -851,38 +885,39 @@ describe('MaskFactory', () => {
       const outElements = new MaskFactory().toDicom(
         image, getSegmentsFromElements(elements), refImage);
 
-      // segment 1 on slices 0 to 2, segment 2 on slices 2 to 4
+      // one frame per segment and slice with data
+      const segmentSlices = getSegmentSlices(elements);
+      const expectedSegmentSlices = [...segmentSlices.entries()]
+        .flatMap(([number, slices]) => [...slices].map((z) => [number, z]))
+        .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
       const frames = safeGetAll(outElements, '52009230');
-      assert.equal(frames.length, 6, 'number of frames');
-      const segmentSlices = frames.map((frame) => [
+      const segmentSliceList = frames.map((frame) => [
         frame['0062000A'].value[0]['0062000B'].value[0],
         Number(frame['00209113'].value[0]['00200032'].value[2])
       ]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-      assert.deepEqual(segmentSlices,
-        [[1, 0], [1, 1], [1, 2], [2, 2], [2, 3], [2, 4]],
+      assert.deepEqual(segmentSliceList, expectedSegmentSlices,
         'segment slices');
-      const sourceRefs = getStructureElementsList(
-        syntheticData.find(c => c.name === 'test-img-00'),
-        '1.2.840.10008.1.2.1', structure);
+
       const zByIndex = new Map();
+      const sourceUids = new Set();
       for (const frame of frames) {
         const index = frame['00209111'].value[0]['00209157'].value[1];
         const z = Number(frame['00209113'].value[0]['00200032'].value[2]);
+        // the source is the first image (time point or volume) at the
+        // frame position
+        const expected = imageRefs.find((ref) => ref.position[2] === z);
         // DerivationImageSequence > SourceImageSequence
         const source = frame['00089124'].value[0]['00082112'].value[0];
         const sourceUid = source['00081155'].value[0];
-        if (structure.numberOfFrames === undefined) {
-          // one file per slice
-          assert.equal(sourceUid, sourceRefs[z]['00080018'].value[0],
-            `source image for z ${z}`);
+        sourceUids.add(sourceUid);
+        assert.equal(sourceUid, expected.sopInstanceUid,
+          `source image for z ${z}`);
+        if (typeof expected.frameNumber === 'undefined') {
           assert.isUndefined(source['00081160'],
             `no source frame for z ${z}`);
         } else {
-          // one file, one frame per slice
-          assert.equal(sourceUid, sourceRefs[0]['00080018'].value[0],
-            `source image for z ${z}`);
-          assert.equal(Number(source['00081160'].value[0]), z + 1,
-            `source frame for z ${z}`);
+          assert.equal(Number(source['00081160'].value[0]),
+            expected.frameNumber, `source frame for z ${z}`);
         }
         if (zByIndex.has(index)) {
           assert.equal(z, zByIndex.get(index), `same z for index ${index}`);
@@ -890,16 +925,15 @@ describe('MaskFactory', () => {
           zByIndex.set(index, z);
         }
       }
-      assert.equal(zByIndex.size, 5, 'one index per position');
+      assert.deepEqual(Array.from(zByIndex.keys()).sort(),
+        Array.from({length: numberOfSlices}, (_, i) => i + 1),
+        'one index per position, from 1');
       // ReferencedSeriesSequence > ReferencedInstanceSequence:
       // each source instance once
       const refInstances = safeGetAll(outElements, '00081115')[0]['0008114A']
         .value.map((item) => item['00081155'].value[0]);
-      assert.deepEqual(refInstances.toSorted(),
-        sourceRefs.map((ref) => ref['00080018'].value[0]).toSorted(),
+      assert.deepEqual(refInstances.toSorted(), [...sourceUids].toSorted(),
         'referenced instances');
-      assert.deepEqual(Array.from(zByIndex.keys()).sort(),
-        [1, 2, 3, 4, 5], 'indices from 1 to 5');
     });
   }
 });
