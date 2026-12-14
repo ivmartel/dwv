@@ -7,7 +7,9 @@ import {
   getImageReferences,
   getStructureBuffers,
   getStructureNumberOfFiles,
+  getStructureRtssConfig,
   getStructureSegConfig,
+  rtssReferenceStructures,
   segReferenceStructures,
   singleSliceStructure
 } from '../dataStructures.js';
@@ -380,6 +382,9 @@ function getConfigsHtmlList(configs) {
     } else if (config.tags.Modality === 'SEG') {
       refStructures = segReferenceStructures;
       getStructureConfig = getStructureSegConfig;
+    } else if (config.tags.Modality === 'RTSTRUCT') {
+      refStructures = rtssReferenceStructures;
+      getStructureConfig = getStructureRtssConfig;
     }
     if (typeof refConfig !== 'undefined') {
       for (let i = 0; i < refStructures.length; ++i) {

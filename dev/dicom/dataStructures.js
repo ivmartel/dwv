@@ -395,3 +395,101 @@ export function getStructureSegConfig(config, refConfig, structure, index) {
 
   return res;
 }
+
+/**
+ * Structures of the referenced image of the RTSTRUCT variants: besides
+ * the single slice one, each RTSTRUCT is also generated for a
+ * multi-frame (one file, frames without position), a multi-slice (one
+ * file per slice), a multi-frame multi-slice (one file, one frame per
+ * slice) and a multi-frame multi-volume (one file, one frame per slice
+ * and volume) referenced image, see {@link getStructureRtssConfig}.
+ */
+export const rtssReferenceStructures = [
+  dataStructures.multiframe,
+  dataStructures.multipleSingleSlice,
+  dataStructures.multiframeMultiSlice,
+  dataStructures.multiframeMultiVolume
+];
+
+/**
+ * Get the configuration of a RTSTRUCT referencing an image in a given
+ * structure, from the configuration of a RTSTRUCT referencing its single
+ * slice image.
+ *
+ * The ROIs are spread over the slices of the first time point (or
+ * volume) of the image, in file then frame order (see
+ * {@link getSegmentSliceRange}): as for SEG, dwv masks are 3D. An ROI
+ * has a copy of its input contours on each slice of its range,
+ * translated to the slice position, that reference the image (and frame
+ * for multi-frame data) of their slice. The referenced series lists the
+ * referenced instances. The RTSTRUCT gets new UIDs.
+ *
+ * @param {object} config The RTSTRUCT configuration.
+ * @param {object} refConfig The configuration of the referenced image.
+ * @param {object} structure The structure of the referenced image,
+ *   see {@link rtssReferenceStructures}.
+ * @param {number} index The structure index, used to create the UIDs.
+ * @returns {object} The RTSTRUCT configuration.
+ */
+export function getStructureRtssConfig(config, refConfig, structure, index) {
+  const res = structuredClone(config);
+  const tags = res.tags;
+  // the references of the first time point (or volume): the first
+  // one at each position
+  const allRefs = getImageReferences(refConfig, structure);
+  const refs = allRefs.filter((ref, i) => allRefs.findIndex((item) =>
+    item.position.join() === ref.position.join()) === i);
+  const getSopItem = (ref, withFrame) => {
+    const item = {
+      ReferencedSOPClassUID: ref.sopClassUid,
+      ReferencedSOPInstanceUID: ref.sopInstanceUid
+    };
+    if (withFrame && typeof ref.frameNumber !== 'undefined') {
+      item.ReferencedFrameNumber = ref.frameNumber;
+    }
+    return item;
+  };
+
+  // new UIDs
+  // (the SOP instance UID is generated if not in the config)
+  const suffix = `.${index + 1}`;
+  if (typeof tags.SOPInstanceUID !== 'undefined') {
+    tags.SOPInstanceUID += suffix;
+    tags.MediaStorageSOPInstanceUID = tags.SOPInstanceUID;
+  }
+  tags.SeriesInstanceUID += suffix;
+  tags.SeriesDescription += ` [${structure.name}]`;
+
+  // referenced instances
+  const instanceItems = refs
+    .filter((ref, i) => refs.findIndex((item) =>
+      item.sopInstanceUid === ref.sopInstanceUid) === i)
+    .map((ref) => getSopItem(ref, false));
+  tags.ReferencedFrameOfReferenceSequence.value[0]
+    .RTReferencedStudySequence.value[0]
+    .RTReferencedSeriesSequence.value[0]
+    .ContourImageSequence.value = instanceItems;
+
+  // contours: a copy of the input ones per ROI slice
+  const origin = refConfig.tags.ImagePositionPatient ?? [0, 0, 0];
+  const roiContours = tags.ROIContourSequence.value;
+  for (let r = 0; r < roiContours.length; ++r) {
+    const inputContours = roiContours[r].ContourSequence.value;
+    const [first, last] =
+      getSegmentSliceRange(r, roiContours.length, refs.length);
+    const contours = [];
+    for (let k = first; k <= last; ++k) {
+      const ref = refs[k];
+      for (const inputContour of inputContours) {
+        const contour = structuredClone(inputContour);
+        contour.ContourImageSequence.value = [getSopItem(ref, true)];
+        contour.ContourData = contour.ContourData.map((value, j) =>
+          value + ref.position[j % 3] - origin[j % 3]);
+        contours.push(contour);
+      }
+    }
+    roiContours[r].ContourSequence.value = contours;
+  }
+
+  return res;
+}

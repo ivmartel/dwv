@@ -8,7 +8,9 @@ import {
   dataStructures,
   singleSliceStructure,
   getStructureBuffers,
+  getStructureRtssConfig,
   getStructureSegConfig,
+  rtssReferenceStructures,
   segReferenceStructures
 } from '../../dev/dicom/dataStructures.js';
 
@@ -292,6 +294,45 @@ describe('app', () => {
         assert.deepEqual(valuesAt(12 * 32 + 12), expected.segment2,
           'segment 2');
       });
+  }
+
+  for (const [index, structure] of rtssReferenceStructures.entries()) {
+    test(`App load creates a RTSTRUCT segmentation of a ${
+      structure.name} image`, async () => {
+      const app = new App();
+      app.init({});
+      const events = recordLoadEvents(app);
+
+      // the RTSTRUCT listed in the synthetic data page for this structure
+      const image = getConfig(syntheticImgData, 'test-img-00');
+      const rtss = getStructureRtssConfig(
+        getConfig(syntheticRtssData, 'test-rtss-00'), image, structure, index);
+      await loadAndWait(app, getLoadInput([
+        [image, structure],
+        [rtss, singleSliceStructure]
+      ]));
+
+      assert.notInclude(events.map((event) => event.type), 'error');
+      const dataController = app.getDataController();
+      assert.deepEqual(dataController.getDataIds(), ['0', '1']);
+      assert.equal(dataController.getReferencedDataId('1'), '0');
+      const mask = dataController.get('1').image;
+      assert.equal(mask.constructor.name, 'MaskImage');
+      // the mask has the image slices, the ROIs are spread over them
+      // the same way as the SEG segments
+      const expected = expectedStructureMasks[structure.short];
+      const numberOfSlices = expected.segment1.length;
+      const maskSize = mask.getGeometry().getSize();
+      assert.equal(maskSize.get(2), numberOfSlices, 'mask slices');
+      // the ROI values per slice inside the squares
+      // (see synthetic-rtss.json)
+      const sliceSize = maskSize.getDimSize(2);
+      const buffer = mask.getBuffer();
+      const valuesAt = (offset) => Array.from({length: numberOfSlices},
+        (_, k) => buffer[k * sliceSize + offset]);
+      assert.deepEqual(valuesAt(5 * 32 + 5), expected.segment1, 'ROI 1');
+      assert.deepEqual(valuesAt(13 * 32 + 13), expected.segment2, 'ROI 2');
+    });
   }
 
   test('App load reports a segmentation with no referenced series',
