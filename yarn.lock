@@ -3327,23 +3327,16 @@ __metadata:
   linkType: hard
 
 "diff2html@npm:^3.4.56":
-  version: 3.4.56
-  resolution: "diff2html@npm:3.4.56"
+  version: 3.5.0
+  resolution: "diff2html@npm:3.5.0"
   dependencies:
     "@profoundlogic/hogan": "npm:^3.0.4"
-    diff: "npm:^8.0.3"
-    highlight.js: "npm:11.11.1"
+    diff: "npm:^9.0.0"
+    highlight.js: "npm:11.12.0"
   dependenciesMeta:
     highlight.js:
       optional: true
-  checksum: 10c0/082d7fdb2c66ba968940a3bf3be2b864e66f55e5b0ef068fb973b6d451e2a18cf8750c142a43b3ebd2eb5564a99c85023dcfea84c2c56dfe582a5bb7bab29514
-  languageName: node
-  linkType: hard
-
-"diff@npm:^8.0.3":
-  version: 8.0.4
-  resolution: "diff@npm:8.0.4"
-  checksum: 10c0/7ee5d03926db4039be7252ac3b0abaae1bd122a2ca971e5ca7270e444e36ff83dd906fad1a719740ca347e97ed5dc8f458a76a8391dbcd7aff363bdafb348a00
+  checksum: 10c0/df2e3e7f5ffeea6436aa60e704d1b9bbe778161e4b19d82e539bc69c73192182e010ba9dd3afcfa92037d3a7fac3c164ac3b946ed24246e19ffaa33322b96be2
   languageName: node
   linkType: hard
 
@@ -4649,10 +4642,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"highlight.js@npm:11.11.1":
-  version: 11.11.1
-  resolution: "highlight.js@npm:11.11.1"
-  checksum: 10c0/40f53ac19dac079891fcefd5bd8a21cf2e8931fd47da5bd1dca73b7e4375c1defed0636fc39120c639b9c44119b7d110f7f0c15aa899557a5a1c8910f3c0144c
+"highlight.js@npm:11.12.0":
+  version: 11.12.0
+  resolution: "highlight.js@npm:11.12.0"
+  checksum: 10c0/c62ebfad125b541790412374a15ae1ca15a45fdfac0fae2b5c96b6a10dc8d5d15380adf748584fb08cfeb4db2b3a749a170e2afd0b640e9fad86445b1c435777
   languageName: node
   linkType: hard
 
