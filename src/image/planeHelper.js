@@ -1,5 +1,5 @@
 import {Vector3D} from '../math/vector.js';
-import {Point3D, Point2D} from '../math/point.js';
+import {Point, Point3D, Point2D} from '../math/point.js';
 import {isIdentityMat33} from '../math/matrix.js';
 import {
   getCosinesFromOrientation,
@@ -9,7 +9,6 @@ import {
 import {getOrientedArray3D, getDeOrientedArray3D} from './geometry.js';
 
 /**
- * @import {Point} from '../math/point.js';
  * @import {Index} from '../math/index.js';
  * @import {Geometry} from '../image/geometry.js';
  * @import {Matrix33} from '../math/matrix.js';
@@ -303,6 +302,30 @@ export class PlaneHelper {
   }
 
   /**
+   * Get a 2D plane position from a world position as saved in
+   *   annotations by previous versions: from the first origin and
+   *   the mean slice spacing.
+   *
+   * @param {Point} point The world position.
+   * @returns {Point3D} The plane point.
+   */
+  getLegacyPlanePointFromPosition(point) {
+    const origin = this.#imageGeometry.getOrigin();
+    const point3D = this.#imageGeometry.getOrientation().getInverse()
+      .multiplyPoint3D(new Point3D(
+        point.get(0) - origin.getX(),
+        point.get(1) - origin.getY(),
+        point.get(2) - origin.getZ()
+      ));
+    const spacing = this.#imageGeometry.getSpacing();
+    return this.getImageDeOrientedPoint3D(new Point3D(
+      point3D.getX() / spacing.get(0),
+      point3D.getY() / spacing.get(1),
+      point3D.getZ() / spacing.get(2)
+    ));
+  }
+
+  /**
    * Get the cosines of this plane.
    *
    * @returns {number[]} The 2 cosines vectors (3D).
@@ -320,6 +343,34 @@ export class PlaneHelper {
   getLegacyCosines() {
     return getCosinesFromOrientation(getLegacyTargetOrientation(
       this.#imageOrientation, this.#targetOrientation));
+  }
+
+  /**
+   * Get the plane index of a plane origin given by getPlanePoints.
+   *   Its native scroll value is the one of the closest image origin:
+   *   on a non acquisition plane of an oblique image, it is not on
+   *   the plane, the index then comes from its other values.
+   *
+   * @param {Point3D} planeOrigin The plane origin.
+   * @returns {number} The plane index.
+   */
+  getPlaneIndex(planeOrigin) {
+    const values = planeOrigin.getValues();
+    const first = this.getPositionFromPlanePoint(
+      new Point2D(0, 0), 0).getValues();
+    const second = this.getPositionFromPlanePoint(
+      new Point2D(0, 0), 1).getValues();
+    // the other dimension with the largest plane step
+    const scrollDimIndex = this.getNativeScrollDimIndex();
+    const dim1 = (scrollDimIndex + 1) % 3;
+    const dim2 = (scrollDimIndex + 2) % 3;
+    const dim = Math.abs(second[dim1] - first[dim1]) >=
+      Math.abs(second[dim2] - first[dim2]) ? dim1 : dim2;
+    const step = second[dim] - first[dim];
+    if (this.isAquisitionOrientation() || step === 0) {
+      return this.getPlanePointFromPosition(new Point(values)).getZ();
+    }
+    return Math.round((values[dim] - first[dim]) / step);
   }
 
   /**

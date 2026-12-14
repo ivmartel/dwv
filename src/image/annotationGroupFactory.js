@@ -96,6 +96,13 @@ const TagKeys = {
 };
 
 /**
+ * Version of the dwv local plane points code: since version 1, the
+ * patient coordinates of its annotation use the slice origins
+ * (previously the first origin and the mean slice spacing).
+ */
+const PLANE_POINTS_CODE_VERSION = '1';
+
+/**
  * SR SOP class UIDs.
  */
 const SopClassUIDs = {
@@ -1106,8 +1113,10 @@ export class AnnotationGroupFactory {
    * plane points TEXT.
    *
    * @param {DicomSRContent} group The measurement group.
-   * @returns {Point3D[]|undefined} The plane points as
-   *   [origin, cosine1, cosine2], undefined if not present or invalid.
+   * @returns {{points: Point3D[], isLegacy: boolean}|undefined} The
+   *   plane points as [origin, cosine1, cosine2] and true if written by
+   *   a previous version (see PLANE_POINTS_CODE_VERSION), undefined if
+   *   not present or invalid.
    */
   #getPlanePoints(group) {
     const item = group.contentSequence.find((content) => {
@@ -1122,11 +1131,15 @@ export class AnnotationGroupFactory {
     if (values.length !== 9 || values.some(isNaN)) {
       return undefined;
     }
-    return [
-      new Point3D(values[0], values[1], values[2]),
-      new Point3D(values[3], values[4], values[5]),
-      new Point3D(values[6], values[7], values[8])
-    ];
+    return {
+      points: [
+        new Point3D(values[0], values[1], values[2]),
+        new Point3D(values[3], values[4], values[5]),
+        new Point3D(values[6], values[7], values[8])
+      ],
+      isLegacy:
+        item.conceptNameCode.schemeVersion !== PLANE_POINTS_CODE_VERSION
+    };
   }
 
   /**
@@ -1178,7 +1191,8 @@ export class AnnotationGroupFactory {
       }
       const planePoints = this.#getPlanePoints(group);
       if (typeof planePoints !== 'undefined') {
-        annotation.planePoints = planePoints;
+        annotation.planePoints = planePoints.points;
+        annotation.patientGeometry.legacy = planePoints.isLegacy;
       }
     } else if (typeof shapeItem !== 'undefined') {
       if (typeof geometry.shortAxis !== 'undefined') {
@@ -1957,6 +1971,11 @@ export class AnnotationGroupFactory {
       const planePoints = new DicomSRContent(ValueTypes.text);
       planePoints.relationshipType = RelationshipTypes.contains;
       planePoints.conceptNameCode = getDwvDicomCode(DwvCodes.PlanePoints);
+      // patient coordinates with the slice origins, unless written
+      // as read from a previous version
+      if (annotation.patientGeometry?.legacy !== true) {
+        planePoints.conceptNameCode.schemeVersion = PLANE_POINTS_CODE_VERSION;
+      }
       planePoints.value = annotation.planePoints
         .flatMap(function (point) {
           return point.getValues();

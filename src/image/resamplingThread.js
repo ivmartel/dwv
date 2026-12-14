@@ -289,6 +289,11 @@ export function generateResampledGeometry(
   // so
   // oT = (cS*sS)*RS + oS - (cT*sT)*RT
 
+  // single origin: the resampling uses the mean slice spacing
+  const sourceGridGeometry = new Geometry(
+    [sourceImageGeometry.getOrigin()],
+    sourceSize, sourceSpacing, sourceOrientation);
+
   const sourceCenterIndex =
     typeof centerOfRotation === 'undefined'
       ? new Point3D(
@@ -296,7 +301,7 @@ export function generateResampledGeometry(
         sourceSize.get(1) / 2.0,
         sourceSize.get(2) / 2.0
       )
-      : sourceImageGeometry.worldToPoint(centerOfRotation);
+      : sourceGridGeometry.worldToPoint(centerOfRotation);
 
   const targetCenterIndexArr = [0, 0, 0];
   if (typeof centerOfRotation === 'undefined') {
@@ -339,7 +344,7 @@ export function generateResampledGeometry(
     targetOrientation.multiplyPoint3D(targetCenterIndexSpaced);
 
   const sourceCenterPoint =
-    sourceImageGeometry.pointToWorld(sourceCenterIndex);
+    sourceGridGeometry.pointToWorld(sourceCenterIndex);
 
   const targetOrigin = new Point3D(
     sourceCenterPoint.getX() - targetCenterPointLocal.getX(),

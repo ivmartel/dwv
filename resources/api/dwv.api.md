@@ -1131,6 +1131,7 @@ export type PatientGeometry = {
     shortAxis?: PatientCoordinates;
     labelPosition?: PatientCoordinates;
     referencePoints?: PatientCoordinates;
+    legacy?: boolean;
 };
 
 // @public
@@ -1142,8 +1143,10 @@ export class PlaneHelper {
     getImageOrientedPoint3D(planePoint: Point3D): Point3D;
     getImageOrientedVector3D(planeVector: Vector3D): Vector3D;
     getLegacyCosines(): number[];
+    getLegacyPlanePointFromPosition(point: Point): Point3D;
     getNativeScrollDimIndex(): number;
     getOffset3DFromPlaneOffset(offset2D: Scalar2D): Vector3D;
+    getPlaneIndex(planeOrigin: Point3D): number;
     getPlaneOffsetFromOffset3D(offset3D: Scalar3D): Scalar2D;
     getPlanePointFromPosition(point: Point): Point3D;
     getPlanePoints(position: Point): Point3D[];
