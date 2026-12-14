@@ -19,6 +19,24 @@ selected with [App::setTool]{@link App#setTool} and configured with
 [App::setToolFeatures]{@link App#setToolFeatures} (`setFeatures` on the
 tool).
 
+The tool lists are named registries: [App::init]{@link App#init} creates
+the tools named in the `tools` app option, looking for each name first in
+`defaultToolList`, then in `toolList` (a client tool cannot replace a
+default one by using its name). Each tool is created with the `App` as
+only constructor argument.
+
+There is no tool base class: a tool is used through the methods it has
+([duck typing](https://en.wikipedia.org/wiki/Duck_typing)):
+
+- `activate(flag)`, `init()` and `setFeatures(features)`,
+- one handler per interaction event, named after the event type
+  (`mousedown`, `touchmove`, `wheel`...): the {@link ToolboxController}
+  calls `tool[event.type]` if it exists,
+- optionally `keydown`, `getOptionsType` (`'raw'`, `'instance'` or
+  `'factory'`, how the `ToolConfig` options are created) and `setOptions`,
+- optionally the `EventTarget` methods and `getEventNames`: the `App` then
+  re-dispatches the events the tool lists.
+
 | Tool | Acts on | User stories |
 | --- | --- | --- |
 | {@link WindowLevel} | view window/level | [DWV-REQ-UI-05-001](/tutorials/user-stories#dwv-req-ui-05-001-windowlevel-tool), [DWV-REQ-UI-05-002](/tutorials/user-stories#dwv-req-ui-05-002-windowlevel-presets) |
@@ -36,7 +54,11 @@ tool).
 All tools apart from `Filter` extend `LayerGroupPointer`
 (`src/tools/layerGroupPointer.js`), which normalises mouse and touch input
 into a single pointer drag lifecycle. It is *composed* (not subclassed) from
-pluggable behaviors found in `src/tools/behaviors/`: `dragBehavior`,
+pluggable behaviors (the [strategy pattern](https://en.wikipedia.org/wiki/Strategy_pattern))
+found in `src/tools/behaviors/`, which the tool passes to the
+`LayerGroupPointer` constructor (for ex `super({stageController,
+dragBehavior, wheelBehavior})`): a tool without a behavior does not
+handle its events. The behaviors are `dragBehavior`,
 `wheelBehavior`, `hoverBehavior`, `doubleClickBehavior`, `tapBehavior`,
 `twoTouchBehavior`, plus tool specific variants:
 
@@ -47,6 +69,13 @@ pluggable behaviors found in `src/tools/behaviors/`: `dragBehavior`,
 - floodfill: `floodfillDragBehavior`,
 - livewire: `livewireTapBehavior`.
 
+A behavior is specialised by subclassing: `DragBehavior` handles the drag
+lifecycle (`onStart`, `onUpdate`, `onEnd`) and its subclasses
+(`WindowLevelDragBehavior`, `ScrollDragBehavior`, `PanDragBehavior`...)
+override `onDrag`, what a drag step does (a template method). A tool can
+then reuse another tool's behavior: for ex the `WindowLevel` tool scrolls
+on wheel with the `ScrollWheelBehavior`.
+
 ### Shapes
 
 The `src/tools/shapes/` folder holds the shape factories and the
@@ -55,6 +84,30 @@ The `src/tools/shapes/` folder holds the shape factories and the
 ellipse, circle, arrow, ruler, protractor, ROI and bidimensional, plus
 label, anchor, bounds, trash and editor helpers. The brush paints voxels
 and does not use them.
+
+Each shape is split in three parts:
+
+- an *annotator* (`src/tools/shapes/shapeAnnotators.js`, for ex
+  `RulerAnnotator`): the shape logic without Konva, it creates the math
+  shape of an {@link Annotation} from the drawn points, moves its anchors,
+  translates it and gives the default label position,
+- the `ShapeRenderer` (`src/tools/shapes/shapeRenderer.js`): a single
+  generic Konva renderer that delegates the shape logic to the annotator
+  and the shape specific Konva nodes to a *painter*, found by name in the
+  `shapePainters.js` registry (`getPainter`),
+- the *factory* (for ex `RulerFactory` in `src/tools/shapes/ruler.js`): a
+  thin [adapter](https://en.wikipedia.org/wiki/Adapter_pattern) giving
+  the factory interface the draw tools and the {@link DrawLayer} use, by
+  forwarding to its annotator and renderer.
+
+The `BidimensionalFactory` keeps its own renderer because of its specific
+interaction.
+
+The factory of an annotation is found by its math shape:
+`Annotation.getFactory` calls the static `supports(mathShape)` of the
+factories of `toolOptions.draw` (the client ones first), then of
+`defaultToolOptions.draw`, and uses the first one that answers true. This
+is how an annotation read from DICOM SR gets its renderer.
 
 The draw shape factories and the filters are listed in
 `defaultToolOptions` (`src/tools/toolOptions.js`); embedding applications
@@ -90,6 +143,10 @@ Tools never mutate state directly: they create command objects
 - masks: `DrawBrushCommand`, `DeleteSegmentCommand`,
   `ChangeSegmentColourCommand`,
 - images: `RunFilterCommand`.
+
+This is the [command pattern](https://en.wikipedia.org/wiki/Command_pattern):
+a command holds what it needs to redo and undo its change (for ex the
+`DrawBrushCommand` keeps the modified offsets and their original values).
 
 The tool executes the command and pushes it through
 [UndoController::addToUndoStack]{@link UndoController#addToUndoStack}

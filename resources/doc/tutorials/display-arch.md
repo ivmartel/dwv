@@ -8,6 +8,7 @@ Summary:
 - [Layers](#layers)
 - [Views synchronisation](#views-synchronisation)
 - [View creation](#view-creation)
+- [Rendering](#rendering)
 
 ## View config
 
@@ -70,6 +71,9 @@ the change does not bounce back:
 Except for zoom and pan, the binders only act on the view layers of the event
 data (`getViewLayersByDataId`).
 
+Binders are listed by name in the exported `binderList`, the same named
+registry approach as the tools (see [tools](/tutorials/tools-arch#tools)).
+
 ## View creation
 
 This part implements the
@@ -114,3 +118,39 @@ own `src/image/view*.js` file, [DWV-REQ-UI-02-011](/tutorials/user-stories#dwv-r
 {@link ModalityLut} + `VoiLut`) and a {@link ColourMap} to produce an
 [ImageData](https://developer.mozilla.org/en-US/docs/Web/API/ImageData).
 The {@link ViewLayer} draws it to a plain HTML5 canvas (2D context).
+
+[View::generateImageData]{@link View#generateImageData} uses a
+precomputed lookup table when it can: for integer data with a constant
+rescale slope and intercept, the {@link WindowLut} holds one output value
+per possible input value, computed when its VOI LUT is set. Otherwise (float
+data, a slope and intercept that change per slice...) the values are
+rescaled and windowed one by one. The {@link View} builds its window LUT
+lazily (`#getCurrentWindowLut`): it creates it again only when the rescale
+slope and intercept constancy or the data type changes (for ex after the
+first slice of a volume is loaded), and only updates its VOI LUT when the
+window level changes.
+
+## Rendering
+
+The {@link ViewLayer} only recomputes its image data when needed: a
+`#needsDataUpdate` dirty flag is set when the content of the view changes:
+
+- the view position (a change of the slice or frame),
+- the window level, the colour map, the alpha function, the mask view or
+  the segment highlight (events of its {@link View}),
+- the image content, geometry or resampling (events of its {@link Image},
+  `imagecontentchange`, `imagegeometrychange` and `imageresampled`, to
+  which the {@link ViewController} subscribes the view layer).
+
+[ViewLayer::draw]{@link ViewLayer#draw} regenerates the
+[ImageData](https://developer.mozilla.org/en-US/docs/Web/API/ImageData)
+only if the flag is set, and puts it on an offscreen canvas of the image
+size. It then draws the offscreen canvas on the visible canvas with the
+zoom and pan as a canvas transform: a zoom, pan or opacity change only
+redraws, without going through the LUTs again.
+
+The {@link DrawLayer} renders with [Konva](https://konvajs.org/): it
+listens to the `annotationadd`, `annotationupdate` and `annotationremove`
+events of its {@link AnnotationGroup} and adds, updates or removes the
+matching Konva shape group (see
+[shapes](/tutorials/tools-arch#shapes)).
