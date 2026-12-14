@@ -891,6 +891,13 @@ describe('MaskFactory', () => {
         }
       }
       assert.equal(zByIndex.size, 5, 'one index per position');
+      // ReferencedSeriesSequence > ReferencedInstanceSequence:
+      // each source instance once
+      const refInstances = safeGetAll(outElements, '00081115')[0]['0008114A']
+        .value.map((item) => item['00081155'].value[0]);
+      assert.deepEqual(refInstances.toSorted(),
+        sourceRefs.map((ref) => ref['00080018'].value[0]).toSorted(),
+        'referenced instances');
       assert.deepEqual(Array.from(zByIndex.keys()).sort(),
         [1, 2, 3, 4, 5], 'indices from 1 to 5');
     });

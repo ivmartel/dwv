@@ -765,13 +765,18 @@ export class MaskFactory {
             ]
           }
         ];
-        // store as tag
-        referencedSOPs.push({
-          ReferencedSOPInstanceUID:
-            sourceImage.getImageUid(sourceIndex),
-          ReferencedSOPClassUID:
-            (sourceImage.getMeta()).SOPClassUID
-        });
+        // store as tag: each instance once (a multi-frame instance
+        // or a slice with several segments is the source of
+        // several frames)
+        const sourceUid = sourceImage.getImageUid(sourceIndex);
+        if (!referencedSOPs.some(
+          (item) => item.ReferencedSOPInstanceUID === sourceUid)) {
+          referencedSOPs.push({
+            ReferencedSOPInstanceUID: sourceUid,
+            ReferencedSOPClassUID:
+              (sourceImage.getMeta()).SOPClassUID
+          });
+        }
         funcGroups.push(funcGroup);
       }
     }
