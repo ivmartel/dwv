@@ -7,7 +7,9 @@ import * as loggerModule from '../../src/utils/logger.js';
 import {
   dataStructures,
   singleSliceStructure,
-  getStructureBuffers
+  getStructureBuffers,
+  getStructureSegConfig,
+  segReferenceStructures
 } from '../../dev/dicom/dataStructures.js';
 
 import syntheticImgData from '/tests/data/synthetic-img.json';
@@ -235,6 +237,44 @@ describe('app', () => {
     assert.equal(mask.constructor.name, 'MaskImage');
     assert.isTrue(dataController.get('1').getComplete());
   });
+
+  for (const [index, structure] of segReferenceStructures.entries()) {
+    test(`App load creates a segmentation of a ${structure.name} image`,
+      async () => {
+        const app = new App();
+        app.init({});
+        const events = recordLoadEvents(app);
+
+        // the SEG listed in the synthetic data page for this structure
+        const image = getConfig(syntheticImgData, 'test-img-00');
+        const seg = getStructureSegConfig(
+          getConfig(syntheticSegData, 'test-seg-00'), image, structure, index);
+        await loadAndWait(app, getLoadInput([
+          [image, structure],
+          [seg, singleSliceStructure]
+        ]));
+
+        assert.notInclude(events.map((event) => event.type), 'error');
+        const dataController = app.getDataController();
+        assert.deepEqual(dataController.getDataIds(), ['0', '1']);
+        assert.equal(dataController.getReferencedDataId('1'), '0');
+        const mask = dataController.get('1').image;
+        assert.equal(mask.constructor.name, 'MaskImage');
+        // the mask has the image slices
+        const imageSize = dataController.get('0').image.getGeometry().getSize();
+        const maskSize = mask.getGeometry().getSize();
+        assert.equal(imageSize.get(2), 5, 'image slices');
+        assert.equal(maskSize.get(2), 5, 'mask slices');
+        // segment 1 on slices 0 to 2, segment 2 on slices 2 to 4
+        // (square corners, see synthetic-seg.json)
+        const sliceSize = maskSize.getDimSize(2);
+        const buffer = mask.getBuffer();
+        const valuesAt = (offset) => Array.from({length: 5},
+          (_, k) => buffer[k * sliceSize + offset]);
+        assert.deepEqual(valuesAt(4 * 32 + 4), [1, 1, 1, 0, 0], 'segment 1');
+        assert.deepEqual(valuesAt(12 * 32 + 12), [0, 0, 2, 2, 2], 'segment 2');
+      });
+  }
 
   test('App load reports a segmentation with no referenced series',
     async () => {

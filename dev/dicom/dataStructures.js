@@ -231,3 +231,157 @@ export function getStructureBuffers(config, syntax, structure) {
     {useUnVrForPrivateSq}
   );
 }
+
+/**
+ * Get the image references of an image configuration for a given
+ * structure: one per file or per frame, in file then frame order.
+ *
+ * @param {object} config The image configuration.
+ * @param {object} structure The data structure, see
+ *   {@link dataStructures}.
+ * @returns {object[]} The list of references as
+ *   {sopClassUid, sopInstanceUid, frameNumber, position}, with
+ *   a 1-based frame number for multi-frame data.
+ */
+export function getImageReferences(config, structure) {
+  // the references do not depend on the transfer syntax: default to
+  // explicit VR little endian if the config has none
+  const syntax = config.tags.TransferSyntaxUID ?? '1.2.840.10008.1.2.1';
+  const elementsList = getStructureElementsList(config, syntax, structure);
+  const res = [];
+  for (const elements of elementsList) {
+    const sopClassUid = elements['00080016'].value[0];
+    const sopInstanceUid = elements['00080018'].value[0];
+    // PerFrameFunctionalGroupsSequence
+    const perFrame = elements['52009230'];
+    if (typeof perFrame !== 'undefined') {
+      for (let i = 0; i < perFrame.value.length; ++i) {
+        // PlanePositionSequence: ImagePositionPatient
+        const position = perFrame.value[i]['00209113']
+          .value[0]['00200032'].value;
+        res.push({sopClassUid, sopInstanceUid, frameNumber: i + 1, position});
+      }
+    } else {
+      // ImagePositionPatient
+      const position = elements['00200032'].value;
+      // NumberOfFrames: frames without position share the file one
+      const numberOfFrames = elements['00280008'];
+      if (typeof numberOfFrames !== 'undefined') {
+        const count = parseInt(numberOfFrames.value[0], 10);
+        for (let i = 0; i < count; ++i) {
+          res.push({sopClassUid, sopInstanceUid, frameNumber: i + 1, position});
+        }
+      } else {
+        res.push({sopClassUid, sopInstanceUid, position});
+      }
+    }
+  }
+  return res;
+}
+
+/**
+ * Structures of the referenced image of the SEG variants: besides the
+ * single slice one, each SEG is also generated for a multi-slice
+ * (one file per slice) and a multi-frame multi-slice (one file, one
+ * frame per slice) referenced image, see {@link getStructureSegConfig}.
+ */
+export const segReferenceStructures = [
+  dataStructures.multipleSingleSlice,
+  dataStructures.multiframeMultiSlice
+];
+
+/**
+ * Get the slice range of a segment when the segments are spread over
+ * the slices of an image: the slices are split in one range per
+ * segment, consecutive ranges sharing their border slice (for ex with
+ * 2 segments and 5 slices: slices 0 to 2 and 2 to 4).
+ *
+ * @param {number} index The segment index (0-based).
+ * @param {number} numberOfSegments The number of segments.
+ * @param {number} numberOfSlices The number of slices.
+ * @returns {number[]} The first and last slice indices.
+ */
+export function getSegmentSliceRange(index, numberOfSegments, numberOfSlices) {
+  const step = (numberOfSlices - 1) / numberOfSegments;
+  return [Math.round(index * step), Math.round((index + 1) * step)];
+}
+
+/**
+ * Get the configuration of a SEG referencing an image in a given
+ * structure, from the configuration of a SEG referencing its single
+ * slice image.
+ *
+ * The segments are spread over the slices of the image (see
+ * {@link getSegmentSliceRange}): a segment has one frame per slice of
+ * its range, with the slice position, the dimension index values
+ * [segment number, slice index + 1] and the source image (and frame
+ * for multi-frame data) of the slice. The frames are in segment then
+ * slice order. The referenced series lists all the instances of the
+ * image. The SEG gets new UIDs.
+ *
+ * @param {object} config The SEG configuration.
+ * @param {object} refConfig The configuration of the referenced image.
+ * @param {object} structure The structure of the referenced image,
+ *   see {@link segReferenceStructures}.
+ * @param {number} index The structure index, used to create the UIDs.
+ * @returns {object} The SEG configuration.
+ */
+export function getStructureSegConfig(config, refConfig, structure, index) {
+  const res = structuredClone(config);
+  const tags = res.tags;
+  const refs = getImageReferences(refConfig, structure);
+
+  // new UIDs
+  // (the SOP instance UID is generated if not in the config)
+  const suffix = `.${index + 1}`;
+  if (typeof tags.SOPInstanceUID !== 'undefined') {
+    tags.SOPInstanceUID += suffix;
+    tags.MediaStorageSOPInstanceUID = tags.SOPInstanceUID;
+  }
+  tags.SeriesInstanceUID += suffix;
+  tags.SeriesDescription += ` [${structure.name}]`;
+
+  // referenced instances
+  const instanceItems = refs
+    .filter((ref, i) => refs.findIndex((item) =>
+      item.sopInstanceUid === ref.sopInstanceUid) === i)
+    .map((ref) => ({
+      ReferencedSOPClassUID: ref.sopClassUid,
+      ReferencedSOPInstanceUID: ref.sopInstanceUid
+    }));
+  tags.ReferencedSeriesSequence.value[0]
+    .ReferencedInstanceSequence.value = instanceItems;
+
+  // frames: one per segment slice, using the first input frame
+  // as template
+  const template = tags.PerFrameFunctionalGroupsSequence.value[0];
+  const segments = tags.SegmentSequence.value;
+  const frames = [];
+  for (let s = 0; s < segments.length; ++s) {
+    const segmentNumber = segments[s].SegmentNumber;
+    const [first, last] =
+      getSegmentSliceRange(s, segments.length, refs.length);
+    for (let k = first; k <= last; ++k) {
+      const ref = refs[k];
+      const frame = structuredClone(template);
+      frame.FrameContentSequence.value[0].DimensionIndexValues =
+        [segmentNumber, k + 1];
+      frame.PlanePositionSequence.value[0].ImagePositionPatient =
+        ref.position;
+      frame.SegmentIdentificationSequence.value[0].ReferencedSegmentNumber =
+        segmentNumber;
+      const source = frame.DerivationImageSequence.value[0]
+        .SourceImageSequence.value[0];
+      source.ReferencedSOPClassUID = ref.sopClassUid;
+      source.ReferencedSOPInstanceUID = ref.sopInstanceUid;
+      if (typeof ref.frameNumber !== 'undefined') {
+        source.ReferencedFrameNumber = ref.frameNumber;
+      }
+      frames.push(frame);
+    }
+  }
+  tags.PerFrameFunctionalGroupsSequence.value = frames;
+  tags.NumberOfFrames = frames.length;
+
+  return res;
+}

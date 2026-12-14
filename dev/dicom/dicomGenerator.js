@@ -68,7 +68,9 @@ import JSZip from 'jszip';
  *   capable generators.
  * @property {object} segmentSquares Per-segment square bounds
  *   keyed by segment number string. Each entry has
- *   {minI, maxI, minJ, maxJ}.
+ *   {minI, maxI, minJ, maxJ}. The segment of a SEG frame is the
+ *   ReferencedSegmentNumber of its per-frame functional groups (the
+ *   frame number if not present).
  * @property {string} modality The DICOM modality to generate pixel
  *   data for, defaults to the tags' Modality.
  * @property {boolean} frames3D Add per-frame positions (frames
@@ -266,6 +268,14 @@ export function generatePixelDataFromJSONTags(
   }
   const GeneratorClass =
     _pixelGenerators[genOptions.pixelGeneratorName].generator;
+  // SEG: segment number of each frame, from its per-frame functional
+  // groups (SegmentIdentificationSequence)
+  let frameSegmentNumbers;
+  if (tags.Modality === 'SEG') {
+    frameSegmentNumbers = tags.PerFrameFunctionalGroupsSequence?.value
+      .map((item) => item.SegmentIdentificationSequence?.value[0]
+        ?.ReferencedSegmentNumber);
+  }
   // frames3D: frame volume index from the per frame volume ids
   let frameVolumes;
   if (typeof genOptions.frameTemporalPositions !== 'undefined') {
@@ -283,6 +293,7 @@ export function generatePixelDataFromJSONTags(
     photometricInterpretation,
     imageOrientationPatient: tags.ImageOrientationPatient,
     segmentSquares: genOptions.segmentSquares,
+    frameSegmentNumbers,
     modality: genOptions.modality,
     frames3D: genOptions.frames3D,
     framePositions: genOptions.framePositionOrder,

@@ -28,6 +28,24 @@ For the application behaviour, check these tools:
 - Google [lighthouse](https://developers.google.com/web/tools/lighthouse)
 - [Using service workers](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers) from mozilla
 
+## Testing
+
+The synthetic DICOM data the tests read (images, SEG, RTSTRUCT, KOS and SR
+defined in the `tests/data/synthetic-*.json` configs, used mainly by the
+DICOM read/write and the factory tests) is available in the synthetic data
+dev page (`dev/dicom/pages/synthetic-data.html`, see
+[DICOM tools](/tutorials/dev-pages#dicom-tools)): it is generated with the
+same configs and, for the tests that use `getStructureElementsList`,
+`getStructureBuffers` or `getStructureSegConfig` (the multi-slice and
+multi-frame SEG), the same code, so the data of a failing test can be
+opened in a test viewer or downloaded to be checked manually.
+
+The page does not have the DICOM the tests write: the SEG, RTSTRUCT,
+Surface Segmentation and SR created by the factories `toDicom` from masks
+or annotations built in the test (the SEG listed in the page are the
+`synthetic-seg.json` inputs and their multi-slice and multi-frame
+versions), nor the other data built directly in a test.
+
 ## Release tasks
 
 1.  Fix all current [issues](https://github.com/ivmartel/dwv/issues)
