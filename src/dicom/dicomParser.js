@@ -42,14 +42,28 @@ export function getDwvVersion() {
 }
 
 /**
+ * Pre-release tags, in increasing order, and their
+ * Unique Identifier (UI) number.
+ */
+const preReleaseTags = [
+  {tag: 'beta', uiNumber: '99'},
+  {tag: 'rc', uiNumber: '98'}
+];
+
+/**
  * Get the version of the library as a Unique Identifier (UI),
  * meaning just numbers and dots.
  *
  * @returns {string} The UI version of the library.
  */
 export function getDwvVersionUI() {
-  // replace beta with '.99'
-  return getDwvVersion().replace('-beta', '.99');
+  // replace the pre-release tag with its number
+  // (for ex '-beta' with '.99')
+  let version = getDwvVersion();
+  for (const item of preReleaseTags) {
+    version = version.replace(`-${item.tag}`, `.${item.uiNumber}`);
+  }
+  return version;
 }
 
 /**
@@ -93,15 +107,22 @@ export function getDwvVersionFromImplementationClassUID(uid) {
   const dwvPrefix = getDwvUIDPrefix();
   if (uid.startsWith(dwvPrefix)) {
     // reverse getDwvVersionUI
-    version = uid.substring(dwvPrefix.length + 1).replace('.99', '-beta');
+    const parts = uid.substring(dwvPrefix.length + 1).split('.');
+    version = parts.slice(0, 3).join('.');
+    if (parts.length > 3) {
+      const tagItem = preReleaseTags.find(
+        (item) => item.uiNumber === parts[3]);
+      const tag = typeof tagItem !== 'undefined' ? tagItem.tag : parts[3];
+      version += `-${[tag].concat(parts.slice(4)).join('.')}`;
+    }
   }
   return version;
 }
 
 /**
  * Split a string version into parts.
- * The input version follows a 'm.n.p[-beta.q]' version sheme (related
- *   to semantic versioning).
+ * The input version follows a 'm.n.p[-tag.q]' version sheme (related
+ *   to semantic versioning), tag being 'beta' or 'rc'.
  *
  * @param {string} version The version.
  * @returns {string[]} The splited version.
@@ -117,8 +138,8 @@ function splitVersion(version) {
 
 /**
  * Compare versions.
- * The input versions follow a 'm.n.p[-beta.q]' version sheme (related
- *   to semantic versioning).
+ * The input versions follow a 'm.n.p[-tag.q]' version sheme (related
+ *   to semantic versioning), tag being 'beta' or 'rc'.
  *
  * @param {string} a The first version.
  * @param {string} b The second version.
@@ -135,22 +156,32 @@ export function compareVersions(a, b) {
       break;
     }
   }
-  // beta part
+  // pre-release part
   if (res === 0) {
-    const betaIndex = 4;
-    const betaA = splitA[betaIndex];
-    const betaB = splitB[betaIndex];
-    if (typeof betaA === 'undefined' &&
-      typeof betaB === 'undefined') {
+    const tagIndex = 3;
+    const tagA = splitA[tagIndex];
+    const tagB = splitB[tagIndex];
+    if (typeof tagA === 'undefined' &&
+      typeof tagB === 'undefined') {
       res = 0;
-    } else if (typeof betaA === 'undefined' &&
-      typeof betaB !== 'undefined') {
+    } else if (typeof tagA === 'undefined' &&
+      typeof tagB !== 'undefined') {
       res = 1;
-    } else if (typeof betaA !== 'undefined' &&
-      typeof betaB === 'undefined') {
+    } else if (typeof tagA !== 'undefined' &&
+      typeof tagB === 'undefined') {
       res = -1;
     } else {
-      res = parseInt(betaA, 10) - parseInt(betaB, 10);
+      // tag order (beta < rc)
+      const getTagOrder = function (tag) {
+        return preReleaseTags.findIndex((item) => item.tag === tag);
+      };
+      res = getTagOrder(tagA) - getTagOrder(tagB);
+      // tag number
+      if (res === 0) {
+        const numberIndex = 4;
+        res = parseInt(splitA[numberIndex], 10) -
+          parseInt(splitB[numberIndex], 10);
+      }
     }
   }
   return res;
@@ -158,8 +189,8 @@ export function compareVersions(a, b) {
 
 /**
  * Check if a version in inside bounds (bounds inclusives).
- * The input version follows a 'm.n.p[-beta.q]' version sheme (related
- *   to semantic versioning).
+ * The input version follows a 'm.n.p[-tag.q]' version sheme (related
+ *   to semantic versioning), tag being 'beta' or 'rc'.
  *
  * @param {string} version The version to check.
  * @param {string} min The minimum version.

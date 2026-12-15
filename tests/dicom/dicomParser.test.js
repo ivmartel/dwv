@@ -67,6 +67,18 @@ describe('dicom', () => {
     const classUID20 = `${getDwvUIDPrefix()}.4.5.6.99.19`;
     const version21 = getDwvVersionFromImplementationClassUID(classUID20);
     assert.deepEqual(version20, version21, 'Implementation class test #2');
+
+    // test #3: with rc
+    const version30 = '4.5.6-rc.2';
+    const classUID30 = `${getDwvUIDPrefix()}.4.5.6.98.2`;
+    const version31 = getDwvVersionFromImplementationClassUID(classUID30);
+    assert.deepEqual(version30, version31, 'Implementation class test #3');
+
+    // test #4: no confusion with a 99 version number
+    const version40 = '0.99.0';
+    const classUID40 = `${getDwvUIDPrefix()}.0.99.0`;
+    const version41 = getDwvVersionFromImplementationClassUID(classUID40);
+    assert.deepEqual(version40, version41, 'Implementation class test #4');
   });
 
   /**
@@ -104,13 +116,17 @@ describe('dicom', () => {
       '1.5.0-beta.2',
       '0.1.5-beta.4',
       '0.0.6',
-      '0.0.6-beta.3'
+      '0.0.6-beta.3',
+      '0.1.5-rc.1',
+      '0.1.5-rc.2'
     ];
     const theoVersions10 = [
       '0.0.6-beta.3',
       '0.0.6',
       '0.1.5-beta.3',
       '0.1.5-beta.4',
+      '0.1.5-rc.1',
+      '0.1.5-rc.2',
       '0.1.5',
       '1.5.0-beta.2',
       '1.5.0'
