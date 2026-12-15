@@ -945,6 +945,29 @@ describe('RtStructFactory', () => {
       });
     }
 
+    test(`create: test-rtss-00 ${structure.short} 3D mask`, () => {
+      const label = `test-rtss-00 ${structure.short}`;
+      const refImage = buildStructureRefImage(structure);
+      const config = getStructureRtssConfigByName('test-rtss-00', structure);
+      const image = new RtStructFactory().create(
+        configToElements(config), refImage);
+      // the mask has the slices of the first time point (or volume) of
+      // the reference image but not its time points (frames without
+      // position or volumes), as a DICOM SEG mask: it is displayed at
+      // all the time points
+      const geometry = image.getGeometry();
+      const refSize = refImage.getGeometry().getSize();
+      assert.deepEqual(geometry.getSize().getValues(),
+        [refSize.get(0), refSize.get(1), numberOfSlices], `${label} size`);
+      assert.equal(geometry.getSpacing().length(), 3, `${label} spacing`);
+      assert.isUndefined(geometry.getInitialTime(), `${label} no time`);
+      assert.deepEqual(geometry.getOrigins(),
+        refImage.getGeometry().getOrigins(), `${label} origins`);
+      assert.equal(image.getBuffer().length,
+        refSize.get(0) * refSize.get(1) * numberOfSlices,
+        `${label} buffer length`);
+    });
+
     test(`create: test-rtss-02 ${structure.short} hole on all slices`, () => {
       const label = `test-rtss-02 ${structure.short}`;
       const config = getStructureRtssConfigByName('test-rtss-02', structure);

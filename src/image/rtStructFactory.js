@@ -16,6 +16,9 @@ import {transferSyntaxKeywords} from '../dicom/dictionary.js';
 import {getDwvVersion} from '../dicom/dicomParser.js';
 import {getUID} from '../dicom/dicomWriter.js';
 import {MaskImage} from './maskImage.js';
+import {Geometry} from './geometry.js';
+import {Size} from './size.js';
+import {Spacing} from './spacing.js';
 import {ColourMap} from './luts.js';
 import {SegmentCollection} from './segmentCollection.js';
 import {
@@ -214,12 +217,22 @@ export class RtStructFactory {
   create(dataElements, refImage) {
     const rois = getRTStructFromElements(dataElements);
 
-    const geo = refImage.getGeometry();
-    const size = geo.getSize();
-    const width = size.get(0);
-    const height = size.get(1);
-    const nSlices = size.get(2);
+    // the mask is 3D: the slices of the reference image first time
+    //   point (or volume), without its time points, as for DICOM SEG
+    //   (see MaskFactory.create); a 4D mask would only have pixels on
+    //   its first time point
+    const refGeometry = refImage.getGeometry();
+    const refSize = refGeometry.getSize();
+    const width = refSize.get(0);
+    const height = refSize.get(1);
+    const nSlices = refSize.get(2);
     const sliceSize = width * height;
+    const geo = new Geometry(
+      refGeometry.getOrigins().slice(),
+      new Size([width, height, nSlices]),
+      new Spacing(refGeometry.getSpacing().getValues().slice(0, 3)),
+      refGeometry.getOrientation()
+    );
 
     const collection = new SegmentCollection(geo);
 

@@ -72,7 +72,9 @@ information of the input file.
 
 The {@link RtStructFactory} rasterizes an RT Structure Set
 (Modality `RTSTRUCT`, [DWV-REQ-IO-06-002](/tutorials/user-stories#dwv-req-io-06-002-load-dicom-rtstruct)) into a {@link MaskImage} with the geometry of the
-referenced image:
+referenced image, without its time points: the mask is 3D, with the slices
+of the first time point (or volume), as a DICOM SEG mask, and is displayed
+at all the time points of the image:
 
 - `getRTStructFromElements` (`src/dicom/dicomRTStruct.js`) reads the ROIs
   ({@link RTROI}) and their contours ({@link RTROIContour}),
