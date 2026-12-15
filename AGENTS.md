@@ -58,9 +58,10 @@ ex a tag or VR added or changed since).
 
 When validating DICOM files dwv wrote (for ex with `dciodvfy`), ignore an
 `ImplementationVersionName (0002,0013)` value longer than its VR (SH, 16
-characters) when it comes from a beta version (`DWV_<version>-beta.<n>`, from
-`getImplementationVersionName` in `src/dicom/dicomParser.js`): a beta should
-not be used to write official DICOM files. Only report it if a release
+characters) when it comes from a pre-release version (`DWV_<version>-beta.<n>`
+or `DWV_<version>-rc.<n>`, from `getImplementationVersionName` in
+`src/dicom/dicomParser.js`): a pre-release should not be used to write
+official DICOM files. Only report it if a release
 version (`DWV_<version>`) would exceed 16 characters.
 
 When upgrading to a newer edition, update together:

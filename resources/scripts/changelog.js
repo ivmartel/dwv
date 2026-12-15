@@ -1,10 +1,11 @@
-// Generate the changelog section of a release or beta from the closed
-// issues of its GitHub milestone (milestone title = release version,
-// for ex '0.38.0' for '0.38.0' and '0.38.0-beta.2').
+// Generate the changelog section of a release or pre-release (beta or
+// release candidate) from the closed issues of its GitHub milestone
+// (milestone title = release version, for ex '0.38.0' for '0.38.0',
+// '0.38.0-beta.2' and '0.38.0-rc.1').
 // Usage: node resources/scripts/changelog.js <version> [--update]
 // Without --update, print the section. With --update, add it on top of
-// CHANGELOG.md and remove any previous beta section: the changelog only
-// keeps the latest beta, and a release replaces it.
+// CHANGELOG.md and remove any previous pre-release section: the changelog
+// only keeps the latest pre-release, and a release replaces it.
 // Set GITHUB_TOKEN to avoid the unauthenticated API rate limit.
 
 import {readFileSync, writeFileSync} from 'node:fs';
@@ -57,13 +58,13 @@ function formatDate(date) {
 
 const version = process.argv[2];
 const update = process.argv[3] === '--update';
-if (!/^\d+\.\d+\.\d+(-beta\.\d+)?$/.test(version || '') ||
+if (!/^\d+\.\d+\.\d+(-(beta|rc)\.\d+)?$/.test(version || '') ||
   (process.argv[3] && !update)) {
-  console.error('Usage: node changelog.js <version, m.n.p[-beta.b]>' +
+  console.error('Usage: node changelog.js <version, m.n.p[-(beta|rc).b]>' +
     ' [--update]');
   process.exit(1);
 }
-// the milestone of a beta is its release
+// the milestone of a pre-release is its release
 const release = version.split('-')[0];
 const tag = `v${version}`;
 
@@ -118,11 +119,11 @@ for (const [title, labels] of Object.entries(groups)) {
 }
 
 if (update) {
-  // sections are separated by a '---' line, beta ones have a
-  // '-beta.' tag in their title
+  // sections are separated by a '---' line, pre-release ones have a
+  // '-beta.' or '-rc.' tag in their title
   const sections = changelog.slice(changelogTitle.length).trim()
     .split(separator)
-    .filter((section) => !/^## \[v[^\]]*-beta\./.test(section));
+    .filter((section) => !/^## \[v[^\]]*-(beta|rc)\./.test(section));
   sections.unshift(text.trim());
   writeFileSync(changelogFile,
     `${changelogTitle}${sections.join(separator)}\n`);
