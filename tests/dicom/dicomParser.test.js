@@ -19,7 +19,8 @@ import {
 } from '../../src/dicom/dicomParser.js';
 import {
   Tag,
-  getPixelDataTag
+  getPixelDataTag,
+  getAnyPixelDataElement
 } from '../../src/dicom/dicomTag.js';
 import {getFileListFromDicomDir} from '../../src/dicom/dicomDir.js';
 import {DicomWriter} from '../../src/dicom/dicomWriter.js';
@@ -28,6 +29,11 @@ import {
   transferSyntaxKeywords
 } from '../../src/dicom/dictionary.js';
 import {generateDataElements} from '../../dev/dicom/dicomGenerator.js';
+import {
+  getStructureElementsList,
+  singleSliceStructure
+} from '../../dev/dicom/dataStructures.js';
+import syntheticImgData from '/tests/data/synthetic-img.json';
 import {b64urlToArrayBuffer} from './utils.js';
 
 import dwvTestSimple from '../data/dwv-test-simple.dcm?inline';
@@ -781,6 +787,26 @@ describe('dicom', () => {
   test('dictionary', () => {
     // FrameType (0008,9007) VM is 4-5 since 2024a
     assert.equal(dictionary['0008']['9007'][1], '4-5', 'FrameType VM');
+  });
+
+  // 8 bits colour data with an odd number of bytes: the written pixel
+  // data ends with a padding byte that the parser must not return
+  test('padded 8 bits colour pixel data', () => {
+    const config = structuredClone(syntheticImgData[2]);
+    config.tags.Rows = 5;
+    config.tags.Columns = 7;
+    const elements = getStructureElementsList(
+      config, '1.2.840.10008.1.2.1', singleSliceStructure)[0];
+    const values = getAnyPixelDataElement(elements).value;
+    assert.equal(values.length, 5 * 7 * 3, 'unpadded generated values');
+
+    const buffer = new DicomWriter().getBuffer(elements);
+    const dicomParser = new DicomParser();
+    dicomParser.parse(buffer);
+    const parsed = dicomParser.getDicomElements()['7FE00010'].value[0];
+    assert.deepEqual(
+      Array.from(parsed), Array.from(values),
+      'pixel data without the padding byte');
   });
 
 });
