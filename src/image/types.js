@@ -102,6 +102,8 @@
  *   bidimensional line.
  * @property {PatientCoordinates} [labelPosition] The label position.
  * @property {PatientCoordinates} [referencePoints] The reference points.
+ * @property {boolean} [legacy] True if the points were saved by previous
+ *   versions, from the first origin and the mean slice spacing.
  */
 
 // ESM module marker

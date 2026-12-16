@@ -273,10 +273,7 @@ export class Annotation {
     }
     const planeHelper = this.#viewController.getPlaneHelper();
     // plane index of the annotation plane
-    const origin = this.planePoints[0];
-    const k = planeHelper.getPlanePointFromPosition(
-      new Point([origin.getX(), origin.getY(), origin.getZ()])
-    ).getZ();
+    const k = planeHelper.getPlaneIndex(this.planePoints[0]);
     // shape coordinates to image point coordinates
     return points.map(function (point) {
       return planeHelper.getPositionFromPlanePoint(new Point2D(
@@ -501,6 +498,9 @@ export class Annotation {
     }
 
     const planeHelper = viewController.getPlaneHelper();
+    // points saved by previous versions, see
+    //   PlaneHelper.getLegacyPlanePointFromPosition
+    const isLegacy = geometry.legacy === true;
     /**
      * Get the plane points (x, y, plane index) of patient coordinates,
      * x and y in the annotation shape coordinates.
@@ -510,8 +510,10 @@ export class Annotation {
      */
     const toPlane = function (coords) {
       return coords.points.map(function (point) {
-        const planePoint = planeHelper.getPlanePointFromPosition(
-          new Point([point.getX(), point.getY(), point.getZ()]));
+        const position = new Point([point.getX(), point.getY(), point.getZ()]);
+        const planePoint = isLegacy
+          ? planeHelper.getLegacyPlanePointFromPosition(position)
+          : planeHelper.getPlanePointFromPosition(position);
         // image point coordinates to shape coordinates
         return new Point3D(
           planePoint.getX() + PIXEL_CENTER_OFFSET,
@@ -590,7 +592,13 @@ export class Annotation {
     // plane and, if not read, referenced image: position of the
     // first point at the current view time position
     const values = viewController.getCurrentPosition().getValues();
-    const first = geometry.shape.points[0];
+    let first = geometry.shape.points[0];
+    if (isLegacy) {
+      first = planeHelper.getPositionFromPlanePoint(new Point2D(
+        shapePoints[0].getX() - PIXEL_CENTER_OFFSET,
+        shapePoints[0].getY() - PIXEL_CENTER_OFFSET
+      ), planeIndex);
+    }
     values[0] = first.getX();
     values[1] = first.getY();
     values[2] = first.getZ();
@@ -627,7 +635,10 @@ export class Annotation {
     if (typeof this.#viewController !== 'undefined') {
       let origin = this.planeOrigin;
       if (typeof this.planePoints !== 'undefined') {
-        origin = this.planePoints[0];
+        // origin on the plane, see PlaneHelper.getPlaneIndex
+        const planeHelper = this.#viewController.getPlaneHelper();
+        origin = planeHelper.getPositionFromPlanePoint(new Point2D(0, 0),
+          planeHelper.getPlaneIndex(this.planePoints[0]));
       }
       const values = [origin.getX(), origin.getY(), origin.getZ()];
       const timeIndex = this.getTimeIndex();

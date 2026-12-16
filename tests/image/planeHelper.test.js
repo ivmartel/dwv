@@ -1,12 +1,22 @@
 import {describe, test, assert, beforeEach} from 'vitest';
 import {PlaneHelper} from '../../src/image/planeHelper.js';
 import {Matrix33} from '../../src/math/matrix.js';
+import {
+  getSagittalMat33,
+  getViewOrientation
+} from '../../src/math/orientation.js';
 import {Vector3D} from '../../src/math/vector.js';
 import {Point, Point2D, Point3D} from '../../src/math/point.js';
 import {Index} from '../../src/math/index.js';
 import {Size} from '../../src/image/size.js';
 import {Spacing} from '../../src/image/spacing.js';
 import {Geometry} from '../../src/image/geometry.js';
+import {Annotation} from '../../src/image/annotation.js';
+import {Image} from '../../src/image/image.js';
+import {PositionHelper} from '../../src/image/positionHelper.js';
+import {View} from '../../src/image/view.js';
+import {ViewController} from '../../src/app/viewController.js';
+import {Rectangle} from '../../src/math/rectangle.js';
 
 /**
  * @file Tests for the 'image/planeHelper.js' file.
@@ -262,6 +272,13 @@ describe.each(CASES)('PlaneHelper $label', (c) => {
     assert.equal(p3d.getZ(), c.world_001[2], 'z');
   });
 
+  test('getLegacyPlanePointFromPosition: world (0,0,1) → plane', () => {
+    const p3d = helper.getLegacyPlanePointFromPosition(new Point([0, 0, 1]));
+    assert.equal(p3d.getX(), c.world_001[0], 'x');
+    assert.equal(p3d.getY(), c.world_001[1], 'y');
+    assert.equal(p3d.getZ(), c.world_001[2], 'z');
+  });
+
   test('position round-trip', () => {
     const plane = new Point2D(1, 2);
     const slice = 0;
@@ -384,3 +401,159 @@ describe('PlaneHelper non-zero origin', () => {
   });
 
 }); // describe non-zero origin
+
+describe('PlaneHelper uneven slices', () => {
+
+  const origins = [0, 5, 10, 25, 30].map(z => new Point3D(10, 20, z));
+  const geometry = new Geometry(
+    origins, new Size([4, 4, origins.length]), new Spacing([1, 1, 7.5]));
+
+  test('position round-trip', () => {
+    const viewOrientations = [
+      IDENTITY,
+      // coronal
+      new Matrix33([1, 0, 0, 0, 0, 1, 0, -1, 0]),
+      // sagittal
+      new Matrix33([0, 0, 1, 1, 0, 0, 0, -1, 0])
+    ];
+    for (const viewOrientation of viewOrientations) {
+      const helper = new PlaneHelper(geometry, viewOrientation);
+      for (let k = 0; k < origins.length; ++k) {
+        const position = helper.indexToWorld(new Index([1, 2, k]));
+        const planePoint = helper.getPlanePointFromPosition(position);
+        const back = helper.getPositionFromPlanePoint(
+          new Point2D(planePoint.getX(), planePoint.getY()),
+          planePoint.getZ());
+        assert.ok(back.isSimilar(position.get3D(), 1e-6),
+          `slice ${k}, view ${viewOrientation}`);
+      }
+    }
+  });
+
+  test('plane origin is the slice origin', () => {
+    const helper = new PlaneHelper(geometry, IDENTITY);
+    for (let k = 0; k < origins.length; ++k) {
+      const position = helper.indexToWorld(new Index([1, 2, k]));
+      assert.ok(helper.getPlanePoints(position)[0].isSimilar(
+        origins[k], 1e-6), `getPlanePoints of slice ${k}`);
+      assert.ok(helper.getPositionFromPlanePoint(
+        new Point2D(0, 0), k).isSimilar(origins[k], 1e-6),
+      `getPositionFromPlanePoint of slice ${k}`);
+    }
+  });
+
+  test('legacy plane point uses the first origin and mean spacing', () => {
+    const helper = new PlaneHelper(geometry, IDENTITY);
+    for (let k = 0; k < origins.length; ++k) {
+      const position = helper.indexToWorld(new Index([1, 2, k]));
+      const legacy = helper.getLegacyPlanePointFromPosition(position);
+      const current = helper.getPlanePointFromPosition(position);
+      assert.closeTo(legacy.getX(), 1, 1e-6, `legacy x ${k}`);
+      assert.closeTo(legacy.getY(), 2, 1e-6, `legacy y ${k}`);
+      assert.closeTo(legacy.getZ(), origins[k].getZ() / 7.5, 1e-6,
+        `legacy z ${k}`);
+      assert.closeTo(current.getZ(), k, 1e-6, `current z ${k}`);
+    }
+  });
+
+}); // describe uneven slices
+
+describe('ViewController uneven slices', () => {
+
+  // with the mean spacing, slice 1 would be at the position of slice 2
+  const origins = [0, 5, 10, 15, 40].map(z => new Point3D(10, 20, z));
+  const numberOfSlices = origins.length;
+
+  let view;
+  let viewController;
+
+  beforeEach(() => {
+    const size = new Size([8, 8, numberOfSlices]);
+    const geometry = new Geometry(origins, size, new Spacing([1, 1, 10]));
+    const image = new Image(
+      geometry,
+      new Uint8Array(size.getTotalSize()),
+      origins.map((_origin, k) => `uid-${k}`));
+    image.setMeta({});
+    view = new View(image);
+    view.setOrientation(IDENTITY);
+    viewController = new ViewController(view);
+  });
+
+  test('Plane point conversions', () => {
+    const planePoint = new Point2D(2, 3);
+    for (let k = 0; k < numberOfSlices; ++k) {
+      const position = viewController.getPositionFromPlanePoint(planePoint, k);
+      assert.ok(position.get3D().isSimilar(
+        new Point3D(12, 23, origins[k].getZ()), 1e-6), `position ${k}`);
+      assert.deepEqual(
+        viewController.getIndexFromPosition(position).getValues(),
+        [2, 3, k], `index ${k}`);
+      const back = viewController.getPlanePositionFromPosition(position);
+      assert.closeTo(back.getX(), 2, 1e-6, `plane x ${k}`);
+      assert.closeTo(back.getY(), 3, 1e-6, `plane y ${k}`);
+    }
+  });
+
+  test('Scroll goes through all the slices', () => {
+    viewController.setCurrentIndex(new Index([0, 0, 0]));
+    const positionHelper = new PositionHelper(view);
+    const slices = [viewController.getCurrentIndexScrollValue()];
+    while (slices.length < numberOfSlices + 1 &&
+      positionHelper.incrementPositionAlongScroll()) {
+      slices.push(viewController.getCurrentIndexScrollValue());
+    }
+    assert.deepEqual(slices, [0, 1, 2, 3, 4]);
+  });
+
+  test('Navigation to an annotation', () => {
+    for (let k = 0; k < numberOfSlices; ++k) {
+      viewController.setCurrentIndex(new Index([1, 1, k]));
+      const annotation = new Annotation();
+      annotation.init(viewController);
+      annotation.mathShape = new Rectangle(
+        new Point2D(1, 1), new Point2D(3, 5));
+      assert.ok(annotation.planeOrigin.isSimilar(origins[k], 1e-6),
+        `plane origin ${k}`);
+
+      viewController.setCurrentIndex(
+        new Index([1, 1, (k + 2) % numberOfSlices]));
+      viewController.setCurrentPosition(annotation.getCentroid());
+      assert.equal(
+        viewController.getCurrentIndexScrollValue(), k, `slice ${k}`);
+      const planePoints = viewController.getPlanePoints(
+        viewController.getCurrentPosition());
+      assert.ok(planePoints[0].isSimilar(annotation.planeOrigin, 1e-6),
+        `plane points ${k}`);
+    }
+  }); // test navigation to an annotation
+
+});
+
+describe('PlaneHelper oblique acquisition', () => {
+
+  test('Plane index of the plane points of a reoriented view', () => {
+    // axial acquisition rotated 6 degrees around y
+    const angle = 6 * Math.PI / 180;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const orientation = new Matrix33([cos, 0, sin, 0, 1, 0, -sin, 0, cos]);
+    const origins = [...Array(40).keys()].map(
+      k => new Point3D(5 * k * sin, 0, 5 * k * cos));
+    const geometry = new Geometry(
+      origins, new Size([512, 512, 40]), new Spacing([0.5, 0.5, 5]),
+      orientation);
+    const sagittal = getSagittalMat33();
+    const helper = new PlaneHelper(
+      geometry, getViewOrientation(orientation, sagittal), sagittal);
+
+    for (const k of [0, 100, 256, 511]) {
+      const position = helper.getPositionFromPlanePoint(
+        new Point2D(100, 20), k);
+      const planeOrigin = helper.getPlanePoints(
+        new Point(position.getValues()))[0];
+      assert.equal(helper.getPlaneIndex(planeOrigin), k, `sagittal ${k}`);
+    }
+  });
+
+});

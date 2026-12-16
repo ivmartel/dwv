@@ -5,7 +5,6 @@ import {
 } from '../math/number.js';
 import {getIdentityMat33} from '../math/matrix.js';
 import {Point3D, Point} from '../math/point.js';
-import {Vector3D} from '../math/vector.js';
 import {Index} from '../math/index.js';
 import {getBasicStats} from '../math/stats.js';
 import {logger} from '../utils/logger.js';
@@ -59,7 +58,9 @@ export function getComparePoint3D(orientation) {
  * Get the closest of a list of origins to an input point, and the
  * signed residual between the point and that origin, projected onto
  * the slice-stacking direction (the orientation's 3rd column, ie its
- * normal). A positive residual means the point is 'ahead of' (in the
+ * normal). The closest origin is the one with the smallest absolute
+ * residual (not Euclidean distance).
+ * A positive residual means the point is 'ahead of' (in the
  * codirectional sense) the closest origin along that direction, a
  * negative (or zero) residual means it is 'at or behind' it.
  *
@@ -71,13 +72,26 @@ export function getComparePoint3D(orientation) {
  *   residual to it.
  */
 function getClosestOriginResidual(point3D, origins, orientation) {
-  const index = point3D.getClosest(origins);
-  const normal = new Vector3D(
-    orientation.get(0, 2),
-    orientation.get(1, 2),
-    orientation.get(2, 2)
-  );
-  const normalResidual = point3D.minus(origins[index]).dotProduct(normal);
+  // (read once, out of the origins loop)
+  const normalX = orientation.get(0, 2);
+  const normalY = orientation.get(1, 2);
+  const normalZ = orientation.get(2, 2);
+  const pointX = point3D.getX();
+  const pointY = point3D.getY();
+  const pointZ = point3D.getZ();
+  let index = 0;
+  let normalResidual = Infinity;
+  for (let i = 0; i < origins.length; ++i) {
+    const origin = origins[i];
+    const residual =
+      (pointX - origin.getX()) * normalX +
+      (pointY - origin.getY()) * normalY +
+      (pointZ - origin.getZ()) * normalZ;
+    if (Math.abs(residual) < Math.abs(normalResidual)) {
+      index = i;
+      normalResidual = residual;
+    }
+  }
   return {index, normalResidual};
 }
 
@@ -997,16 +1011,8 @@ export class Geometry {
    * @returns {Point} The corresponding point.
    */
   indexToWorld(index) {
-    // apply spacing
-    // (spacing is oriented, apply before orientation)
-    const spacing = this.getSpacing();
-    const orientedPoint3D = new Point3D(
-      index.get(0) * spacing.get(0),
-      index.get(1) * spacing.get(1),
-      index.get(2) * spacing.get(2)
-    );
-    // de-orient
-    const point3D = this.getOrientation().multiplyPoint3D(orientedPoint3D);
+    const point3D = this.pointToWorld(
+      new Point3D(index.get(0), index.get(1), index.get(2)));
     // keep >3d values
     const values = index.getValues();
     // volume index to volume id
@@ -1014,33 +1020,84 @@ export class Geometry {
     if (values.length > 3 && typeof volumeIds !== 'undefined') {
       values[3] = this.#volumeIndexToId(values[3], volumeIds);
     }
-    const origin = this.getOrigin();
-    values[0] = origin.getX() + point3D.getX();
-    values[1] = origin.getY() + point3D.getY();
-    values[2] = origin.getZ() + point3D.getZ();
+    values[0] = point3D.getX();
+    values[1] = point3D.getY();
+    values[2] = point3D.getZ();
     // return point
     return new Point(values);
   }
 
   /**
-   * Convert a 3D point into world coordinates.
+   * Get the origin at a slice position, linearly interpolated between
+   * the two neighbouring origins if the position is not an integer.
+   *
+   * @param {number} z The slice position, in [0, number of origins - 1].
+   * @returns {Point3D} The origin.
+   */
+  #getOriginAt(z) {
+    const slice = Math.floor(z);
+    const ratio = z - slice;
+    const origin = this.#origins[slice];
+    if (ratio === 0) {
+      return origin;
+    }
+    const step = this.#origins[slice + 1].minus(origin);
+    return new Point3D(
+      origin.getX() + ratio * step.getX(),
+      origin.getY() + ratio * step.getY(),
+      origin.getZ() + ratio * step.getZ()
+    );
+  }
+
+  /**
+   * Get the slice position of a world point from its closest origin:
+   * between two origins, the inverse of the #getOriginAt interpolation,
+   * otherwise the index of the closest origin.
+   *
+   * @param {{index: number, normalResidual: number}} closest The closest
+   *   origin to the point, see getClosestOriginResidual.
+   * @returns {number} The slice position.
+   */
+  #getSlicePosition(closest) {
+    const index = closest.index;
+    for (const neighbour of [index - 1, index + 1]) {
+      if (neighbour >= 0 && neighbour < this.#origins.length) {
+        const gap = getClosestOriginResidual(this.#origins[neighbour],
+          [this.#origins[index]], this.#orientation).normalResidual;
+        const ratio = closest.normalResidual / gap;
+        // positive: the point is on the side of the neighbour
+        if (ratio > 0 && ratio < 1) {
+          return index + (neighbour - index) * ratio;
+        }
+      }
+    }
+    return index;
+  }
+
+  /**
+   * Convert a 3D point into world coordinates. Interpolates between
+   * origins and extrapolates with the slice spacing before the first
+   * and after the last one.
    *
    * @param {Point3D} point The 3D point to convert.
    * @returns {Point3D} The corresponding world 3D point.
    */
   pointToWorld(point) {
+    // use the slice origin: slices can be unevenly spaced
+    const slice = Math.min(
+      Math.max(point.getZ(), 0), this.#origins.length - 1);
     // apply spacing
     // (spacing is oriented, apply before orientation)
     const spacing = this.getSpacing();
     const orientedPoint3D = new Point3D(
       point.getX() * spacing.get(0),
       point.getY() * spacing.get(1),
-      point.getZ() * spacing.get(2)
+      (point.getZ() - slice) * spacing.get(2)
     );
     // de-orient
     const point3D = this.getOrientation().multiplyPoint3D(orientedPoint3D);
     // return point3D
-    const origin = this.getOrigin();
+    const origin = this.#getOriginAt(slice);
     return new Point3D(
       origin.getX() + point3D.getX(),
       origin.getY() + point3D.getY(),
@@ -1088,12 +1145,18 @@ export class Geometry {
     // apply spacing and floor for the in-plane (row/column) axes
     // (precisionRound to avoid float number inaccuracies)
     const spacing = this.getSpacing();
+    // closest origin and slice position, for both the in-plane
+    // and the scroll axes
+    const closest = getClosestOriginResidual(
+      point.get3D(), this.#origins, this.#orientation);
+    const slice = this.#getSlicePosition(closest);
+    const imagePoint = this.#worldToPoint(point, slice);
     values[0] = Math.floor(precisionRound(
-      orientedPoint3D.getX() / spacing.get(0),
+      imagePoint.getX(),
       REAL_WORLD_EXPONENT
     ));
     values[1] = Math.floor(precisionRound(
-      orientedPoint3D.getY() / spacing.get(1),
+      imagePoint.getY(),
       REAL_WORLD_EXPONENT
     ));
     // scroll axis: prefer the nearest true per-slice origin over linear
@@ -1114,9 +1177,9 @@ export class Geometry {
     values[2] = naiveZ;
     const origins = this.getOrigins();
     if (origins.length > 0) {
-      const closest = getClosestOriginResidual(
-        point.get3D(), origins, this.getOrientation());
-      if (Math.abs(closest.normalResidual) < spacing.get(2) / 2) {
+      // (between origins, the slice gap can be wider than the spacing)
+      if (Math.abs(closest.normalResidual) < spacing.get(2) / 2 ||
+        slice !== closest.index) {
         values[2] = closest.index;
       } else if (closest.index === origins.length - 1 &&
         closest.normalResidual > 0 && values[2] < origins.length) {
@@ -1137,15 +1200,31 @@ export class Geometry {
   }
 
   /**
-   * Convert world coordinates into an point.
+   * Convert world coordinates into an point. Inverse of pointToWorld,
+   * searches all origins at each call.
    *
    * @param {Point} point The world point to convert.
    * @returns {Point3D} The corresponding point.
    */
   worldToPoint(point) {
+    // use the slice origin: slices can be unevenly spaced
+    const slice = this.#getSlicePosition(getClosestOriginResidual(
+      point.get3D(), this.#origins, this.#orientation));
+    return this.#worldToPoint(point, slice);
+  }
+
+  /**
+   * Convert world coordinates into an point, from its slice position.
+   *
+   * @param {Point} point The world point to convert.
+   * @param {number} slice The slice position of the point,
+   *   see #getSlicePosition.
+   * @returns {Point3D} The corresponding point.
+   */
+  #worldToPoint(point, slice) {
     // compensate for origin
     // (origin is not oriented, compensate before orientation)
-    const origin = this.getOrigin();
+    const origin = this.#getOriginAt(slice);
     const point3D = new Point3D(
       point.get(0) - origin.getX(),
       point.get(1) - origin.getY(),
@@ -1160,7 +1239,7 @@ export class Geometry {
     const spacing = this.getSpacing();
     values[0] = orientedPoint3D.getX() / spacing.get(0);
     values[1] = orientedPoint3D.getY() / spacing.get(1);
-    values[2] = orientedPoint3D.getZ() / spacing.get(2);
+    values[2] = slice + orientedPoint3D.getZ() / spacing.get(2);
 
     // return index
     return new Point3D(values[0], values[1], values[2]);
