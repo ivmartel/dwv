@@ -666,6 +666,7 @@ function isKnownVR(vr) {
  * Small list of used tag keys.
  */
 const TagKeys = {
+  FileMetaInformationGroupLength: '00020000',
   TransferSyntax: '00020010',
   SpecificCharacterSet: '00080005',
   Rows: '00280010',
@@ -1339,24 +1340,47 @@ export class DicomParser {
     const magicword = this.#decodeString(metaReader.readUint8Array(offset, 4));
     offset += 4 * Uint8Array.BYTES_PER_ELEMENT;
     if (magicword === 'DICM') {
-      // 0002, 0000: FileMetaInformationGroupLength (vr='UL')
-      dataElement = this.#readDataElement(metaReader, offset, false);
-      dataElement.value = this.#interpretElement(dataElement, metaReader);
-      // increment offset
-      offset = dataElement.endOffset;
-      // store the data element
-      this.#dataElements[dataElement.tag.getKey()] = dataElement;
-      // get meta length
-      const metaLength = dataElement.value[0];
-
-      // meta elements
-      const metaEnd = offset + metaLength;
-      while (offset < metaEnd) {
-        // get the data element
+      // meta elements (explicit VR little endian)
+      const firstTag = this.#readTag(metaReader, offset).tag;
+      if (firstTag.getKey() === TagKeys.FileMetaInformationGroupLength) {
+        // 0002, 0000: FileMetaInformationGroupLength (vr='UL')
         dataElement = this.#readDataElement(metaReader, offset, false);
+        dataElement.value = this.#interpretElement(dataElement, metaReader);
+        // increment offset
         offset = dataElement.endOffset;
         // store the data element
         this.#dataElements[dataElement.tag.getKey()] = dataElement;
+        // get meta length
+        const metaLength = dataElement.value[0];
+        if (typeof metaLength !== 'number') {
+          throw new Error(
+            'Not a valid DICOM file (invalid FileMetaInformationGroupLength)'
+          );
+        }
+
+        // meta elements
+        const metaEnd = offset + metaLength;
+        while (offset < metaEnd) {
+          // get the data element
+          dataElement = this.#readDataElement(metaReader, offset, false);
+          offset = dataElement.endOffset;
+          // store the data element
+          this.#dataElements[dataElement.tag.getKey()] = dataElement;
+        }
+      } else {
+        // missing group length (type 1 but sometimes omitted):
+        // read the meta elements while their group is 0002
+        logger.warn('Missing FileMetaInformationGroupLength, ' +
+          'reading the meta elements by group.');
+        const metaGroup = '0002';
+        while (offset + 4 <= buffer.byteLength &&
+          this.#readTag(metaReader, offset).tag.getGroup() === metaGroup) {
+          // get the data element
+          dataElement = this.#readDataElement(metaReader, offset, false);
+          offset = dataElement.endOffset;
+          // store the data element
+          this.#dataElements[dataElement.tag.getKey()] = dataElement;
+        }
       }
 
       // check the TransferSyntaxUID (has to be there!)

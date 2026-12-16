@@ -135,7 +135,9 @@ the pending items.
 ## DICOM parsing
 
 [DicomParser::parse]{@link DicomParser#parse} reads the preamble, the File
-Meta group (including the `TransferSyntaxUID`), then the dataset via the
+Meta group (including the `TransferSyntaxUID`; up to the length given by its
+first element `(0002,0000)` or, if missing, while the group is `0002`), then
+the dataset via the
 `DataReader` (endian and VR aware). It uses the dictionary
 (`src/dicom/dictionary.js`) for the VR and transfer syntax tables and produces
 a tag key indexed list of {@link DataElement}s.

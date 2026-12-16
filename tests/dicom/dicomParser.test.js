@@ -435,6 +435,47 @@ describe('dicom', () => {
   });
 
   /**
+   * Tests for {@link DicomParser} with a File Meta Information without
+   * its group length (0002,0000).
+   */
+  test('Missing meta group length - ' +
+    '#DWV-REQ-IO-08-001 Load DICOM without meta group length', () => {
+    const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {});
+
+    const sopClass = '1.2.840.10008.5.1.4.1.1.4';
+    const name = 'Doe^John';
+    // implicit VR little endian dataset element
+    const nameValue = toBytes(name);
+    const implicitName = toBytes(
+      [0x10, 0x00, 0x10, 0x00],
+      [nameValue.length, 0, 0, 0],
+      nameValue
+    );
+    const bytes = toBytes(
+      new Array(128).fill(0),
+      'DICM',
+      // no (0002,0000) nor (0002,0001)
+      toElementBytes(0x0002, 0x0002, 'UI', toBytes(sopClass)),
+      toElementBytes(0x0002, 0x0010, 'UI',
+        toBytes(transferSyntaxKeywords.ImplicitVRLittleEndian)),
+      implicitName
+    );
+
+    const dicomParser = new DicomParser();
+    dicomParser.parse(new Uint8Array(bytes).buffer);
+    const tags = dicomParser.getDicomElements();
+    assert.ok(typeof tags['00020000'] === 'undefined', 'No group length');
+    assert.equal(tags['00020002'].value[0], sopClass,
+      'MediaStorageSOPClassUID');
+    assert.equal(tags['00020010'].value[0],
+      transferSyntaxKeywords.ImplicitVRLittleEndian, 'TransferSyntaxUID');
+    assert.equal(tags['00100010'].value[0], name, 'PatientName');
+
+    assert.equal(warnSpy.mock.calls.length, 1, 'One warning');
+    warnSpy.mockRestore();
+  });
+
+  /**
    * Get the little endian bytes of a 32 bits unsigned integer.
    *
    * @param {number} value The value.

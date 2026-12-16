@@ -85,6 +85,13 @@ which follows the DICOM JSON model of the DICOM standard.
 
 ## DICOM input
 
+### File meta information
+
+DICOM files start with a File Meta Information header that contains, amongst
+others, the transfer syntax of the data. Its first element, the File Meta
+Information Group Length `(0002,0000)`, is required by the standard but some
+devices omit it: such files are still loaded.
+
 ### Multi-volume data
 
 The data can contain multiple volumes of the same geometry, for example a time

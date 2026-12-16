@@ -7,7 +7,7 @@
     },
     {
       "name": "io-dicom-in",
-      "description": "Specification: [DICOM input](/tutorials/io-spec#dicom-input) (input/output specification).\n\nSupport of the loaded DICOM content, whatever its source: multi-volume data, segmentations and annotations.\n\nNote: for more details about which parts of the DICOM standard are supported, see the DICOM [conformance](../conformance/) page."
+      "description": "Specification: [DICOM input](/tutorials/io-spec#dicom-input) (input/output specification).\n\nSupport of the loaded DICOM content, whatever its source: file meta information, multi-volume data, segmentations and annotations.\n\nNote: for more details about which parts of the DICOM standard are supported, see the DICOM [conformance](../conformance/) page."
     },
     {
       "name": "io-events",
@@ -198,6 +198,12 @@
       "name": "Load DICOM multi-volume data",
       "group": "io-dicom-in",
       "description": "The user can load data that contains multiple volumes of the same geometry, for example a time series or a diffusion acquisition with multiple b-values. The data can be provided as multiple single-frame files or as one multi-frame file. The volumes are identified using DICOM tags such as Temporal Position Identifier, Temporal Position Index or Diffusion b-value. The embedding application can change the list of tags used."
+    },
+    {
+      "id": "DWV-REQ-IO-08-001",
+      "name": "Load DICOM without meta group length",
+      "group": "io-dicom-in",
+      "description": "The user can load a DICOM file whose File Meta Information does not contain the File Meta Information Group Length `(0002,0000)`, required by the standard but omitted by some devices."
     },
     {
       "id": "DWV-REQ-UI-01-001",
