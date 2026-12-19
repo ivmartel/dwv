@@ -3490,7 +3490,7 @@ __metadata:
     jsdoc: "npm:^4.0.5"
     jsdom: "npm:^31.0.1"
     jszip: "npm:^3.10.1"
-    konva: "npm:~10.9.0"
+    konva: "npm:~10.14.0"
     linkinator: "npm:^8.1.0"
     magic-wand-tool: "npm:~1.1.7"
     typescript: "npm:5.6.3"
@@ -5264,18 +5264,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"konva@npm:~10.9.0":
-  version: 10.9.1
-  resolution: "konva@npm:10.9.1"
+"konva@npm:~10.14.0":
+  version: 10.14.0
+  resolution: "konva@npm:10.14.0"
   peerDependencies:
+    "@napi-rs/canvas": ^1.1.0
     canvas: ^3.0.0
-    skia-canvas: ^3.0.0
+    skia-canvas: ^3.0.0 || ^4.0.0
   peerDependenciesMeta:
+    "@napi-rs/canvas":
+      optional: true
     canvas:
       optional: true
     skia-canvas:
       optional: true
-  checksum: 10c0/497e89546a59c92abab6b485f72fa8582dcf72eae3d485ff6e39d9bcce76af47997f9ecf9dee2c38e0b7de9ca61f9969718640b0e1251e28a36cf84819881d50
+  checksum: 10c0/a88125bd3d5e02989bfbf2924dfc7cfba3b86b97534e882397bc221345ecc4869433537a70e33f361f3174f100fbcd6842647bf1001e172565cc8846c5bea7ad
   languageName: node
   linkType: hard
 
