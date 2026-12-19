@@ -104,23 +104,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@clean-jsdoc-theme/bhasha@npm:^5.2.1":
-  version: 5.2.1
-  resolution: "@clean-jsdoc-theme/bhasha@npm:5.2.1"
+"@clean-jsdoc-theme/bhasha@npm:^5.4.0":
+  version: 5.4.0
+  resolution: "@clean-jsdoc-theme/bhasha@npm:5.4.0"
   dependencies:
-    "@clean-jsdoc-theme/utils": "npm:^5.2.1"
+    "@clean-jsdoc-theme/utils": "npm:^5.4.0"
   peerDependencies:
     preact: ^10.22.0
-  checksum: 10c0/1efdc27d0fe55fd56a06a11abbf4608ae133159775c10d44c8bb294a2cee2e41ea9a3446849eadd102ef99537a37e6ed153cadd9e740631995b259cde28f9687
+  checksum: 10c0/1d6a59334640758291085b45a625a9cd37f25dc650a92244f1fff8f3001b1e9c94797f421e115325384d0a23201d86c538b18f840a0b9b572d902daad7cef1d7
   languageName: node
   linkType: hard
 
-"@clean-jsdoc-theme/dwar@npm:^5.2.1":
-  version: 5.2.1
-  resolution: "@clean-jsdoc-theme/dwar@npm:5.2.1"
+"@clean-jsdoc-theme/dwar@npm:^5.4.0":
+  version: 5.4.0
+  resolution: "@clean-jsdoc-theme/dwar@npm:5.4.0"
   dependencies:
-    "@clean-jsdoc-theme/rang": "npm:^5.2.1"
-    "@clean-jsdoc-theme/utils": "npm:^5.2.1"
+    "@clean-jsdoc-theme/rang": "npm:^5.4.0"
+    "@clean-jsdoc-theme/utils": "npm:^5.4.0"
     "@mdx-js/mdx": "npm:^3.0.0"
     "@shikijs/rehype": "npm:^4.2.0"
     esbuild: "npm:^0.28.0"
@@ -130,16 +130,16 @@ __metadata:
     shiki: "npm:^4.2.0"
   peerDependencies:
     preact: ^10.22.0
-  checksum: 10c0/23abd13add03fbee8958a13684faf239ad46bdd55f4a2b99358b78636971c9a0c90b54ef40d4a26b6d61d35b36f97916d8aeb2085b067541d0040fd146e9afa7
+  checksum: 10c0/15a0161eb1a45c3152c7995890cabb5cd59714669380dfe3cf58930d843717cc6f5085f1ed5a1c679e2835ec0b97a7face33683e212cc1bf619e9a976300b9c5
   languageName: node
   linkType: hard
 
-"@clean-jsdoc-theme/rang@npm:^5.2.1":
-  version: 5.2.1
-  resolution: "@clean-jsdoc-theme/rang@npm:5.2.1"
+"@clean-jsdoc-theme/rang@npm:^5.4.0":
+  version: 5.4.0
+  resolution: "@clean-jsdoc-theme/rang@npm:5.4.0"
   dependencies:
-    "@clean-jsdoc-theme/bhasha": "npm:^5.2.1"
-    "@clean-jsdoc-theme/utils": "npm:^5.2.1"
+    "@clean-jsdoc-theme/bhasha": "npm:^5.4.0"
+    "@clean-jsdoc-theme/utils": "npm:^5.4.0"
     class-variance-authority: "npm:^0.7.1"
     clsx: "npm:^2.1.1"
     lucide-preact: "npm:^1.17.0"
@@ -147,17 +147,18 @@ __metadata:
     tailwind-merge: "npm:^3.6.0"
   peerDependencies:
     preact: ^10.22.0
-  checksum: 10c0/1f4819ab43c9dae31a75360ea60029980dd7593a1b862511fb46d320ac9b945120ca1937ef31562f962bb16b291a34ae172b8073954b81315ae9f620e56b07ca
+  checksum: 10c0/4556720abec9ed63e2a194d8eb9dcec9bdb293e73277c8b700b6d9ee961152f2db540e7cf2373f345bb20c2cee6bcf2ff851f5ac87bc84b11e3a861be6048bb9
   languageName: node
   linkType: hard
 
-"@clean-jsdoc-theme/setu@npm:^5.2.1":
-  version: 5.2.1
-  resolution: "@clean-jsdoc-theme/setu@npm:5.2.1"
+"@clean-jsdoc-theme/setu@npm:^5.4.0":
+  version: 5.4.0
+  resolution: "@clean-jsdoc-theme/setu@npm:5.4.0"
   dependencies:
-    "@clean-jsdoc-theme/bhasha": "npm:^5.2.1"
-    "@clean-jsdoc-theme/utils": "npm:^5.2.1"
+    "@clean-jsdoc-theme/bhasha": "npm:^5.4.0"
+    "@clean-jsdoc-theme/utils": "npm:^5.4.0"
     "@jsdoc/salty": "npm:^0.2.12"
+    decode-named-character-reference: "npm:^1.3.0"
     hast-util-from-html: "npm:^2.0.3"
     hast-util-to-html: "npm:^9.0.5"
     hast-util-to-mdast: "npm:^10.1.2"
@@ -170,16 +171,16 @@ __metadata:
     turndown: "npm:^7.2.4"
   peerDependencies:
     preact: ^10.22.0
-  checksum: 10c0/0a69c039fc1bbbcf2181cd2532daf938832a8b57e08b2074307cce0040aee1bc52a979c2390f2900ae4190acd4384859ea6ab93fc4eb23bed3696b95d64a8fb6
+  checksum: 10c0/a4862f11753a105622828687d52851bfae111c4aff3815ee2c206b99cbd2138763f8ec40db35c4c5ac08174d171376f523840e24224eebaf69e04333500a9808
   languageName: node
   linkType: hard
 
-"@clean-jsdoc-theme/utils@npm:^5.2.1":
-  version: 5.2.1
-  resolution: "@clean-jsdoc-theme/utils@npm:5.2.1"
+"@clean-jsdoc-theme/utils@npm:^5.4.0":
+  version: 5.4.0
+  resolution: "@clean-jsdoc-theme/utils@npm:5.4.0"
   dependencies:
     zod: "npm:^4.3.6"
-  checksum: 10c0/4e7f86e5402bb2954a4fcafffee54bc3523397ba911e13debc6f2afcb6002bca38b1a511c22b3ad50593e4993e09a88a0ad6d45cd772e85541b3493edc7dff49
+  checksum: 10c0/76d83bb1e1adb71f687f8fd113d13d3cce9341e4149800b79ffee1031c1b1efc98f1cfa72b88b25467e1bc7d2ff14b559b0cb72eafbfdd22501baab79481e9f1
   languageName: node
   linkType: hard
 
@@ -2993,19 +2994,19 @@ __metadata:
   linkType: hard
 
 "clean-jsdoc-theme@npm:^5.2.0":
-  version: 5.2.1
-  resolution: "clean-jsdoc-theme@npm:5.2.1"
+  version: 5.4.0
+  resolution: "clean-jsdoc-theme@npm:5.4.0"
   dependencies:
-    "@clean-jsdoc-theme/bhasha": "npm:^5.2.1"
-    "@clean-jsdoc-theme/dwar": "npm:^5.2.1"
-    "@clean-jsdoc-theme/rang": "npm:^5.2.1"
-    "@clean-jsdoc-theme/setu": "npm:^5.2.1"
-    "@clean-jsdoc-theme/utils": "npm:^5.2.1"
+    "@clean-jsdoc-theme/bhasha": "npm:^5.4.0"
+    "@clean-jsdoc-theme/dwar": "npm:^5.4.0"
+    "@clean-jsdoc-theme/rang": "npm:^5.4.0"
+    "@clean-jsdoc-theme/setu": "npm:^5.4.0"
+    "@clean-jsdoc-theme/utils": "npm:^5.4.0"
     ora: "npm:^9.3.0"
     preact: "npm:^10.22.0"
   peerDependencies:
     jsdoc: ">=4.x"
-  checksum: 10c0/839f849caac7bb2212ed70a4cd439cd48c6d4e00acb628e9479afbd6d3a1343b93c60e3a2fea2ad0902d5762e02dfb9a0d77bfadd1f45b8a9c48195361240fa7
+  checksum: 10c0/43e5751985b640cc56408a8bf4f4136f8a68821c1c350b78043e90c47493a3f575c2fc9aaff83fcff64a9b2650be57f47f73a844d25ae0fb741397a838031d4b
   languageName: node
   linkType: hard
 
@@ -3242,7 +3243,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"decode-named-character-reference@npm:^1.0.0":
+"decode-named-character-reference@npm:^1.0.0, decode-named-character-reference@npm:^1.3.0":
   version: 1.3.0
   resolution: "decode-named-character-reference@npm:1.3.0"
   dependencies:
