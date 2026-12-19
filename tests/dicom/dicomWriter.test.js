@@ -1093,4 +1093,63 @@ describe('dicom', () => {
     }
   });
 
+  test('Write-read ambiguous VRs', () => {
+    const syntaxes = [
+      transferSyntaxKeywords.ExplicitVRLittleEndian,
+      transferSyntaxKeywords.ImplicitVRLittleEndian,
+      transferSyntaxKeywords.ExplicitVRBigEndian
+    ];
+    const addElement = function (elements, key, vr, value) {
+      const element = new DataElement(vr);
+      element.tag = getTagFromKey(key);
+      element.value = value;
+      elements[key] = element;
+    };
+    for (const syntax of syntaxes) {
+      for (const bitsAllocated of [8, 16]) {
+        const parser = new DicomParser();
+        parser.parse(b64urlToArrayBuffer(dwvTestAnonymise));
+        const elements = parser.getDicomElements();
+        elements['00020010'].value = [syntax];
+        if (bitsAllocated === 8) {
+          const pixels = elements['7FE00010'];
+          pixels.vr = 'OB';
+          pixels.value = [new Uint8Array(pixels.value[0].length)];
+          elements['00280100'].value = [8];
+          elements['00280101'].value = [8];
+          elements['00280102'].value = [7];
+        }
+        const patientName = elements['00100010'].value[0];
+        // SmallestImagePixelValue (xs in the dictionary)
+        addElement(elements, '00280106', 'US', [7]);
+        // LUTData (xx in the dictionary)
+        addElement(elements, '00283006', 'US', [1, 2, 3, 4]);
+        // OverlayData (ox in the dictionary)
+        const overlay = bitsAllocated === 8
+          ? new Uint8Array([5, 6, 7, 8])
+          : new Uint16Array([5, 6, 7, 8]);
+        addElement(elements, '60003000',
+          bitsAllocated === 8 ? 'OB' : 'OW', overlay);
+
+        // write twice: once read, an implicit file has dictionary VRs
+        let tags = elements;
+        for (let i = 0; i < 2; ++i) {
+          const newParser = new DicomParser();
+          newParser.parse(new DicomWriter().getBuffer(tags));
+          tags = newParser.getDicomElements();
+        }
+
+        const msg = `(${syntax}, ${bitsAllocated} bits)`;
+        assert.deepEqual(Array.from(tags['00280106'].value), [7],
+          `SmallestImagePixelValue ${msg}`);
+        assert.deepEqual(Array.from(tags['00283006'].value), [1, 2, 3, 4],
+          `LUTData ${msg}`);
+        assert.deepEqual(Array.from(tags['60003000'].value), [5, 6, 7, 8],
+          `OverlayData ${msg}`);
+        assert.equal(tags['00100010'].value[0], patientName,
+          `PatientName ${msg}`);
+      }
+    }
+  });
+
 });
