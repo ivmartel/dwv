@@ -984,10 +984,17 @@ export class DicomWriter {
           const atValue = [dec1, dec2];
           byteOffset = writer.writeUint16Array(byteOffset, atValue);
         }
-      } else if (element.vr === 'xs') {
+      } else if (element.vr === 'xs' || element.vr === 'xx') {
         // TODO would be better to use pixelRepresentation in if
         if (value instanceof Int16Array) {
           byteOffset = writer.writeInt16Array(byteOffset, value);
+        } else {
+          byteOffset = writer.writeUint16Array(byteOffset, value);
+        }
+      } else if (element.vr === 'ox') {
+        // as read by the parser
+        if (bitsAllocated === 8) {
+          byteOffset = writer.writeUint8Array(byteOffset, value);
         } else {
           byteOffset = writer.writeUint16Array(byteOffset, value);
         }
@@ -1144,7 +1151,8 @@ export class DicomWriter {
         writer, element, byteOffset, value, isImplicit, bitsAllocated);
     } else {
       byteOffset = this.#writeDataElementValue(
-        writer, element, byteOffset, value, isImplicit);
+        writer, element, byteOffset, value, isImplicit,
+        element.vr === 'ox' ? bitsAllocated : undefined);
     }
 
     // sequence delimitation item for sequence with undefined length
@@ -1497,8 +1505,15 @@ export class DicomWriter {
       // calculate byte size
       if (element.vr === 'AT') {
         size = 4 * value.length;
-      } else if (element.vr === 'xs') {
+      } else if (element.vr === 'xs' || element.vr === 'xx') {
         size = value.length * Uint16Array.BYTES_PER_ELEMENT;
+      } else if (element.vr === 'ox' && Array.isArray(value) &&
+        !isAnyPixelDataTag(element.tag)) {
+        // as written by #writeDataElementValue
+        size = value.length;
+        if (bitsAllocated !== 8) {
+          size *= Uint16Array.BYTES_PER_ELEMENT;
+        }
       } else if (isTypedArrayVr(element.vr) || element.vr === 'ox') {
         if (isAnyPixelDataTag(element.tag) &&
           Array.isArray(value)) {
