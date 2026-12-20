@@ -1453,7 +1453,10 @@ export class DicomParser {
       dataElement = this.#dataElements[TagKeys.SamplesPerPixel];
       if (typeof dataElement !== 'undefined') {
         dataElement.value = this.#interpretElement(dataElement, dataReader);
-        samplesPerPixel = dataElement.value[0];
+        samplesPerPixel = parseInt(dataElement.value[0], 10);
+        if (isNaN(samplesPerPixel)) {
+          samplesPerPixel = 1;
+        }
       }
 
       pixelTags = {

@@ -809,4 +809,31 @@ describe('dicom', () => {
       'pixel data without the padding byte');
   });
 
+  // a compressed item that is one byte longer than the image size
+  // is not padded, the parser must return all of it
+  test('encapsulated 8 bits colour pixel data', () => {
+    const config = structuredClone(syntheticImgData[2]);
+    config.tags.Rows = 5;
+    config.tags.Columns = 7;
+    // JPEG baseline
+    const elements = getStructureElementsList(
+      config, '1.2.840.10008.1.2.4.50', singleSliceStructure)[0];
+    const fragment = new Uint8Array(5 * 7 * 3 + 1).fill(1);
+    // end of image marker
+    fragment.set([0xFF, 0xD9], fragment.length - 2);
+    const pixelElement = getAnyPixelDataElement(elements);
+    pixelElement.vr = 'OB';
+    pixelElement.undefinedLength = true;
+    pixelElement.value = [fragment];
+
+    const buffer = new DicomWriter().getBuffer(elements);
+    const dicomParser = new DicomParser();
+    dicomParser.parse(buffer);
+    const parsed = dicomParser.getDicomElements()['7FE00010'].value;
+    // first item is the basic offset table
+    assert.deepEqual(
+      Array.from(parsed[parsed.length - 1]), Array.from(fragment),
+      'complete compressed item');
+  });
+
 });
