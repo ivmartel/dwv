@@ -7,7 +7,11 @@ import * as loggerModule from '../../src/utils/logger.js';
 import {
   dataStructures,
   singleSliceStructure,
-  getStructureBuffers
+  getStructureBuffers,
+  getStructureRtssConfig,
+  getStructureSegConfig,
+  rtssReferenceStructures,
+  segReferenceStructures
 } from '../../dev/dicom/dataStructures.js';
 
 import syntheticImgData from '/tests/data/synthetic-img.json';
@@ -235,6 +239,101 @@ describe('app', () => {
     assert.equal(mask.constructor.name, 'MaskImage');
     assert.isTrue(dataController.get('1').getComplete());
   });
+
+  /**
+   * Expected mask values of the test-seg-00 SEG of each structure at
+   * the corner of its segment squares (see synthetic-seg.json), per
+   * slice. The segments are spread over the slices of the first time
+   * point (or volume) of the image (see getStructureSegConfig).
+   */
+  const expectedStructureMasks = {
+    // 3 time frames at the same position: both segments on the first
+    mf: {segment1: [1], segment2: [2]},
+    // segment 1 on slices 0 to 2, segment 2 on slices 2 to 4
+    mss: {segment1: [1, 1, 1, 0, 0], segment2: [0, 0, 2, 2, 2]},
+    mfms: {segment1: [1, 1, 1, 0, 0], segment2: [0, 0, 2, 2, 2]},
+    // 2 volumes of 5 slices: on the slices of the first volume
+    mfmv: {segment1: [1, 1, 1, 0, 0], segment2: [0, 0, 2, 2, 2]}
+  };
+
+  for (const [index, structure] of segReferenceStructures.entries()) {
+    test(`App load creates a segmentation of a ${structure.name} image`,
+      async () => {
+        const app = new App();
+        app.init({});
+        const events = recordLoadEvents(app);
+
+        // the SEG listed in the synthetic data page for this structure
+        const image = getConfig(syntheticImgData, 'test-img-00');
+        const seg = getStructureSegConfig(
+          getConfig(syntheticSegData, 'test-seg-00'), image, structure, index);
+        await loadAndWait(app, getLoadInput([
+          [image, structure],
+          [seg, singleSliceStructure]
+        ]));
+
+        assert.notInclude(events.map((event) => event.type), 'error');
+        const dataController = app.getDataController();
+        assert.deepEqual(dataController.getDataIds(), ['0', '1']);
+        assert.equal(dataController.getReferencedDataId('1'), '0');
+        const mask = dataController.get('1').image;
+        assert.equal(mask.constructor.name, 'MaskImage');
+        // the mask has the image slices
+        const expected = expectedStructureMasks[structure.short];
+        const numberOfSlices = expected.segment1.length;
+        const imageSize = dataController.get('0').image.getGeometry().getSize();
+        const maskSize = mask.getGeometry().getSize();
+        assert.equal(imageSize.get(2), numberOfSlices, 'image slices');
+        assert.equal(maskSize.get(2), numberOfSlices, 'mask slices');
+        // the segment values per slice at the square corners
+        const sliceSize = maskSize.getDimSize(2);
+        const buffer = mask.getBuffer();
+        const valuesAt = (offset) => Array.from({length: numberOfSlices},
+          (_, k) => buffer[k * sliceSize + offset]);
+        assert.deepEqual(valuesAt(4 * 32 + 4), expected.segment1, 'segment 1');
+        assert.deepEqual(valuesAt(12 * 32 + 12), expected.segment2,
+          'segment 2');
+      });
+  }
+
+  for (const [index, structure] of rtssReferenceStructures.entries()) {
+    test(`App load creates a RTSTRUCT segmentation of a ${
+      structure.name} image`, async () => {
+      const app = new App();
+      app.init({});
+      const events = recordLoadEvents(app);
+
+      // the RTSTRUCT listed in the synthetic data page for this structure
+      const image = getConfig(syntheticImgData, 'test-img-00');
+      const rtss = getStructureRtssConfig(
+        getConfig(syntheticRtssData, 'test-rtss-00'), image, structure, index);
+      await loadAndWait(app, getLoadInput([
+        [image, structure],
+        [rtss, singleSliceStructure]
+      ]));
+
+      assert.notInclude(events.map((event) => event.type), 'error');
+      const dataController = app.getDataController();
+      assert.deepEqual(dataController.getDataIds(), ['0', '1']);
+      assert.equal(dataController.getReferencedDataId('1'), '0');
+      const mask = dataController.get('1').image;
+      assert.equal(mask.constructor.name, 'MaskImage');
+      // the mask has the image slices, the ROIs are spread over them
+      // the same way as the SEG segments
+      const expected = expectedStructureMasks[structure.short];
+      const numberOfSlices = expected.segment1.length;
+      const maskSize = mask.getGeometry().getSize();
+      assert.equal(maskSize.get(2), numberOfSlices, 'mask slices');
+      // the ROI values per slice inside the squares
+      // (see synthetic-rtss.json)
+      const sliceSize = maskSize.getDimSize(2);
+      const buffer = mask.getBuffer();
+      const valuesAt = (offset) => Array.from({length: numberOfSlices},
+        (_, k) => buffer[k * sliceSize + offset]);
+      assert.deepEqual(valuesAt(5 * 32 + 5), expected.segment1, 'ROI 1');
+      assert.deepEqual(valuesAt(13 * 32 + 13), expected.segment2, 'ROI 2');
+    });
+  }
 
   test('App load reports a segmentation with no referenced series',
     async () => {

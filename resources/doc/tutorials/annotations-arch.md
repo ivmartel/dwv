@@ -21,6 +21,16 @@ by the {@link DrawLayer} using [Konva](https://konvajs.org/). The per voxel
 masks are a separate model, see
 [segmentations](/tutorials/segmentation-arch).
 
+The {@link AnnotationGroup} is the model of a model-view-controller triad
+(see [layers](/tutorials/display-arch#layers)): the drawing tools edit it
+through the {@link DrawController} with undoable commands (see
+[commands](/tutorials/tools-arch#commands)), and it fires
+`annotationadd`, `annotationupdate` and `annotationremove` events that the
+{@link DrawLayer} listens to, to redraw the matching shape. An annotation
+does not know how it is drawn: its Konva shape comes from the shape
+factory that supports its math shape (`Annotation.getFactory`, see
+[shapes](/tutorials/tools-arch#shapes)).
+
 ## DICOM SR
 
 Annotations are read from ([DWV-REQ-IO-06-003](/tutorials/user-stories#dwv-req-io-06-003-load-dicom-sr-annotations)) and written to ([DWV-REQ-IO-05-005](/tutorials/user-stories#dwv-req-io-05-005-write-dicom-sr-annotations))
@@ -122,6 +132,16 @@ dwv writes:
 When reading, dwv also accepts the geometry from a group level SCOORD (TID
 1501 row 10c) or a SCOORD3D, and the content written by dwv up to v0.37 (see
 [DWV 0.35 to 0.37 format](#dwv-035-to-037-format-legacy)).
+
+Measurement units are written as UCUM codes (`QuantificationUnit2UcumKey`
+in `src/dicom/dicomCode.js`, for ex 'mm', 'cm2', 'deg'). The length
+reference of a measurement (`NumberValue` `reference`, 'detector' for
+projection images with an uncorrected Imager Pixel Spacing, see the tools
+specification [measure units](/tutorials/tools-spec#measure-units)) is not
+written: the SR has the UCUM unit only, so a read quantification has no
+reference. It gets it again when it is updated on a view
+(`Annotation.updateQuantification`, which uses the view length unit and
+reference).
 
 #### DWV local codes
 

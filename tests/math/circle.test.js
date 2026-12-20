@@ -61,6 +61,9 @@ describe('math', () => {
         },
         getLengthUnit() {
           return 'unit.mm';
+        },
+        getLengthReference() {
+          return undefined;
         }
       };
       const theoQuant0 = {
@@ -79,6 +82,39 @@ describe('math', () => {
         resQuant0.stdDev.value, theoQuant0.stdDev.value, 'quant stdDev');
       assert.equal(
         resQuant0.surface.value, theoQuant0.surface.value, 'quant surface');
+    }
+  );
+
+  /**
+   * Tests for {@link Circle} quantification with a detector length unit.
+   */
+  test(
+    'Circle detector unit quantification - #DWV-REQ-UI-07-009 Measure units',
+    () => {
+      const c0 = new Circle(new Point2D(2, 2), 2);
+      const mockVc0 = {
+        canQuantifyImage() {
+          return false;
+        },
+        get2DSpacing() {
+          return {x: 1, y: 1};
+        },
+        getLengthUnit() {
+          return 'unit.mm';
+        },
+        getLengthReference() {
+          return 'detector';
+        }
+      };
+      const resQuant0 = c0.quantify(mockVc0, new Index([0, 0, 0]));
+      assert.equal(resQuant0.radius.unit, 'unit.mm', 'radius unit');
+      assert.equal(
+        resQuant0.radius.reference, 'detector', 'radius reference');
+      assert.equal(resQuant0.surface.unit, 'unit.cm2', 'surface unit');
+      assert.equal(
+        resQuant0.surface.reference, 'detector', 'surface reference');
+      assert.equal(
+        resQuant0.surface.value, 0.12566370614359174, 'surface value');
     }
   );
 

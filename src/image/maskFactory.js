@@ -547,6 +547,10 @@ export class MaskFactory {
 
     // get length unit from ref image
     meta.lengthUnit = refImage.getMeta().lengthUnit;
+    const lengthReference = refImage.getMeta().lengthReference;
+    if (typeof lengthReference !== 'undefined') {
+      meta.lengthReference = lengthReference;
+    }
 
     // slice capacity: in this case equal to number slices,
     //   used to calculate buffer size
@@ -746,6 +750,7 @@ export class MaskFactory {
         const sourceIndex = sourceGeometry.worldToIndex(
           new Point([posPat.getX(), posPat.getY(), posPat.getZ()])
         );
+        // (with its frame number for a multi-frame source image)
         funcGroup.derivationImages = [
           {
             sourceImages: [
@@ -753,18 +758,25 @@ export class MaskFactory {
                 referencedSOPInstanceUID:
                   sourceImage.getImageUid(sourceIndex),
                 referencedSOPClassUID:
-                  (sourceImage.getMeta()).SOPClassUID
+                  (sourceImage.getMeta()).SOPClassUID,
+                referencedFrameNumber:
+                  sourceImage.getImageFrameNumber(sourceIndex)
               }
             ]
           }
         ];
-        // store as tag
-        referencedSOPs.push({
-          ReferencedSOPInstanceUID:
-            sourceImage.getImageUid(sourceIndex),
-          ReferencedSOPClassUID:
-            (sourceImage.getMeta()).SOPClassUID
-        });
+        // store as tag: each instance once (a multi-frame instance
+        // or a slice with several segments is the source of
+        // several frames)
+        const sourceUid = sourceImage.getImageUid(sourceIndex);
+        if (!referencedSOPs.some(
+          (item) => item.ReferencedSOPInstanceUID === sourceUid)) {
+          referencedSOPs.push({
+            ReferencedSOPInstanceUID: sourceUid,
+            ReferencedSOPClassUID:
+              (sourceImage.getMeta()).SOPClassUID
+          });
+        }
         funcGroups.push(funcGroup);
       }
     }

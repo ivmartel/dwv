@@ -635,4 +635,33 @@ describe('ImageFactory', () => {
     warnSpy.mockRestore();
   });
 
+  // projection data: Imager Pixel Spacing without Pixel Spacing
+  test('create: length unit with ImagerPixelSpacing', () => {
+    const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {});
+    const config = syntheticData[0];
+    const elements = getStructureElementsList(
+      config, '1.2.840.10008.1.2.1', singleSliceStructure)[0];
+    const buffer = getAnyPixelDataElement(elements).value;
+    const spacing = elements['00280030'];
+    delete elements['00280030'];
+    elements['00181164'] = {value: spacing.value, vr: 'DS'};
+
+    // raw imager spacing: size at the detector
+    const image0 = new ImageFactory().create(elements, buffer, 1);
+    assert.equal(image0.getMeta().lengthUnit, 'unit.mm',
+      'raw ImagerPixelSpacing gives mm');
+    assert.equal(image0.getMeta().lengthReference, 'detector',
+      'raw ImagerPixelSpacing gives detector reference');
+
+    // corrected imager spacing: estimated size in the patient
+    elements['00181114'] = {value: [2], vr: 'DS'};
+    const image1 = new ImageFactory().create(elements, buffer, 1);
+    assert.equal(image1.getMeta().lengthUnit, 'unit.mm',
+      'corrected ImagerPixelSpacing gives mm');
+    assert.isUndefined(image1.getMeta().lengthReference,
+      'corrected ImagerPixelSpacing gives no reference');
+
+    warnSpy.mockRestore();
+  });
+
 });

@@ -73,6 +73,18 @@ describe('dicom', () => {
     const classUID20 = `${getDwvUIDPrefix()}.4.5.6.99.19`;
     const version21 = getDwvVersionFromImplementationClassUID(classUID20);
     assert.deepEqual(version20, version21, 'Implementation class test #2');
+
+    // test #3: with rc
+    const version30 = '4.5.6-rc.2';
+    const classUID30 = `${getDwvUIDPrefix()}.4.5.6.98.2`;
+    const version31 = getDwvVersionFromImplementationClassUID(classUID30);
+    assert.deepEqual(version30, version31, 'Implementation class test #3');
+
+    // test #4: no confusion with a 99 version number
+    const version40 = '0.99.0';
+    const classUID40 = `${getDwvUIDPrefix()}.0.99.0`;
+    const version41 = getDwvVersionFromImplementationClassUID(classUID40);
+    assert.deepEqual(version40, version41, 'Implementation class test #4');
   });
 
   /**
@@ -110,13 +122,17 @@ describe('dicom', () => {
       '1.5.0-beta.2',
       '0.1.5-beta.4',
       '0.0.6',
-      '0.0.6-beta.3'
+      '0.0.6-beta.3',
+      '0.1.5-rc.1',
+      '0.1.5-rc.2'
     ];
     const theoVersions10 = [
       '0.0.6-beta.3',
       '0.0.6',
       '0.1.5-beta.3',
       '0.1.5-beta.4',
+      '0.1.5-rc.1',
+      '0.1.5-rc.2',
       '0.1.5',
       '1.5.0-beta.2',
       '1.5.0'
@@ -421,6 +437,47 @@ describe('dicom', () => {
     );
 
     assert.equal(warnSpy.mock.calls.length, 0, 'No warning');
+    warnSpy.mockRestore();
+  });
+
+  /**
+   * Tests for {@link DicomParser} with a File Meta Information without
+   * its group length (0002,0000).
+   */
+  test('Missing meta group length - ' +
+    '#DWV-REQ-IO-08-001 Load DICOM without meta group length', () => {
+    const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {});
+
+    const sopClass = '1.2.840.10008.5.1.4.1.1.4';
+    const name = 'Doe^John';
+    // implicit VR little endian dataset element
+    const nameValue = toBytes(name);
+    const implicitName = toBytes(
+      [0x10, 0x00, 0x10, 0x00],
+      [nameValue.length, 0, 0, 0],
+      nameValue
+    );
+    const bytes = toBytes(
+      new Array(128).fill(0),
+      'DICM',
+      // no (0002,0000) nor (0002,0001)
+      toElementBytes(0x0002, 0x0002, 'UI', toBytes(sopClass)),
+      toElementBytes(0x0002, 0x0010, 'UI',
+        toBytes(transferSyntaxKeywords.ImplicitVRLittleEndian)),
+      implicitName
+    );
+
+    const dicomParser = new DicomParser();
+    dicomParser.parse(new Uint8Array(bytes).buffer);
+    const tags = dicomParser.getDicomElements();
+    assert.ok(typeof tags['00020000'] === 'undefined', 'No group length');
+    assert.equal(tags['00020002'].value[0], sopClass,
+      'MediaStorageSOPClassUID');
+    assert.equal(tags['00020010'].value[0],
+      transferSyntaxKeywords.ImplicitVRLittleEndian, 'TransferSyntaxUID');
+    assert.equal(tags['00100010'].value[0], name, 'PatientName');
+
+    assert.equal(warnSpy.mock.calls.length, 1, 'One warning');
     warnSpy.mockRestore();
   });
 

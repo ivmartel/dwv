@@ -518,6 +518,17 @@ export class ViewController {
   }
 
   /**
+   * Get the image length reference: the plane where the lengths are
+   *   valid when it is not the patient, for example 'detector' for
+   *   projection images with an uncorrected Imager Pixel Spacing.
+   *
+   * @returns {string|undefined} The reference.
+   */
+  getLengthReference() {
+    return this.#view.getImage().getMeta().lengthReference;
+  }
+
+  /**
    * Extract a slice from an image at the given index and orientation.
    *
    * @param {Image} image The image to parse.

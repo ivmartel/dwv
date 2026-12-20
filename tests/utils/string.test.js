@@ -202,6 +202,13 @@ describe('utils', () => {
       replaceFlags(str, values),
       'Resistance:33.00 ohm.',
       'ReplaceFlags surrounded');
+    // real with reference
+    str = '{a}';
+    values = {a: {value: 33, unit: 'unit.mm', reference: 'detector'}};
+    assert.equal(
+      replaceFlags(str, values),
+      '33.00 mm (detector)',
+      'ReplaceFlags real with reference');
     // real no unit
     str = '{a}';
     values = {a: {value: 33}};

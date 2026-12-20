@@ -4,6 +4,8 @@
 // - an explicit version: 'm.n.p' or 'm.n.p-(beta|rc).b',
 // - 'current': keep the current version (useful with '--dry-run'),
 // - 'pre': increment the pre-release number (0.38.0-beta.1 -> 0.38.0-beta.2),
+// - 'rc': start or continue the release candidates
+//   (0.38.0-beta.5 -> 0.38.0-rc.1, 0.38.0-rc.1 -> 0.38.0-rc.2),
 // - 'release': drop the pre-release part (0.38.0-beta.1 -> 0.38.0).
 // The new version is computed from the one in package.json and
 // printed on stdout (logs go to stderr). With '--dry-run',
@@ -60,6 +62,13 @@ function getNewVersion(current, input) {
         fail(`Cannot increment pre-release of a release version: ${current}`);
       }
       return `${base}-${preType}.${Number(preNumber) + 1}`;
+    case 'rc':
+      if (!preType) {
+        fail(`Cannot create a release candidate of a release: ${current}`);
+      }
+      return preType === 'rc'
+        ? `${base}-rc.${Number(preNumber) + 1}`
+        : `${base}-rc.1`;
     case 'release':
       return base;
     default:
@@ -75,7 +84,7 @@ const dryRun = args.includes('--dry-run');
 const input = args.find((arg) => !arg.startsWith('--'));
 if (!input) {
   fail('Usage: node update-version.js ' +
-    '<m.n.p | m.n.p-(beta|rc).b | current | pre | release> [--dry-run]');
+    '<m.n.p | m.n.p-(beta|rc).b | current | pre | rc | release> [--dry-run]');
 }
 
 // read and check all files before writing any

@@ -6,6 +6,7 @@ import {
 import {safeGet, safeGetAll} from '../../src/dicom/dataElement.js';
 import {getDwvVersion} from '../../src/dicom/dicomParser.js';
 import {RtStructFactory} from '../../src/image/rtStructFactory.js';
+import {ImageFactory} from '../../src/image/imageFactory.js';
 import {Image} from '../../src/image/image.js';
 import {MaskImage} from '../../src/image/maskImage.js';
 import {MaskSegment} from '../../src/dicom/dicomSegment.js';
@@ -16,7 +17,10 @@ import {Point3D} from '../../src/math/point.js';
 import * as loggerModule from '../../src/utils/logger.js';
 
 import {
+  getImageReferences,
   getStructureElementsList,
+  getStructureRtssConfig,
+  rtssReferenceStructures,
   singleSliceStructure
 } from '../../dev/dicom/dataStructures.js';
 
@@ -66,6 +70,54 @@ function buildRefImage() {
 function configToElements(config) {
   return getStructureElementsList(
     config, '1.2.840.10008.1.2.1', singleSliceStructure)[0];
+}
+
+/**
+ * Build the test-img-00 image in a given structure, as loaded from the
+ * files of the synthetic data page.
+ *
+ * @param {object} structure The structure, see rtssReferenceStructures.
+ * @returns {Image} The image.
+ */
+function buildStructureRefImage(structure) {
+  const config = syntheticData.find(c => c.name === 'test-img-00');
+  const elementsList = getStructureElementsList(
+    config, '1.2.840.10008.1.2.1', structure);
+  const factory = new ImageFactory();
+  let image;
+  for (const elements of elementsList) {
+    const buffer = elements['7FE00010'].value;
+    const numberOfFrames = structure.numberOfFrames ?? 1;
+    const frameSize = buffer.length / numberOfFrames;
+    for (let f = 0; f < numberOfFrames; ++f) {
+      const frameImage = numberOfFrames === 1
+        ? factory.create(elements, buffer, elementsList.length)
+        : factory.create(elements,
+          buffer.subarray(f * frameSize, (f + 1) * frameSize),
+          elementsList.length, f);
+      if (typeof image === 'undefined') {
+        image = frameImage;
+      } else {
+        image.appendSlice(frameImage);
+      }
+    }
+  }
+  return image;
+}
+
+/**
+ * Get the configuration of a RTSTRUCT referencing the test-img-00 image
+ * in a given structure, as listed in the synthetic data page.
+ *
+ * @param {string} configName The single slice RTSTRUCT config name.
+ * @param {object} structure The structure, see rtssReferenceStructures.
+ * @returns {object} The RTSTRUCT config.
+ */
+function getStructureRtssConfigByName(configName, structure) {
+  const config = syntheticData.find(c => c.name === configName);
+  const refConfig = syntheticData.find(c => c.name === 'test-img-00');
+  const index = rtssReferenceStructures.indexOf(structure);
+  return getStructureRtssConfig(config, refConfig, structure, index);
 }
 
 // ---------------------------------------------------------------------------
@@ -810,5 +862,192 @@ describe('RtStructFactory', () => {
         'contour image sop instance');
     }
   });
+
+
+  // -------------------------------------------------------------------------
+  // Multi-frame, multi-slice, multi-frame multi-slice and multi-frame
+  // multi-volume references: the ROIs of the test-rtss-* configs spread
+  // over the slices of the first time point (or volume) of test-img-00
+  // (see getStructureRtssConfig), for ex with 2 ROIs and 5 slices: ROI 1
+  // on slices 0 to 2, ROI 2 on slices 2 to 4.
+  // -------------------------------------------------------------------------
+
+  /**
+   * Get the slices of each ROI of a RTSTRUCT config: the z of its
+   * contours (test-img-00 has a unit spacing and a zero origin).
+   *
+   * @param {object} config The RTSTRUCT config.
+   * @returns {Map<number, Set<number>>} The slice z set per ROI number.
+   */
+  function getRoiSlices(config) {
+    const res = new Map();
+    for (const roi of config.tags.ROIContourSequence.value) {
+      res.set(roi.ReferencedROINumber, new Set(
+        roi.ContourSequence.value.map((contour) => contour.ContourData[2])));
+    }
+    return res;
+  }
+
+  /**
+   * Check the values of a mask at a voxel, per slice.
+   *
+   * @param {MaskImage} image The mask image.
+   * @param {number[]} voxel The voxel [i, j].
+   * @param {number} number The segment number.
+   * @param {Set<number>} slices The slices that have the segment
+   *   at this voxel.
+   * @param {string} label The assert label.
+   */
+  function checkVoxelSlices(image, voxel, number, slices, label) {
+    const size = image.getGeometry().getSize();
+    const [i, j] = voxel;
+    for (let k = 0; k < size.get(2); ++k) {
+      const value = image.getBuffer()[
+        k * size.getDimSize(2) + j * size.get(0) + i];
+      if (slices.has(k)) {
+        assert.equal(value, number, `${label} segment ${number} on slice ${k}`);
+      } else {
+        assert.notEqual(value, number,
+          `${label} no segment ${number} on slice ${k}`);
+      }
+    }
+  }
+
+  for (const structure of rtssReferenceStructures) {
+    const refConfig = syntheticData.find(c => c.name === 'test-img-00');
+    // the source image references, in file then frame order
+    const imageRefs = getImageReferences(refConfig, structure);
+    const numberOfSlices =
+      new Set(imageRefs.map((ref) => ref.position.join())).size;
+
+    for (const configName of ['test-rtss-00', 'test-rtss-01']) {
+      const label = `${configName} ${structure.short}`;
+
+      test(`create: ${label}`, () => {
+        // overlapping segments are logged
+        vi.spyOn(loggerModule.logger, 'warn').mockImplementation(() => {});
+        const config = getStructureRtssConfigByName(configName, structure);
+        const image = new RtStructFactory().create(
+          configToElements(config), buildStructureRefImage(structure));
+        assert.equal(image.getGeometry().getSize().get(2), numberOfSlices,
+          `${label} number of slices`);
+        // voxels of the squares that are not in the other square
+        const roiSlices = getRoiSlices(config);
+        checkVoxelSlices(image, [5, 5], 1, roiSlices.get(1), label);
+        checkVoxelSlices(image, [13, 13], 2, roiSlices.get(2), label);
+        // the squares overlap in test-rtss-01, on the slices that
+        // have both ROIs
+        const sharedSlices = [...roiSlices.get(1)]
+          .filter((z) => roiSlices.get(2).has(z));
+        assert.equal(image.getHasOverlap(),
+          configName === 'test-rtss-01' && sharedSlices.length !== 0,
+          `${label} overlap`);
+      });
+    }
+
+    test(`create: test-rtss-00 ${structure.short} 3D mask`, () => {
+      const label = `test-rtss-00 ${structure.short}`;
+      const refImage = buildStructureRefImage(structure);
+      const config = getStructureRtssConfigByName('test-rtss-00', structure);
+      const image = new RtStructFactory().create(
+        configToElements(config), refImage);
+      // the mask has the slices of the first time point (or volume) of
+      // the reference image but not its time points (frames without
+      // position or volumes), as a DICOM SEG mask: it is displayed at
+      // all the time points
+      const geometry = image.getGeometry();
+      const refSize = refImage.getGeometry().getSize();
+      assert.deepEqual(geometry.getSize().getValues(),
+        [refSize.get(0), refSize.get(1), numberOfSlices], `${label} size`);
+      assert.equal(geometry.getSpacing().length(), 3, `${label} spacing`);
+      assert.isUndefined(geometry.getInitialTime(), `${label} no time`);
+      assert.deepEqual(geometry.getOrigins(),
+        refImage.getGeometry().getOrigins(), `${label} origins`);
+      assert.equal(image.getBuffer().length,
+        refSize.get(0) * refSize.get(1) * numberOfSlices,
+        `${label} buffer length`);
+    });
+
+    test(`create: test-rtss-02 ${structure.short} hole on all slices`, () => {
+      const label = `test-rtss-02 ${structure.short}`;
+      const config = getStructureRtssConfigByName('test-rtss-02', structure);
+      const image = new RtStructFactory().create(
+        configToElements(config), buildStructureRefImage(structure));
+      const allSlices = new Set(
+        Array.from({length: numberOfSlices}, (_, k) => k));
+      assert.deepEqual(getRoiSlices(config).get(1), allSlices,
+        `${label} ROI on all slices`);
+      // the outer square (4 to 20) has a hole (10 to 14)
+      checkVoxelSlices(image, [5, 5], 1, allSlices, `${label} outer`);
+      checkVoxelSlices(image, [12, 12], 1, new Set(), `${label} hole`);
+    });
+
+    test(`toDicom: contours and source images (and frames) ${
+      structure.short} - #DWV-REQ-IO-05-004 Write DICOM RTSTRUCT`, () => {
+      const refImage = buildStructureRefImage(structure);
+      const config = getStructureRtssConfigByName('test-rtss-00', structure);
+      const image = new RtStructFactory().create(
+        configToElements(config), refImage);
+      const outElements = new RtStructFactory().toDicom(
+        image, undefined, refImage);
+
+      const roiSlices = getRoiSlices(config);
+      const sourceUids = new Set();
+      for (const roiContour of safeGetAll(outElements, '30060039')) {
+        const number = safeGet(roiContour, '30060084');
+        const contours = safeGetAll(roiContour, '30060040');
+        const zs = new Set();
+        for (const contour of contours) {
+          const z = Number(contour['30060050'].value[2]);
+          zs.add(z);
+          // the source is the first image (time point or volume) at the
+          // contour position
+          const expected = imageRefs.find((ref) => ref.position[2] === z);
+          const source = safeGetAll(contour, '30060016')[0];
+          const sourceUid = safeGet(source, '00081155');
+          sourceUids.add(sourceUid);
+          assert.equal(sourceUid, expected.sopInstanceUid,
+            `ROI ${number} source image for z ${z}`);
+          // the frame number for a multi-frame image
+          if (typeof expected.frameNumber === 'undefined') {
+            assert.isUndefined(source['00081160'],
+              `ROI ${number} no source frame for z ${z}`);
+          } else {
+            assert.equal(Number(safeGet(source, '00081160')),
+              expected.frameNumber, `ROI ${number} source frame for z ${z}`);
+          }
+        }
+        assert.deepEqual(zs, roiSlices.get(number), `ROI ${number} slices`);
+      }
+      // the contour image sequence lists each source instance once,
+      // with the frame numbers of the image slices for a multi-frame
+      // instance (the first time point or volume)
+      const sliceRefs = imageRefs.filter((ref, i) => imageRefs.findIndex(
+        (item) => item.position.join() === ref.position.join()) === i);
+      const expectedItems = new Map();
+      for (const ref of sliceRefs) {
+        if (!expectedItems.has(ref.sopInstanceUid)) {
+          expectedItems.set(ref.sopInstanceUid, []);
+        }
+        if (typeof ref.frameNumber !== 'undefined') {
+          expectedItems.get(ref.sopInstanceUid).push(ref.frameNumber);
+        }
+      }
+      const seriesItem = safeGetAll(
+        safeGetAll(safeGetAll(outElements, '30060010')[0], '30060012')[0],
+        '30060014')[0];
+      const refItems = new Map(safeGetAll(seriesItem, '30060016')
+        .map((item) => [
+          safeGet(item, '00081155'),
+          (item['00081160']?.value ?? []).map(Number)
+        ]));
+      assert.equal(refItems.size,
+        safeGetAll(seriesItem, '30060016').length,
+        'each referenced instance once');
+      assert.deepEqual(refItems, expectedItems, 'referenced instances');
+      assert.includeMembers([...refItems.keys()], [...sourceUids],
+        'contour source instances are referenced');
+    });
+  }
 
 });

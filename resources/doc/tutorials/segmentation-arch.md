@@ -72,7 +72,9 @@ information of the input file.
 
 The {@link RtStructFactory} rasterizes an RT Structure Set
 (Modality `RTSTRUCT`, [DWV-REQ-IO-06-002](/tutorials/user-stories#dwv-req-io-06-002-load-dicom-rtstruct)) into a {@link MaskImage} with the geometry of the
-referenced image:
+referenced image, without its time points: the mask is 3D, with the slices
+of the first time point (or volume), as a DICOM SEG mask, and is displayed
+at all the time points of the image:
 
 - `getRTStructFromElements` (`src/dicom/dicomRTStruct.js`) reads the ROIs
   ({@link RTROI}) and their contours ({@link RTROIContour}),
@@ -130,11 +132,19 @@ images.
 - [MaskFactory::toDicom]{@link MaskFactory#toDicom} ([DWV-REQ-IO-05-003](/tutorials/user-stories#dwv-req-io-05-003-write-dicom-seg)) writes the
   DICOM SEG frames from the per segment buffers, with
   `[segment number, position]` dimension indices and per frame derivation
-  image references.
+  image references: the source image of the frame slice, found by position
+  in the source image, with its frame number for a multi-frame source
+  image (`Image.getImageFrameNumber`). The Referenced Series Sequence lists
+  each source instance once.
 - [RtStructFactory::toDicom]{@link RtStructFactory#toDicom} ([DWV-REQ-IO-05-004](/tutorials/user-stories#dwv-req-io-05-004-write-dicom-rtstruct)) writes an
   RTSTRUCT: the regions of each segment and slice are traced along the
   pixel edges (`bufferToPolygons` and `findHolePolygons`) and converted to
-  patient coordinates.
+  patient coordinates, with per contour image references: the source
+  image of the contour slice, found by position in the source image, with
+  its frame number for a multi-frame source image
+  (`Image.getImageFrameNumber`). The RT Referenced Series Sequence lists
+  each source instance once, with its frame numbers for a multi-frame
+  source image.
 
 {@link SurfaceSegmentationFactory} also has a
 `toDicom(image, segments, sourceImage, extraTags, options)` method that

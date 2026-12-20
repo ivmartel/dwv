@@ -1,5 +1,6 @@
 import {Point2D} from './point.js';
 import {getStats} from './stats.js';
+import {getLengthValue, getSurfaceValue} from './units.js';
 import {Index} from './index.js';
 
 /**
@@ -210,28 +211,15 @@ export class Rectangle {
   quantify(viewController, index, flags) {
     const spacing2D = viewController.get2DSpacing();
     const lengthUnit = viewController.getLengthUnit();
-    const width = {
-      value: this.getWidth() * spacing2D.x,
-      unit: lengthUnit
-    };
-    const height = {
-      value: this.getHeight() * spacing2D.y,
-      unit: lengthUnit
-    };
+    const lengthReference = viewController.getLengthReference();
+    const width = getLengthValue(
+      this.getWidth() * spacing2D.x, lengthUnit, lengthReference);
+    const height = getLengthValue(
+      this.getHeight() * spacing2D.y, lengthUnit, lengthReference);
     const worldSurface = this.getWorldSurface(spacing2D);
     let surface;
     if (worldSurface !== null) {
-      if (lengthUnit === 'unit.mm') {
-        surface = {
-          value: worldSurface / 100,
-          unit: 'unit.cm2'
-        };
-      } else {
-        surface = {
-          value: worldSurface,
-          unit: lengthUnit
-        };
-      }
+      surface = getSurfaceValue(worldSurface, lengthUnit, lengthReference);
     }
 
     // shape quantification

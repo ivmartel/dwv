@@ -24,6 +24,12 @@ describe('utils', () => {
     assert.equal(i18n.t('unit.ms'), 'ms', 'milliseconds');
     assert.equal(i18n.t('unit.s'), 's', 'seconds');
     assert.equal(i18n.t('unit.smm2'), 's/mm²', 'b-value');
+
+    // length reference: projection radiography detector plane
+    assert.equal(
+      i18n.t('reference.detector'), 'detector', 'detector reference');
+    assert.equal(
+      i18n.t('reference.abc'), undefined, 'unknown reference');
   });
 
 });

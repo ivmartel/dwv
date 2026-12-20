@@ -37,6 +37,23 @@ callback contract). Loader capability is queried via `canLoadFile`,
 loaders pick the first matching one. The loader list is built lazily
 (`getLoaderList` in `src/io/loaderList.js`) to avoid a circular import.
 
+`LoaderBase` is a [template method](https://en.wikipedia.org/wiki/Template_method_pattern):
+its `canLoadFile`, `canLoadUrl` and `canLoadMemory` read the media type
+and extension of the input (and the `forceLoader` URL option) and call the
+`canLoadMediaType`, `canLoadExtension` and `isLoaderName` hooks that each
+specialised loader overrides. `LoadHandlers` gives the seven `on*` load handlers as no-op
+stubs, so a loader only calls the ones it needs and an owner only assigns
+the ones it cares about.
+
+The loaders communicate with callback properties, not events: the 'meta'
+loader assigns its own handlers to the `on*` properties of the specialised
+loader it picked, and the {@link LoadController} assigns its handlers to the
+`on*` properties of the 'meta' loader, where they become events (see
+[events](/tutorials/app-arch#events)). The progress of the specialised
+loaders is merged by a `MultiProgressHandler` (`src/utils/progress.js`),
+which combines the progress of each item and of each step (for ex download
+then decode) into the single `loadprogress` of the complete load.
+
 Regarding DICOMweb, dwv is a User Agent for retrieval only (WADO-URI,
 WADO-RS). Searching (QIDO-RS) or storing (STOW-RS) data is the job of the
 embedding application (see the `dev/pacs` demo for an example). There is no
@@ -118,7 +135,9 @@ the pending items.
 ## DICOM parsing
 
 [DicomParser::parse]{@link DicomParser#parse} reads the preamble, the File
-Meta group (including the `TransferSyntaxUID`), then the dataset via the
+Meta group (including the `TransferSyntaxUID`; up to the length given by its
+first element `(0002,0000)` or, if missing, while the group is `0002`), then
+the dataset via the
 `DataReader` (endian and VR aware). It uses the dictionary
 (`src/dicom/dictionary.js`) for the VR and transfer syntax tables and produces
 a tag key indexed list of {@link DataElement}s.
@@ -126,8 +145,27 @@ a tag key indexed list of {@link DataElement}s.
 Private tags (not in the dictionary) read from implicit VR data come out with
 VR `UN` and raw byte values; callers decode them as needed.
 
-The {@link DicomWriter} writes data back using per-tag writing rules.
-Its `setRemovePrivateTags(true)` drops all odd group tags (including inside
+Each DICOM module or macro handled by the library (for ex a code, a spatial
+coordinate, a segment, an SR content item) has its own file in
+`src/dicom/` with:
+
+- a plain class holding its values (for ex `SpatialCoordinate`),
+- a reader taking the data elements (for ex `getSpatialCoordinate`),
+- a writer returning a `SimpleTagValues` item (for ex
+  `getDicomSpatialCoordinateItem`): a tag name indexed object with direct
+  values, nested for sequences.
+
+The factories that write DICOM assemble these items and convert them to
+data elements with `getElementsFromSimpleTagValues`
+(`src/dicom/simpleTagValues.js`), which gets the tags and VRs from the
+dictionary.
+
+The {@link DicomWriter} writes data back using per-tag writing rules
+(`copy`, `remove`, `clear` or `replace` actions). The rule of an element is
+looked up from the most to the least specific: its tag key, a tag range,
+its group, a group range and finally the `default` rule. The rules are
+applied recursively to sequence items. `getDefaultAnonymisationRules` gives
+the rules used to anonymise. Its `setRemovePrivateTags(true)` drops all odd group tags (including inside
 sequences) and overrides the rules. What can be written is specified in the IO
 specification [output](/tutorials/io-spec#output) and
 [DICOM output](/tutorials/io-spec#dicom-output) sections: images, as
@@ -151,6 +189,21 @@ builds a `PixelBufferDecoder` which dispatches to a `ThreadPool`
   for JPEG Lossless,
 - `src/decoders/dwv/`: dwv's own RLE decoder.
 
+The `ThreadPool` has a fixed number of `WorkerThread`s (by default half of
+`navigator.hardwareConcurrency`, see `getDefaultPoolSize`). A task added
+when all threads are busy is queued; a thread that ends its task runs the
+next queued one with the same web worker, and terminates its worker when
+the queue is empty. The pool reports with the `on*` callback properties
+(`onworkstart`, `onworkitem`, `onwork`, `onworkend`, `onerror`,
+`onabort`), which the decoder maps to its own (`ondecodeditem`...).
+
+Each kind of work is a `WorkerTask` subclass whose `getWorker` method
+creates its web worker (a [factory method](https://en.wikipedia.org/wiki/Factory_method_pattern)),
+for ex `JpegBaselineWorkerTask` in `src/image/decoder.js`. The worker is
+created with the literal
+`new Worker(new URL('<path>.worker.js', import.meta.url))` form so that
+bundlers can find and bundle the worker scripts.
+
 The same `ThreadPool`/`WorkerTask` mechanism is reused for image labeling
 (`src/image/labelingThread.js`, for ex flood fill) and resampling
 (`src/image/resamplingThread.js`).
@@ -158,11 +211,27 @@ The same `ThreadPool`/`WorkerTask` mechanism is reused for image labeling
 ## Image construction
 
 The {@link DataController} routes the parsed data to a factory according to
-its content:
+its content. The factories share the same contract:
+
+1. `checkElements(dataElements)` validates the data: it throws an `Error`
+   for unsupported or missing data and returns a possible warning (for ex
+   a missing PET SUV information),
+2. `getWarning()` returns that warning, which the data controller stores in
+   the data `warn` list,
+3. `create(...)` builds the object.
+
+The factories that write DICOM have the reverse `toDicom` method (see
+[saving](/tutorials/segmentation-arch#saving) and
+[DICOM SR](/tutorials/annotations-arch#dicom-sr)). The factories are:
 
 - `ImageFactory`: builds an {@link Image} (pixel buffer and
   {@link Geometry}, rescale slope and intercept, SUV factor for PET,
-  per-frame functional groups),
+  per-frame functional groups, the meta `lengthUnit` ('unit.mm', or
+  'unit.pixel' without spacing) and `lengthReference` ('detector' for an
+  uncorrected Imager Pixel Spacing, see `getLengthInfo` in
+  `src/dicom/dicomImage.js`). Mask images copy them from their reference
+  image, and measures carry the reference with their unit (`NumberValue`
+  `reference`, shown as for ex 'mm (detector)')),
 - {@link MaskFactory} ([DWV-REQ-IO-06-001](/tutorials/user-stories#dwv-req-io-06-001-load-dicom-seg)): builds a {@link MaskImage} from DICOM SEG,
 - {@link AnnotationGroupFactory} ([DWV-REQ-IO-06-003](/tutorials/user-stories#dwv-req-io-06-003-load-dicom-sr-annotations)): parses DICOM SR into an
   {@link AnnotationGroup} (see [annotations](/tutorials/annotations-arch)),

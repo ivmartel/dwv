@@ -16,6 +16,9 @@ import {transferSyntaxKeywords} from '../dicom/dictionary.js';
 import {getDwvVersion} from '../dicom/dicomParser.js';
 import {getUID} from '../dicom/dicomWriter.js';
 import {MaskImage} from './maskImage.js';
+import {Geometry} from './geometry.js';
+import {Size} from './size.js';
+import {Spacing} from './spacing.js';
 import {ColourMap} from './luts.js';
 import {SegmentCollection} from './segmentCollection.js';
 import {
@@ -214,12 +217,22 @@ export class RtStructFactory {
   create(dataElements, refImage) {
     const rois = getRTStructFromElements(dataElements);
 
-    const geo = refImage.getGeometry();
-    const size = geo.getSize();
-    const width = size.get(0);
-    const height = size.get(1);
-    const nSlices = size.get(2);
+    // the mask is 3D: the slices of the reference image first time
+    //   point (or volume), without its time points, as for DICOM SEG
+    //   (see MaskFactory.create); a 4D mask would only have pixels on
+    //   its first time point
+    const refGeometry = refImage.getGeometry();
+    const refSize = refGeometry.getSize();
+    const width = refSize.get(0);
+    const height = refSize.get(1);
+    const nSlices = refSize.get(2);
     const sliceSize = width * height;
+    const geo = new Geometry(
+      refGeometry.getOrigins().slice(),
+      new Size([width, height, nSlices]),
+      new Spacing(refGeometry.getSpacing().getValues().slice(0, 3)),
+      refGeometry.getOrientation()
+    );
 
     const collection = new SegmentCollection(geo);
 
@@ -337,6 +350,9 @@ export class RtStructFactory {
     if (typeof refMeta.lengthUnit !== 'undefined') {
       meta.lengthUnit = refMeta.lengthUnit;
     }
+    if (typeof refMeta.lengthReference !== 'undefined') {
+      meta.lengthReference = refMeta.lengthReference;
+    }
     image.setMeta(meta);
 
     return image;
@@ -445,7 +461,11 @@ export class RtStructFactory {
     const sourceGeometry = sourceImage.getGeometry();
 
     /**
-     * Get the source image SOP reference of a mask slice.
+     * Get the source image SOP reference of a mask slice, with its
+     * frame number for a multi-frame source image (Image SOP Instance
+     * Reference Macro).
+     *
+     * Ref: {@link https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_10.3.html}.
      *
      * @param {number} k The mask slice index.
      * @returns {object} The SOP reference item.
@@ -455,23 +475,46 @@ export class RtStructFactory {
       const sourceIndex = sourceGeometry.worldToIndex(
         new Point([posPat.getX(), posPat.getY(), posPat.getZ()])
       );
-      return {
+      const item = {
         ReferencedSOPClassUID: sourceMeta.SOPClassUID,
         ReferencedSOPInstanceUID: sourceImage.getImageUid(sourceIndex)
       };
+      const frameNumber = sourceImage.getImageFrameNumber(sourceIndex);
+      if (typeof frameNumber !== 'undefined') {
+        item.ReferencedFrameNumber = frameNumber;
+      }
+      return item;
     };
 
     // referenced study, series and images: the contour image sequence
-    //   lists all the source images
+    //   lists all the source images, each SOP instance once with
+    //   the frame numbers of its slices for a multi-frame instance
+    //   (the loaded frames may not be all the frames of the instance)
     // https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_C.8.8.5.html
-    const contourImages = [];
+    /** @type {Map<string, number[]>} */
+    const instanceFrames = new Map();
     const sourceSize = sourceGeometry.getSize();
     for (let k = 0; k < sourceSize.get(2); ++k) {
-      contourImages.push({
+      const index = new Index([0, 0, k]);
+      const uid = sourceImage.getImageUid(index);
+      if (!instanceFrames.has(uid)) {
+        instanceFrames.set(uid, []);
+      }
+      const frameNumber = sourceImage.getImageFrameNumber(index);
+      if (typeof frameNumber !== 'undefined') {
+        instanceFrames.get(uid).push(frameNumber);
+      }
+    }
+    const contourImages = [];
+    for (const [uid, frames] of instanceFrames) {
+      const item = {
         ReferencedSOPClassUID: sourceMeta.SOPClassUID,
-        ReferencedSOPInstanceUID:
-          sourceImage.getImageUid(new Index([0, 0, k]))
-      });
+        ReferencedSOPInstanceUID: uid
+      };
+      if (frames.length !== 0) {
+        item.ReferencedFrameNumber = frames.sort((a, b) => a - b);
+      }
+      contourImages.push(item);
     }
     tags.ReferencedFrameOfReferenceSequence = {
       value: [{

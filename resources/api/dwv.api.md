@@ -1105,6 +1105,7 @@ export class NumberRange {
 export type NumberValue = {
     value: number;
     unit?: string;
+    reference?: string;
 };
 
 // @public (undocumented)
@@ -1675,6 +1676,7 @@ export class ViewController {
     getImageVariableRegionValues(regions: number[][][], index: Index): any[];
     getImageWorldSize(): Scalar2D;
     getIndexFromPosition(point: Point): Index;
+    getLengthReference(): string | undefined;
     getLengthUnit(): string;
     getModality(): string;
     getOffset3DFromPlaneOffset(offset2D: Scalar2D): Vector3D;

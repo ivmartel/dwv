@@ -5,6 +5,7 @@ Summary:
 
 - [App](#app)
 - [Controllers](#controllers)
+- [Events](#events)
 
 ## App
 
@@ -13,6 +14,17 @@ central event bus, but it does not do the work itself: [App::init]{@link App#ini
 creates and wires five controllers. Most of the `App` own methods are thin
 forwarding wrappers, deprecated since v0.37: the controllers, reachable via
 `app.getLoadController()`, `app.getDataController()`... are the recommended API.
+
+The `App` is a [facade](https://en.wikipedia.org/wiki/Facade_pattern): a
+deprecated method logs (at `DEBUG` level) the version it was deprecated in
+and its replacement, then forwards the call to its controller. New behaviour
+goes in the controllers, not in the `App`.
+
+The `App` is configured with plain option objects rather than many
+constructor arguments: {@link AppOptions} (passed to
+[App::init]{@link App#init}) holds the `dataViewConfigs` (`dataId` indexed
+lists of {@link ViewConfig}), the `tools` (tool name indexed
+{@link ToolConfig}), the `binders`, the `rootDocument` and other flags.
 
 ## Controllers
 
@@ -34,7 +46,7 @@ forwarding wrappers, deprecated since v0.37: the controllers, reachable via
   render time (one `View` per layer, even for a shared {@link Image}), builds
   the {@link ViewLayer}s and {@link DrawLayer}s, and keeps each stored
   {@link ViewConfig} in sync with user-driven window/level, opacity and
-  colour map changes. See [layout](/tutorials/layout-arch).
+  colour map changes. See [display](/tutorials/display-arch).
 - {@link ToolboxController}: holds the tool instances, tracks the selected
   tool and binds a layer group's pointer and keyboard events to the active
   tool. See [tools](/tutorials/tools-arch).
@@ -45,3 +57,35 @@ The {@link ViewController} (per view layer, wraps one {@link View} and a
 {@link AnnotationGroup} and routes edits through undoable commands) are
 created inside the {@link ViewLayer} and {@link DrawLayer} respectively, not
 by the `App` directly.
+
+## Events
+
+The classes that are part of the API extend the native
+[EventTarget](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget)
+and fire [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent)s
+(the [observer pattern](https://en.wikipedia.org/wiki/Observer_pattern)).
+Events bubble up a fixed hierarchy: each level listens to the events of its
+children with a private `#fireEvent` arrow function that re-dispatches them
+unchanged, sometimes adding detail (for ex the `loadid` or `dataid`):
+
+- view and draw layers -> {@link LayerGroup} -> {@link StageController}
+  -> `App` (the {@link Stage} only holds the layer groups and the
+  binders),
+- loaders -> {@link LoadController} -> `App`,
+- {@link DataController}, {@link UndoController} and the tools -> `App`.
+
+A client can therefore listen to most events on the `App` alone, or on the
+controller or layer group that fired them.
+
+The models also fire events their views subscribe to: an {@link Image}
+fires `imagecontentchange` and `imagegeometrychange` (see
+[rendering](/tutorials/display-arch#rendering)), an {@link AnnotationGroup}
+fires `annotationadd`, `annotationupdate` and `annotationremove` (see
+[annotations](/tutorials/annotations-arch#annotation-model)).
+
+Internal classes that have a single owner use callback properties instead,
+in the style of `XMLHttpRequest` (`onload`, `onprogress`...): the owner
+assigns its own function to them. This is the case of the loaders (see
+[load classes](/tutorials/io-arch#load-classes)), the `ThreadPool` and the
+pixel decoders (see
+[pixel decompression](/tutorials/io-arch#pixel-decompression)).

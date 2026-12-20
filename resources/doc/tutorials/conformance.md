@@ -6,6 +6,8 @@ Main reference: [DICOM/2024a](http://dicom.nema.org/medical/dicom/2024a/output/c
 
 All DICOM files should start with the DICOM prefix `DICM` (see [DICOM File Meta Information](http://dicom.nema.org/medical/dicom/2024a/output/chtml/part10/chapter_7.html#sect_7.1)). If not, it is not a valid DICOM. Since v0.26 ([#188](https://github.com/ivmartel/dwv/issues/188)), the parser will attempt to parse data without the prefix but there are no guaranty of results!
 
+The File Meta Information should start with its group length `(0002,0000)` (type 1). If it is missing, the parser reads the meta elements as long as their group is `0002`.
+
 ## Transfer syntax
 
 See the [definition](http://dicom.nema.org/medical/dicom/2024a/output/chtml/part05/chapter_10.html) and the UID [list](http://dicom.nema.org/medical/dicom/2024a/output/chtml/part06/chapter_A.html#table_A-1).

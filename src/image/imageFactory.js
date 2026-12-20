@@ -8,7 +8,7 @@ import {ColourMap} from './luts.js';
 import {safeGet, safeGetAll} from '../dicom/dataElement.js';
 import {
   getImage2DSize,
-  getPixelSpacing,
+  getLengthInfo,
   getTagPixelUnit,
   getPhotometricInterpretation,
   isMonochrome,
@@ -389,8 +389,6 @@ export class ImageFactory {
 
     // number of pixels
     const numberOfPixels = geometry.getSize().getTotalSize();
-    // needed for unit
-    const spacing2D = getPixelSpacing(dataElements);
 
     // SOP Instance UID
     const sopInstanceUid = safeGetLocal(TagKeys.SOPInstanceUID);
@@ -511,11 +509,11 @@ export class ImageFactory {
       }
     }
 
-    // length unit
-    if (typeof spacing2D === 'undefined') {
-      meta.lengthUnit = 'unit.pixel';
-    } else {
-      meta.lengthUnit = 'unit.mm';
+    // length unit and reference
+    const lengthInfo = getLengthInfo(dataElements);
+    meta.lengthUnit = lengthInfo.unit;
+    if (typeof lengthInfo.reference !== 'undefined') {
+      meta.lengthReference = lengthInfo.reference;
     }
 
     // window level presets

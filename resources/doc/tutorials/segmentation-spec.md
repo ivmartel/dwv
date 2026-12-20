@@ -43,7 +43,9 @@ with:
   [Segment Sequence](https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_C.8.20.4.html)
   (0062,0002),
 - its frames placed in the geometry of the referenced image from their image
-  position.
+  position. The segmentation is 3D: for an image with several time points
+  or volumes, the frames of different time points or volumes at the same
+  position are merged in one slice.
 
 The segments are shown with their recommended display colour, or else with
 their display value.
@@ -106,7 +108,10 @@ annotations, not segmentation voxels.
 
 The user can compute the connected components of a segmentation. Each
 component has its segment, voxel count, volume (in millilitres, or in voxels
-without spacing), centroid, diameters and slice range. An event announces
+without spacing), centroid, diameters and slice range. As for the draw tool
+[measure units](/tutorials/tools-spec#measure-units), the volume and
+diameters of a segmentation on a projection image with an uncorrected Imager
+Pixel Spacing are labelled as sizes at the detector plane. An event announces
 the new result. The user can also get the histogram of the referenced image
 intensities in a segment.
 
@@ -123,14 +128,18 @@ Segmentation file. The file:
 ### DICOM SEG
 
 A `BINARY` segmentation, with one frame per segment and slice with data.
-Overlapping voxels are kept.
+Overlapping voxels are kept. Each frame references the image of its slice,
+with its frame number for a multi-frame image. The referenced series lists
+each referenced image once.
 
 ### DICOM RTSTRUCT
 
 Each segment is an ROI of closed planar contours (one or more per slice) in
 patient coordinates. The contours go around the voxels, so loading the file
 gives back the same mask. An ROI with holes is written as `CLOSEDPLANAR_XOR`,
-otherwise as `CLOSED_PLANAR`.
+otherwise as `CLOSED_PLANAR`. Each contour references the image of its slice,
+with its frame number for a multi-frame image. The referenced series lists
+each referenced image once, with its frame numbers for a multi-frame image.
 
 ### DICOM Surface Segmentation
 

@@ -80,6 +80,9 @@ describe('math', () => {
         },
         getLengthUnit() {
           return 'unit.mm';
+        },
+        getLengthReference() {
+          return undefined;
         }
       };
       const theoQuant0 = {

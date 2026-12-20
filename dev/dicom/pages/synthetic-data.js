@@ -4,9 +4,13 @@ import {
 } from '../dicomGenerator.js';
 import {
   dataStructures,
+  getImageReferences,
   getStructureBuffers,
-  getStructureElementsList,
   getStructureNumberOfFiles,
+  getStructureRtssConfig,
+  getStructureSegConfig,
+  rtssReferenceStructures,
+  segReferenceStructures,
   singleSliceStructure
 } from '../dataStructures.js';
 
@@ -217,51 +221,6 @@ function getImageBuffers(config, structure) {
 }
 
 /**
- * Get the image references of an image configuration for a given
- * structure: one per file or per frame, in file then frame order.
- *
- * @param {object} config The image configuration.
- * @param {object} structure The data structure, see
- *   {@link dataStructures}.
- * @returns {object[]} The list of references as
- *   {sopClassUid, sopInstanceUid, frameNumber, position}, with
- *   a 1-based frame number for multi-frame data.
- */
-function getImageReferences(config, structure) {
-  const elementsList = getStructureElementsList(
-    config, config.tags.TransferSyntaxUID, structure);
-  const res = [];
-  for (const elements of elementsList) {
-    const sopClassUid = elements['00080016'].value[0];
-    const sopInstanceUid = elements['00080018'].value[0];
-    // PerFrameFunctionalGroupsSequence
-    const perFrame = elements['52009230'];
-    if (typeof perFrame !== 'undefined') {
-      for (let i = 0; i < perFrame.value.length; ++i) {
-        // PlanePositionSequence: ImagePositionPatient
-        const position = perFrame.value[i]['00209113']
-          .value[0]['00200032'].value;
-        res.push({sopClassUid, sopInstanceUid, frameNumber: i + 1, position});
-      }
-    } else {
-      // ImagePositionPatient
-      const position = elements['00200032'].value;
-      // NumberOfFrames: frames without position share the file one
-      const numberOfFrames = elements['00280008'];
-      if (typeof numberOfFrames !== 'undefined') {
-        const count = parseInt(numberOfFrames.value[0], 10);
-        for (let i = 0; i < count; ++i) {
-          res.push({sopClassUid, sopInstanceUid, frameNumber: i + 1, position});
-        }
-      } else {
-        res.push({sopClassUid, sopInstanceUid, position});
-      }
-    }
-  }
-  return res;
-}
-
-/**
  * Get the SR content items with a graphic (SCOORD or SCOORD3D),
  * grouped by their closest CONTAINER parent (for ex a measurement
  * group): the graphics of a group describe the same annotation.
@@ -414,14 +373,27 @@ function getConfigsHtmlList(configs) {
     const refConfig = getReferencedConfig(config, configs);
     appendStructureLinks(li, config, singleSliceStructure,
       getImageBuffers(refConfig, singleSliceStructure));
-    if (config.tags.Modality === 'SR' && typeof refConfig !== 'undefined') {
-      for (let i = 0; i < srReferenceStructures.length; ++i) {
-        const structure = srReferenceStructures[i];
+    // derived data referencing other structures of their image
+    let refStructures = [];
+    let getStructureConfig;
+    if (config.tags.Modality === 'SR') {
+      refStructures = srReferenceStructures;
+      getStructureConfig = getStructureSrConfig;
+    } else if (config.tags.Modality === 'SEG') {
+      refStructures = segReferenceStructures;
+      getStructureConfig = getStructureSegConfig;
+    } else if (config.tags.Modality === 'RTSTRUCT') {
+      refStructures = rtssReferenceStructures;
+      getStructureConfig = getStructureRtssConfig;
+    }
+    if (typeof refConfig !== 'undefined') {
+      for (let i = 0; i < refStructures.length; ++i) {
+        const structure = refStructures[i];
         li.appendChild(document.createTextNode(', '));
         try {
-          const srConfig =
-            getStructureSrConfig(config, refConfig, structure, i);
-          appendStructureLinks(li, srConfig,
+          const structureConfig =
+            getStructureConfig(config, refConfig, structure, i);
+          appendStructureLinks(li, structureConfig,
             {short: structure.short, genOptions: {}},
             getImageBuffers(refConfig, structure));
         } catch (error) {
