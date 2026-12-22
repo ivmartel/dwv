@@ -53,7 +53,7 @@
     "jsdom": "^31.0.1",
     "linkinator": "^8.1.0",
     "typescript": "5.6.3",
-    "vite": "^8.4.1",
+    "vite": "^8.4.4",
     "vitest": "^5.1.2",
     "webpack": "^5.113.0",
     "webpack-cli": "^7.3.1",
