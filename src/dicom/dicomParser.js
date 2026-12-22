@@ -671,6 +671,7 @@ const TagKeys = {
   SpecificCharacterSet: '00080005',
   Rows: '00280010',
   Columns: '00280011',
+  SamplesPerPixel: '00280002',
   NumberOfFrames: '00280008',
   BitsAllocated: '00280100',
   PixelRepresentation: '00280103',
@@ -1138,10 +1139,17 @@ export class DicomParser {
           data.push(reader.readBinaryArray(
             offset, vl, pixelTags.imageBufferSize));
         } else if (bitsAllocated === 8) {
+          // an odd number of values ends with a padding byte
+          const expectedSize =
+            pixelTags.imageBufferSize * pixelTags.samplesPerPixel;
+          let size = vl;
+          if (vl === expectedSize + 1) {
+            size = expectedSize;
+          }
           if (pixelRepresentation === 0) {
-            data.push(reader.readUint8Array(offset, vl));
+            data.push(reader.readUint8Array(offset, size));
           } else {
-            data.push(reader.readInt8Array(offset, vl));
+            data.push(reader.readInt8Array(offset, size));
           }
         } else if (bitsAllocated === 16) {
           if (pixelRepresentation === 0) {
@@ -1495,10 +1503,22 @@ export class DicomParser {
         numberOfFrames = parseInt(dataElement.value[0], 10);
       }
 
+      // SamplesPerPixel
+      let samplesPerPixel = 1;
+      dataElement = this.#dataElements[TagKeys.SamplesPerPixel];
+      if (typeof dataElement !== 'undefined') {
+        dataElement.value = this.#interpretElement(dataElement, dataReader);
+        samplesPerPixel = parseInt(dataElement.value[0], 10);
+        if (isNaN(samplesPerPixel)) {
+          samplesPerPixel = 1;
+        }
+      }
+
       pixelTags = {
         pixelRepresentation,
         bitsAllocated,
         numberOfFrames,
+        samplesPerPixel,
         imageBufferSize: undefined
       };
 
