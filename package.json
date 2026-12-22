@@ -44,7 +44,7 @@
     "benchmark": "^2.1.4",
     "clean-jsdoc-theme": "^5.4.0",
     "diff": "^9.0.0",
-    "diff2html": "^3.5.0",
+    "diff2html": "^3.8.16",
     "eslint": "^10.17.0",
     "eslint-plugin-jsdoc": "^65.8.0",
     "globals": "^17.15.0",
