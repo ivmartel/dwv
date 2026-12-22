@@ -1043,7 +1043,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@microsoft/api-extractor@npm:^7.59.1":
+"@microsoft/api-extractor@npm:^7.60.1":
   version: 7.60.1
   resolution: "@microsoft/api-extractor@npm:7.60.1"
   dependencies:
@@ -1698,7 +1698,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@stylistic/eslint-plugin@npm:^6.0.1":
+"@stylistic/eslint-plugin@npm:^6.1.0":
   version: 6.1.0
   resolution: "@stylistic/eslint-plugin@npm:6.1.0"
   dependencies:
@@ -3010,7 +3010,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"clean-jsdoc-theme@npm:^5.2.0":
+"clean-jsdoc-theme@npm:^5.4.0":
   version: 5.4.0
   resolution: "clean-jsdoc-theme@npm:5.4.0"
   dependencies:
@@ -3344,7 +3344,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"diff2html@npm:^3.4.56":
+"diff2html@npm:^3.5.0":
   version: 3.5.0
   resolution: "diff2html@npm:3.5.0"
   dependencies:
@@ -3492,31 +3492,31 @@ __metadata:
   resolution: "dwv@workspace:."
   dependencies:
     "@eslint/js": "npm:^10.0.1"
-    "@microsoft/api-extractor": "npm:^7.59.1"
+    "@microsoft/api-extractor": "npm:^7.60.1"
     "@napi-rs/canvas": "npm:^1.2.1"
-    "@stylistic/eslint-plugin": "npm:^6.0.1"
+    "@stylistic/eslint-plugin": "npm:^6.1.0"
     "@vitest/coverage-v8": "npm:^5.1.2"
     benchmark: "npm:^2.1.4"
-    clean-jsdoc-theme: "npm:^5.2.0"
+    clean-jsdoc-theme: "npm:^5.4.0"
     dcmstdtojs: "npm:0.2.0"
     diff: "npm:^9.0.0"
-    diff2html: "npm:^3.4.56"
-    eslint: "npm:^10.10.0"
-    eslint-plugin-jsdoc: "npm:^65.0.2"
-    globals: "npm:^17.12.0"
+    diff2html: "npm:^3.5.0"
+    eslint: "npm:^10.16.0"
+    eslint-plugin-jsdoc: "npm:^65.8.0"
+    globals: "npm:^17.15.0"
     html-webpack-plugin: "npm:^5.6.8"
     jsdoc: "npm:^4.0.5"
     jsdom: "npm:^31.0.1"
-    jszip: "npm:^3.10.1"
+    jszip: "npm:^3.10.2"
     konva: "npm:~10.14.0"
     linkinator: "npm:^8.1.0"
     magic-wand-tool: "npm:~1.1.7"
     typescript: "npm:5.6.3"
-    vite: "npm:^8.3.0"
+    vite: "npm:^8.4.1"
     vitest: "npm:^5.1.2"
-    webpack: "npm:^5.110.3"
-    webpack-cli: "npm:^7.2.3"
-    webpack-dev-server: "npm:^6.0.0"
+    webpack: "npm:^5.113.0"
+    webpack-cli: "npm:^7.3.1"
+    webpack-dev-server: "npm:^6.1.0"
     webpack-merge: "npm:^6.0.1"
   languageName: unknown
   linkType: soft
@@ -3806,7 +3806,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eslint-plugin-jsdoc@npm:^65.0.2":
+"eslint-plugin-jsdoc@npm:^65.8.0":
   version: 65.8.0
   resolution: "eslint-plugin-jsdoc@npm:65.8.0"
   dependencies:
@@ -3862,7 +3862,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eslint@npm:^10.10.0":
+"eslint@npm:^10.16.0":
   version: 10.16.0
   resolution: "eslint@npm:10.16.0"
   dependencies:
@@ -4365,7 +4365,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"globals@npm:^17.12.0":
+"globals@npm:^17.15.0":
   version: 17.15.0
   resolution: "globals@npm:17.15.0"
   checksum: 10c0/c1999d652518ee87f669ca409cfa136be56eba954a5a88be76c4612bd6aa482746c50a67389904da05e20ca00fe432233989c91fb7724fff3ac26ba4e06eb20e
@@ -5254,7 +5254,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"jszip@npm:^3.10.1":
+"jszip@npm:^3.10.2":
   version: 3.10.2
   resolution: "jszip@npm:3.10.2"
   dependencies:
@@ -8698,7 +8698,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"vite@npm:^8.3.0":
+"vite@npm:^8.4.1":
   version: 8.4.1
   resolution: "vite@npm:8.4.1"
   dependencies:
@@ -8851,7 +8851,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"webpack-cli@npm:^7.2.3":
+"webpack-cli@npm:^7.3.1":
   version: 7.3.1
   resolution: "webpack-cli@npm:7.3.1"
   dependencies:
@@ -8909,7 +8909,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"webpack-dev-server@npm:^6.0.0":
+"webpack-dev-server@npm:^6.1.0":
   version: 6.1.0
   resolution: "webpack-dev-server@npm:6.1.0"
   dependencies:
@@ -8968,7 +8968,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"webpack@npm:^5.110.3":
+"webpack@npm:^5.113.0":
   version: 5.113.0
   resolution: "webpack@npm:5.113.0"
   dependencies:
