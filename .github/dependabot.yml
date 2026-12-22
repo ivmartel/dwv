@@ -2,6 +2,10 @@ version: 2
 updates:
   # Maintain dependencies for npm
   - package-ecosystem: "npm"
+    # always raise the package.json range to the new version
+    # (the default for a library, 'widen', only updates the lockfile
+    # when the new version already matches the range)
+    versioning-strategy: increase
     directory: "/"
     schedule:
       interval: "weekly"
