@@ -374,28 +374,6 @@ export function getDicomCIELabValue(colour) {
 }
 
 /**
- * Get the Segment Algorithm Name (0062,0009) of a segment object.
- *
- * Ref: {@link https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_C.8.20.2.html}.
- *
- * @param {MaskSegment} segment The segment object.
- * @returns {string|undefined} The algorithm name, undefined if not set.
- * @throws {Error} If the algorithm type is not MANUAL and the name
- *   is not set (type 1C).
- */
-export function getDicomSegmentAlgorithmName(segment) {
-  const algoType = segment.algorithmType ?? 'MANUAL';
-  const hasName = typeof segment.algorithmName !== 'undefined' &&
-    segment.algorithmName !== '';
-  if (algoType !== 'MANUAL' && !hasName) {
-    throw new Error(
-      `Segment ${segment.number}: missing algorithm name ` +
-      `for algorithm type ${algoType}`);
-  }
-  return hasName ? segment.algorithmName : undefined;
-}
-
-/**
  * Get the Segment Sequence item of a DICOM Segmentation (SEG) from a
  *   segment object.
  *
@@ -409,9 +387,15 @@ export function getDicomSegmentItem(segment) {
   const segmentItem = getDicomSegmentDescriptionItem(segment);
   // SegmentAlgorithmName (type1C): required if the algorithm type
   //   is not MANUAL
-  const algoName = getDicomSegmentAlgorithmName(segment);
   if (segmentItem.SegmentAlgorithmType !== 'MANUAL') {
-    segmentItem.SegmentAlgorithmName = algoName;
+    if (typeof segment.algorithmName === 'undefined' ||
+      segment.algorithmName === '') {
+      logger.warn(
+        `Segment ${segment.number}: missing algorithm name for algorithm ` +
+        `type ${segmentItem.SegmentAlgorithmType}`);
+    } else {
+      segmentItem.SegmentAlgorithmName = segment.algorithmName;
+    }
   }
   // RecommendedDisplay value
   if (segment.displayRGBValue) {

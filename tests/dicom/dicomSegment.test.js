@@ -1,4 +1,4 @@
-import {describe, test, assert} from 'vitest';
+import {describe, test, assert, expect, vi} from 'vitest';
 import {
   MaskSegment,
   isEqualSegment,
@@ -10,6 +10,7 @@ import {
 } from '../../src/dicom/simpleTagValues.js';
 import {DicomCode, isEqualCode} from '../../src/dicom/dicomCode.js';
 import {cielabToSrgb, uintLabToLab} from '../../src/utils/colour.js';
+import {logger} from '../../src/utils/logger.js';
 
 /**
  * @import {DataElement} from '../../src/dicom/dataElement.js';
@@ -205,23 +206,30 @@ describe('dicom', () => {
       getDicomSegmentItem(manual).SegmentAlgorithmName, undefined,
       'no name for manual');
 
-    // automatic and semiautomatic: name required
+    // automatic and semiautomatic: name required,
+    //   warning without one
+    const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {});
     for (const type of ['AUTOMATIC', 'SEMIAUTOMATIC']) {
       const segment = new MaskSegment(2, 'auto', type);
-      assert.throws(
-        () => getDicomSegmentItem(segment),
-        `Segment 2: missing algorithm name for algorithm type ${type}`
-      );
-      segment.algorithmName = '';
-      assert.throws(
-        () => getDicomSegmentItem(segment),
-        `Segment 2: missing algorithm name for algorithm type ${type}`
-      );
+      for (const name of [undefined, '']) {
+        segment.algorithmName = name;
+        warnSpy.mockClear();
+        const item = getDicomSegmentItem(segment);
+        assert.equal(item.SegmentAlgorithmType, type,
+          `type for ${type} without name`);
+        assert.equal(item.SegmentAlgorithmName, undefined,
+          `no name for ${type} without name`);
+        expect(warnSpy).toHaveBeenCalledExactlyOnceWith(
+          `Segment 2: missing algorithm name for algorithm type ${type}`);
+      }
       segment.algorithmName = 'algo';
-      assert.equal(
-        getDicomSegmentItem(segment).SegmentAlgorithmName, 'algo',
-        `name for ${type}`);
+      warnSpy.mockClear();
+      const item = getDicomSegmentItem(segment);
+      assert.equal(item.SegmentAlgorithmType, type, `type for ${type}`);
+      assert.equal(item.SegmentAlgorithmName, 'algo', `name for ${type}`);
+      expect(warnSpy).not.toHaveBeenCalled();
     }
+    warnSpy.mockRestore();
   });
 
 });

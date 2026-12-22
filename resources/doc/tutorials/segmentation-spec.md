@@ -130,7 +130,9 @@ Segmentation file. The file:
 A `BINARY` segmentation, with one frame per segment and slice with data.
 Overlapping voxels are kept. Each frame references the image of its slice,
 with its frame number for a multi-frame image. The referenced series lists
-each referenced image once.
+each referenced image once. A segment with a non `MANUAL` algorithm type
+but no algorithm name (required by the standard) is written without it,
+with a warning.
 
 ### DICOM RTSTRUCT
 
