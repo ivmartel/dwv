@@ -1093,4 +1093,150 @@ describe('dicom', () => {
     }
   });
 
+  test('Write-read ambiguous VRs', () => {
+    const syntaxes = [
+      transferSyntaxKeywords.ExplicitVRLittleEndian,
+      transferSyntaxKeywords.ImplicitVRLittleEndian,
+      transferSyntaxKeywords.ExplicitVRBigEndian
+    ];
+    const addElement = function (elements, key, vr, value) {
+      const element = new DataElement(vr);
+      element.tag = getTagFromKey(key);
+      element.value = value;
+      elements[key] = element;
+    };
+    for (const syntax of syntaxes) {
+      for (const bitsAllocated of [8, 16]) {
+        const parser = new DicomParser();
+        parser.parse(b64urlToArrayBuffer(dwvTestAnonymise));
+        const elements = parser.getDicomElements();
+        elements['00020010'].value = [syntax];
+        if (bitsAllocated === 8) {
+          const pixels = elements['7FE00010'];
+          pixels.vr = 'OB';
+          pixels.value = [new Uint8Array(pixels.value[0].length)];
+          elements['00280100'].value = [8];
+          elements['00280101'].value = [8];
+          elements['00280102'].value = [7];
+        }
+        const patientName = elements['00100010'].value[0];
+        // SmallestImagePixelValue (xs in the dictionary)
+        addElement(elements, '00280106', 'US', [7]);
+        // LUTData (xx in the dictionary)
+        addElement(elements, '00283006', 'US', [1, 2, 3, 4]);
+        // OverlayData (ox in the dictionary)
+        const overlay = bitsAllocated === 8
+          ? new Uint8Array([5, 6, 7, 8])
+          : new Uint16Array([5, 6, 7, 8]);
+        addElement(elements, '60003000',
+          bitsAllocated === 8 ? 'OB' : 'OW', overlay);
+
+        // write twice: once read, an implicit file has dictionary VRs
+        let tags = elements;
+        for (let i = 0; i < 2; ++i) {
+          const newParser = new DicomParser();
+          newParser.parse(new DicomWriter().getBuffer(tags));
+          tags = newParser.getDicomElements();
+        }
+
+        const msg = `(${syntax}, ${bitsAllocated} bits)`;
+        assert.deepEqual(Array.from(tags['00280106'].value), [7],
+          `SmallestImagePixelValue ${msg}`);
+        assert.deepEqual(Array.from(tags['00283006'].value), [1, 2, 3, 4],
+          `LUTData ${msg}`);
+        assert.deepEqual(Array.from(tags['60003000'].value), [5, 6, 7, 8],
+          `OverlayData ${msg}`);
+        assert.equal(tags['00100010'].value[0], patientName,
+          `PatientName ${msg}`);
+      }
+    }
+  });
+
+
+  test('Write-read ambiguous VRs from an implicit file', () => {
+    const syntaxes = [
+      transferSyntaxKeywords.ExplicitVRLittleEndian,
+      transferSyntaxKeywords.ImplicitVRLittleEndian,
+      transferSyntaxKeywords.ExplicitVRBigEndian
+    ];
+    const getElement = function (vr, value) {
+      const element = new DataElement(vr);
+      element.value = value;
+      return element;
+    };
+    for (const bitsAllocated of [8, 16]) {
+      const parser = new DicomParser();
+      parser.parse(b64urlToArrayBuffer(dwvTestAnonymise));
+      const elements = parser.getDicomElements();
+      elements['00020010'].value =
+        [transferSyntaxKeywords.ImplicitVRLittleEndian];
+      if (bitsAllocated === 8) {
+        const pixels = elements['7FE00010'];
+        pixels.vr = 'OB';
+        pixels.value = [new Uint8Array(pixels.value[0].length)];
+        elements['00280100'].value = [8];
+        elements['00280101'].value = [8];
+        elements['00280102'].value = [7];
+      }
+      // SmallestImagePixelValue, LUTData and OverlayData
+      elements['00280106'] = getElement('xs', [7]);
+      elements['00283006'] = getElement('xx', [1, 2, 3, 4]);
+      elements['60003000'] = getElement('ox', [5, 6, 7, 8]);
+      // CurveData: odd number of values
+      elements['50003000'] = getElement('ox', [1, 2, 3]);
+      // ChannelMinimumValue: typed array of the other size
+      elements['54000110'] = getElement('ox', bitsAllocated === 8
+        ? new Uint16Array([1, 2]) : new Uint8Array([1, 2, 3, 4]));
+      // WaveformData in a WaveformSequence
+      const waveformItem = {};
+      waveformItem['54001010'] = getElement('ox', [9, 10, 11, 12]);
+      elements['54000100'] = getElement('SQ', [waveformItem]);
+      const implicitBuffer = new DicomWriter().getBuffer(elements);
+
+      for (const syntax of syntaxes) {
+        // once read, an implicit file has dictionary VRs
+        const implicitParser = new DicomParser();
+        implicitParser.parse(implicitBuffer);
+        const implicitTags = implicitParser.getDicomElements();
+        implicitTags['00020010'].value = [syntax];
+        const newParser = new DicomParser();
+        newParser.parse(new DicomWriter().getBuffer(implicitTags));
+        const tags = newParser.getDicomElements();
+
+        const msg = `(${syntax}, ${bitsAllocated} bits)`;
+        const keys = [
+          '00280106',
+          '00283006',
+          '60003000',
+          '50003000',
+          '54000110',
+          '7FE00010'
+        ];
+        if (syntax !== transferSyntaxKeywords.ImplicitVRLittleEndian) {
+          for (const key of keys) {
+            assert.notInclude(['xs', 'xx', 'ox'], tags[key].vr,
+              `${key} VR ${msg}`);
+          }
+        }
+        assert.deepEqual(Array.from(tags['00280106'].value), [7],
+          `SmallestImagePixelValue ${msg}`);
+        assert.deepEqual(Array.from(tags['00283006'].value), [1, 2, 3, 4],
+          `LUTData ${msg}`);
+        assert.deepEqual(Array.from(tags['60003000'].value), [5, 6, 7, 8],
+          `OverlayData ${msg}`);
+        assert.deepEqual(Array.from(tags['50003000'].value),
+          bitsAllocated === 8 ? [1, 2, 3, 0] : [1, 2, 3],
+          `CurveData ${msg}`);
+        assert.deepEqual(Array.from(tags['54000110'].value),
+          bitsAllocated === 8 ? [1, 0, 2, 0] : [513, 1027],
+          `ChannelMinimumValue ${msg}`);
+        assert.deepEqual(
+          Array.from(tags['54000100'].value[0]['54001010'].value),
+          [9, 10, 11, 12], `WaveformData ${msg}`);
+        assert.equal(tags['7FE00010'].value[0].length,
+          elements['7FE00010'].value[0].length, `PixelData ${msg}`);
+      }
+    }
+  });
+
 });
