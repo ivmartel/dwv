@@ -1,6 +1,6 @@
 {
   "name": "dwv",
-  "version": "0.38.0-rc.1",
+  "version": "0.38.0",
   "description": "DICOM Web Viewer.",
   "keywords": [
     "DICOM",
