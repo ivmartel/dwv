@@ -45,7 +45,7 @@
     "clean-jsdoc-theme": "^5.4.0",
     "diff": "^9.0.0",
     "diff2html": "^3.5.0",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "eslint-plugin-jsdoc": "^65.8.0",
     "globals": "^17.15.0",
     "html-webpack-plugin": "^5.6.8",
