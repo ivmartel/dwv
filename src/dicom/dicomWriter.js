@@ -390,6 +390,32 @@ function uint8ArrayPush(arr, value) {
 }
 
 /**
+ * Get a VR to write in explicit VR for a dictionary pseudo VR
+ * (xs, xx or ox), matching how the value is written.
+ *
+ * @param {string} vr The element VR.
+ * @param {Array|ArrayBufferView} value The element value.
+ * @param {number} [bitsAllocated] The bits allocated.
+ * @returns {string} The VR to write.
+ */
+function getExplicitVr(vr, value, bitsAllocated) {
+  if (vr === 'xs') {
+    const isSigned = value instanceof Int16Array ||
+      (Array.isArray(value) && value.some((item) => item < 0));
+    return isSigned ? 'SS' : 'US';
+  } else if (vr === 'xx') {
+    return 'OW';
+  } else if (vr === 'ox') {
+    let is8bits = bitsAllocated === 8;
+    if (ArrayBuffer.isView(value)) {
+      is8bits = value instanceof Uint8Array || value instanceof Int8Array;
+    }
+    return is8bits ? 'OB' : 'OW';
+  }
+  return vr;
+}
+
+/**
  * Pad an input OB value.
  *
  * @param {Array|Uint8Array} value The input value.
@@ -857,6 +883,14 @@ export class DicomWriter {
       if (item.length === 0) {
         continue;
       }
+      // possible local bitsAllocated (as in #setElementValue)
+      let itemBitsAllocated = bitsAllocated;
+      const bitsElement = item.find((subItem) =>
+        subItem.tag.getKey() === TagKeys.BitsAllocated);
+      if (typeof bitsElement !== 'undefined' &&
+        typeof bitsElement.value !== 'undefined') {
+        itemBitsAllocated = bitsElement.value[0];
+      }
       // item element (create new to not modify original)
       let undefinedLength = false;
       const itemTag = item.find((subItem) => isItemTagWithNoVR(subItem));
@@ -875,7 +909,7 @@ export class DicomWriter {
         if (!isItemTagWithNoVR(subItem) &&
           !isItemDelimitationItemTag(subItem.tag)) {
           byteOffset = this.#writeDataElement(
-            writer, subItem, byteOffset, isImplicit, bitsAllocated);
+            writer, subItem, byteOffset, isImplicit, itemBitsAllocated);
         }
       }
       // item delimitation
@@ -973,7 +1007,7 @@ export class DicomWriter {
         }
       } else if (element.vr === 'SQ') {
         byteOffset = this.#writeDataElementItems(
-          writer, byteOffset, value, isImplicit);
+          writer, byteOffset, value, isImplicit, bitsAllocated);
       } else if (element.vr === 'AT') {
         for (const valueItem of value) {
           const hexString = String(valueItem);
@@ -1150,9 +1184,11 @@ export class DicomWriter {
       byteOffset = this.#writePixelDataElementValue(
         writer, element, byteOffset, value, isImplicit, bitsAllocated);
     } else {
+      // plain array ox values are written according to bitsAllocated
+      const isOxArray = element.vr === 'ox' && !ArrayBuffer.isView(value);
       byteOffset = this.#writeDataElementValue(
         writer, element, byteOffset, value, isImplicit,
-        element.vr === 'ox' ? bitsAllocated : undefined);
+        isOxArray || element.vr === 'SQ' ? bitsAllocated : undefined);
     }
 
     // sequence delimitation item for sequence with undefined length
@@ -1474,6 +1510,10 @@ export class DicomWriter {
         }
       }
     } else {
+      // dictionary pseudo VRs are not valid in explicit VR
+      if (!isImplicit) {
+        element.vr = getExplicitVr(element.vr, value, bitsAllocated);
+      }
       // pad if necessary
       if (isVrToPad(element.vr)) {
         const padStr = getVrPad(element.vr);
@@ -1507,12 +1547,19 @@ export class DicomWriter {
         size = 4 * value.length;
       } else if (element.vr === 'xs' || element.vr === 'xx') {
         size = value.length * Uint16Array.BYTES_PER_ELEMENT;
-      } else if (element.vr === 'ox' && Array.isArray(value) &&
-        !isAnyPixelDataTag(element.tag)) {
+      } else if (element.vr === 'ox' && !isAnyPixelDataTag(element.tag)) {
         // as written by #writeDataElementValue
-        size = value.length;
-        if (bitsAllocated !== 8) {
-          size *= Uint16Array.BYTES_PER_ELEMENT;
+        if (ArrayBuffer.isView(value)) {
+          size = value.byteLength;
+        } else if (bitsAllocated === 8) {
+          size = value.length;
+        } else {
+          size = value.length * Uint16Array.BYTES_PER_ELEMENT;
+        }
+        // even length
+        if (!isEven(size)) {
+          value = padOBValue(value);
+          ++size;
         }
       } else if (isTypedArrayVr(element.vr) || element.vr === 'ox') {
         if (isAnyPixelDataTag(element.tag) &&
