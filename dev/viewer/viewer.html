@@ -132,6 +132,21 @@ fieldset ul {
   /* allow child centering */
   position: relative;
 }
+/* slab line: one group of controls per plane */
+.slab-plane {
+  display: inline-block;
+  padding: 2px 4px;
+  margin-right: 4px;
+  border: 1px solid #bbb;
+  border-radius: 3px;
+}
+.slab-plane input[type="number"] {
+  width: 4em;
+}
+.slab-plane button.selected {
+  background-color: #dde;
+  border: 1px solid #4a5bb9;
+}
 .layer {
   /* needed for overlay */
   position: absolute;
@@ -501,6 +516,46 @@ hr.vertical {
       <button id="rotate-z">Z+</button>
       <button id="rotate-match">Match</button>
       <button id="rotate-reset">Reset</button>
+    </div>
+    <div id="slab-line" class="line">
+      <span>Slab:</span>
+      <span id="slab-plane-axial" class="slab-plane">
+        <label for="slab-thickness-axial">Axial</label>
+        <button id="slab-mode-axial-mip" disabled>MIP</button>
+        <button id="slab-mode-axial-minip" disabled>MinIP</button>
+        <button id="slab-mode-axial-mean" disabled>Mean</button>
+        <input type="number" id="slab-thickness-axial" min="0" step="0.5"
+          value="0" disabled> mm
+        <select id="slab-preset-axial" aria-label="Axial slab preset"
+          disabled></select>
+      </span>
+      <span id="slab-plane-coronal" class="slab-plane">
+        <label for="slab-thickness-coronal">Coronal</label>
+        <button id="slab-mode-coronal-mip" disabled>MIP</button>
+        <button id="slab-mode-coronal-minip" disabled>MinIP</button>
+        <button id="slab-mode-coronal-mean" disabled>Mean</button>
+        <input type="number" id="slab-thickness-coronal" min="0" step="0.5"
+          value="0" disabled> mm
+        <select id="slab-preset-coronal" aria-label="Coronal slab preset"
+          disabled></select>
+      </span>
+      <span id="slab-plane-sagittal" class="slab-plane">
+        <label for="slab-thickness-sagittal">Sagittal</label>
+        <button id="slab-mode-sagittal-mip" disabled>MIP</button>
+        <button id="slab-mode-sagittal-minip" disabled>MinIP</button>
+        <button id="slab-mode-sagittal-mean" disabled>Mean</button>
+        <input type="number" id="slab-thickness-sagittal" min="0" step="0.5"
+          value="0" disabled> mm
+        <select id="slab-preset-sagittal" aria-label="Sagittal slab preset"
+          disabled></select>
+      </span>
+      <button id="slab-reset-all" disabled>Reset all slabs</button>
+    </div>
+    <div id="crosshair-line" class="line">
+      <input type="checkbox" id="crosshair-show" disabled>
+      <label for="crosshair-show">Crosshair</label>
+      <input type="checkbox" id="crosshair-interactive" disabled>
+      <label for="crosshair-interactive">Interactive</label>
     </div>
     <div class="line" id="tests">Tests:</div>
   </fieldset>

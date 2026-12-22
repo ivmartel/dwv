@@ -7,7 +7,7 @@ import {Size} from '../image/size.js';
 import {Spacing} from '../image/spacing.js';
 import {Image} from '../image/image.js';
 import {MaskImage} from '../image/maskImage.js';
-import {Geometry} from '../image/geometry.js';
+import {Geometry, SPATIAL_DIMS} from '../image/geometry.js';
 import {PlaneHelper} from '../image/planeHelper.js';
 import {
   getSliceIterator,
@@ -16,6 +16,15 @@ import {
   getVariableRegionSliceIterator
 } from '../image/iterator.js';
 import {PositionHelper} from '../image/positionHelper.js';
+import {
+  SlabProjectionModes,
+  getMinimumSlabThickness,
+  getProjectedValueAtIndex,
+  getSlabSampler,
+  getSlabSourceSlice,
+  projectSlabValue
+} from '../image/slab.js';
+import {checkMprSuitability} from '../image/mprSuitability.js';
 
 /**
  * @import {View} from '../image/view.js';
@@ -26,6 +35,12 @@ import {PositionHelper} from '../image/positionHelper.js';
  * @import {Matrix33} from '../math/matrix.js';
  * @import {ViewLayer} from '../gui/viewLayer.js';
  * @import {MaskSegmentViewHelper} from '../image/maskSegmentViewHelper.js';
+ * @import {
+ *   SlabProjectionMode,
+ *   SlabRange,
+ *   MprSuitabilityResult
+ * } from '../image/types.js';
+ * @import {VolumeValue} from '../dicom/types.js';
  */
 
 /**
@@ -55,6 +70,15 @@ export class ViewController {
   #playerID;
 
   /**
+   * The view's initial slab projection mode and thickness (the ones
+   * it had when this controller was created, ie after the view config
+   * was applied), restored by {@link ViewController#resetSlab}.
+   *
+   * @type {{mode: SlabProjectionMode, thickness: number}}
+   */
+  #initialSlab;
+
+  /**
    * @param {View} view The associated view.
    */
   constructor(view) {
@@ -64,6 +88,12 @@ export class ViewController {
     }
 
     this.#view = view;
+
+    // keep the initial slab for reset
+    this.#initialSlab = {
+      mode: view.getSlabProjectionMode(),
+      thickness: view.getSlabThickness()
+    };
 
     // setup the plane helper
     this.#planeHelper = new PlaneHelper(
@@ -126,6 +156,16 @@ export class ViewController {
     this.setCurrentPosition(this.getPositionFromPlanePoint(
       new Point2D(0, 0)
     ));
+  }
+
+  /**
+   * Reset the slab projection mode and thickness to their initial
+   * values: the ones the view had when it was created (a plain slice
+   * unless the view config set a slab).
+   */
+  resetSlab() {
+    this.setSlabThickness(this.#initialSlab.thickness);
+    this.setSlabProjectionMode(this.#initialSlab.mode);
   }
 
   /**
@@ -397,6 +437,16 @@ export class ViewController {
   }
 
   /**
+   * Get the view orientation.
+   *
+   * @returns {Matrix33|undefined} The orientation matrix, undefined for
+   *   the data aquisition orientation.
+   */
+  getOrientation() {
+    return this.#view.getOrientation();
+  }
+
+  /**
    * Get a list of points that define the plane at input position,
    *   given this classes orientation.
    *
@@ -658,6 +708,267 @@ export class ViewController {
   }
 
   /**
+   * Check if this view's image can be slab projected (MIP, MinIP or
+   * Mean). Only monochrome, non mask images are supported.
+   *
+   * @returns {{canProject: boolean, reason: string|undefined}} The result.
+   */
+  canProjectSlab() {
+    if (this.#view.canSlabProject()) {
+      return {canProject: true, reason: undefined};
+    }
+    const reason = this.isMask()
+      ? 'mask images do not support slab projection'
+      : 'slab projection is only supported for monochrome images';
+    return {canProject: false, reason};
+  }
+
+  /**
+   * Get the current slab projection mode.
+   *
+   * @returns {SlabProjectionMode} The mode.
+   */
+  getSlabProjectionMode() {
+    return this.#view.getSlabProjectionMode();
+  }
+
+  /**
+   * Set the slab projection mode.
+   *
+   * @param {SlabProjectionMode} mode The mode: 'none', 'mip', 'minip'
+   *   or 'mean'.
+   * @param {boolean} [silent] Flag to launch events with skipGenerate.
+   */
+  setSlabProjectionMode(mode, silent) {
+    this.#view.setSlabProjectionMode(mode, silent);
+  }
+
+  /**
+   * Get the wanted slab thickness, in mm.
+   *
+   * @returns {number} The thickness, in mm.
+   */
+  getSlabThickness() {
+    return this.#view.getSlabThickness();
+  }
+
+  /**
+   * Set the slab thickness, in mm, centred on the current slice.
+   *
+   * @param {number} thickness The thickness, in mm.
+   * @param {boolean} [silent] Flag to launch events with skipGenerate.
+   */
+  setSlabThickness(thickness, silent) {
+    this.#view.setSlabThickness(thickness, silent);
+  }
+
+  /**
+   * Get the actual slab thickness, in mm, used for the current slab
+   * thickness and mode: the value passed to
+   * {@link ViewController#setSlabThickness} when projecting, one slice
+   * spacing otherwise.
+   *
+   * @returns {number} The actual thickness, in mm.
+   */
+  getActualSlabThickness() {
+    return this.#view.getActualSlabThickness();
+  }
+
+  /**
+   * Check if this view is currently showing a slab projection (as
+   * opposed to a plain slice).
+   *
+   * @returns {boolean} True if projecting.
+   */
+  isSlabProjection() {
+    return this.#view.isSlabProjection();
+  }
+
+  /**
+   * Get the slab half extent used for the current slab thickness and
+   * mode: the distance, in (fractional) slices, from the current slice
+   * to each slab edge (for ex 2.5 for a 5mm slab with a 1mm spacing).
+   *
+   * @returns {number} The half extent, 0 if not projecting.
+   */
+  getSlabHalfExtent() {
+    return this.#view.getSlabHalfExtent();
+  }
+
+  /**
+   * Get the slice spacing along this view's plane normal (ie the
+   * scroll direction), derived from the image geometry (not the
+   * SliceThickness tag).
+   *
+   * @returns {number} The spacing, in mm.
+   */
+  getSlabSpacing() {
+    return this.#view.getSlabSpacing();
+  }
+
+  /**
+   * Get the minimum usable slab thickness, in mm (the
+   * `custom.minimumSlabThickness` override, or one slice spacing along
+   * the plane normal by default).
+   *
+   * @returns {number} The minimum thickness, in mm.
+   */
+  getMinSlabThickness() {
+    return getMinimumSlabThickness(this.#view.getSlabSpacing());
+  }
+
+  /**
+   * Get the maximum usable slab thickness, in mm: the full extent of
+   * the volume along the current plane normal.
+   *
+   * @returns {number} The maximum thickness, in mm.
+   */
+  getMaxSlabThickness() {
+    return this.#view.getMaxSlabThickness();
+  }
+
+  /**
+   * Get the slab-projected rescaled value at the input index, using the
+   * view's current slab projection mode and thickness (identical to
+   * `image.getRescaledValueAtIndex` when the view is not projecting).
+   *
+   * @param {Index} index The input index.
+   * @returns {number|undefined} The value, or undefined if out of bounds
+   *   or the image cannot be quantified.
+   */
+  getProjectedValueAtIndex(index) {
+    return getProjectedValueAtIndex(
+      this.#view.getImage(),
+      index,
+      this.#view.getSlabProjectionMode(),
+      this.#view.getSlabHalfExtent(),
+      this.#view.getScrollDimIndex()
+    );
+  }
+
+  /**
+   * Get the slab range around an index and a function returning the
+   * rescaled value of a slice at the same in-plane position.
+   *
+   * @param {number[]} posValues The index values.
+   * @returns {{range: SlabRange, getSliceValue: Function}} The slab
+   *   range and the slice value function (called with a slice index).
+   */
+  #getSlabSampler(posValues) {
+    return getSlabSampler(
+      this.#view.getImage(),
+      posValues,
+      this.#view.getScrollDimIndex(),
+      this.#view.getSlabHalfExtent()
+    );
+  }
+
+  /**
+   * Get the slab-projected rescaled values of all volumes (4th
+   * dimension) at a position, using the view's current slab projection
+   * mode and thickness (identical to `image.getRescaledValuesAtPosition`
+   * when the view is not projecting).
+   *
+   * @param {Point} position The world position, only its first three
+   *   dimensions are used.
+   * @returns {VolumeValue[]} The values with their unit and volume id,
+   *   ordered by volume index, empty if out of bounds or not
+   *   quantifiable.
+   */
+  getProjectedValuesAtPosition(position) {
+    const image = this.#view.getImage();
+    const halfExtent = this.#view.getSlabHalfExtent();
+    if (halfExtent === 0) {
+      return image.getRescaledValuesAtPosition(position);
+    }
+
+    const result = [];
+    if (!image.canQuantify()) {
+      return result;
+    }
+    const geometry = image.getGeometry();
+    const size = geometry.getSize();
+    const values = geometry.worldToIndex(position)
+      .getValues().slice(0, SPATIAL_DIMS);
+    const hasVolumes = size.length() > SPATIAL_DIMS;
+    if (hasVolumes) {
+      values.push(0);
+    }
+    if (!geometry.isIndexInBounds(new Index(values))) {
+      return result;
+    }
+    const nVolumes = hasVolumes ? size.get(3) : 1;
+    let volumeIds = geometry.getVolumeIds();
+    if (volumeIds?.length !== nVolumes) {
+      volumeIds = undefined;
+    }
+    const unit = image.getMeta().pixelUnit;
+    const mode = this.#view.getSlabProjectionMode();
+
+    for (let v = 0; v < nVolumes; ++v) {
+      if (hasVolumes) {
+        values[3] = v;
+      }
+      const {range, getSliceValue} = this.#getSlabSampler(values.slice());
+      const volumeId = typeof volumeIds !== 'undefined'
+        ? {...volumeIds[v]} : {id: {value: v}};
+      result.push({
+        volumeId,
+        pixValue: {
+          value: projectSlabValue(mode, range, getSliceValue),
+          unit
+        }
+      });
+    }
+    return result;
+  }
+
+  /**
+   * Get the 3D world position of the source voxel used by the current
+   * slab projection at a 2D plane point: the brightest voxel for MIP,
+   * the darkest for MinIP, or the slab centre for Mean (there is no
+   * single source slice for an average).
+   *
+   * @param {Point2D} planePoint The 2D plane point.
+   * @returns {Point} The source voxel's world position, the plane
+   *   point's world position if not projecting or outside of the volume.
+   */
+  getSlabSourcePosition(planePoint) {
+    const worldPosition = this.getPositionFromPlanePoint(planePoint);
+    const halfExtent = this.#view.getSlabHalfExtent();
+    const mode = this.#view.getSlabProjectionMode();
+    const image = this.#view.getImage();
+    if (halfExtent === 0 || mode === SlabProjectionModes.mean ||
+      !image.canQuantify()) {
+      return worldPosition;
+    }
+
+    const geometry = image.getGeometry();
+    const index = geometry.worldToIndex(worldPosition);
+    // no data to sample outside of the volume
+    if (!geometry.isIndexInBounds(index)) {
+      return worldPosition;
+    }
+    const posValues = index.getValues();
+    const {range, getSliceValue} = this.#getSlabSampler(posValues);
+    const sourceValues = posValues.slice();
+    sourceValues[this.#view.getScrollDimIndex()] =
+      getSlabSourceSlice(mode, range, getSliceValue);
+    return geometry.indexToWorld(new Index(sourceValues));
+  }
+
+  /**
+   * Check if this view's image is suitable for multi-planar
+   * reformation (MPR): flags not enough slices, inconsistent slice
+   * spacing, and gantry tilt.
+   *
+   * @returns {MprSuitabilityResult} The result.
+   */
+  checkMprSuitability() {
+    return checkMprSuitability(this.#view.getImage());
+  }
+
+  /**
    * Can the data be scrolled?
    *
    * @returns {boolean} True if the data has either the third dimension
@@ -832,6 +1143,19 @@ export class ViewController {
     const geometry = this.#view.getImage().getGeometry();
     // ~worldToIndex to not loose precision
     return geometry.worldToIndex(point);
+  }
+
+  /**
+   * Get the (unrounded) image point of a world position: like
+   * {@link ViewController#getIndexFromPosition} but without flooring or
+   * snapping to a slice, so that fractional voxel positions are kept.
+   *
+   * @param {Point} point The 3D position.
+   * @returns {Point3D} The image point, in voxel units.
+   */
+  getPointFromPosition(point) {
+    const geometry = this.#view.getImage().getGeometry();
+    return geometry.worldToPoint(point);
   }
 
   /**
@@ -1102,11 +1426,14 @@ export class ViewController {
   }
 
   /**
-   * Unbind the view image to the provided layer.
+   * Unbind the view image to the provided layer. Also stops the view
+   * listening to its image (the view is not used after its layer is
+   * unbound), so that the image does not keep it in memory.
    *
-   * @param {ViewLayer} viewLayer The layer to bind.
+   * @param {ViewLayer} viewLayer The layer to unbind.
    */
   unbindImageAndLayer(viewLayer) {
+    this.#view.unbindImage();
     const image = this.#view.getImage();
     image.removeEventListener('imagecontentchange',
       viewLayer.onimagecontentchange

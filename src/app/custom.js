@@ -129,4 +129,14 @@ export const custom = {
    */
   getTagPixelUnit: undefined,
 
+  /**
+   * Minimum slab projection thickness, in mm: a thickness set with
+   * `ViewController.setSlabThickness` below it shows a plain slice.
+   * Undefined (the default) for one slice spacing along the view's
+   * plane normal.
+   *
+   * @type {number|undefined}
+   */
+  minimumSlabThickness: undefined,
+
 };

@@ -4,6 +4,7 @@ import {App} from '../../src/app/application.js';
 import {ImageFactory} from '../../src/image/imageFactory.js';
 import {Annotation} from '../../src/image/annotation.js';
 import * as loggerModule from '../../src/utils/logger.js';
+import {ViewLayer} from '../../src/gui/viewLayer.js';
 import {
   dataStructures,
   singleSliceStructure,
@@ -491,6 +492,38 @@ describe('app', () => {
     assert.notInclude(events.map((event) => event.type), 'abort');
     assert.deepEqual(events.at(-1).detail.dataids, ['1']);
     assert.deepEqual(app.getDataController().getDataIds(), ['1']);
+  });
+
+  /**
+   * Tests that removing a view layer stops it listening to the data
+   * image changes, so that the data controller does not keep it.
+   */
+  test('App layer removal removes its dataimageset listener', async () => {
+    vi.spyOn(ViewLayer.prototype, 'draw').mockImplementation(() => {});
+    const div = document.createElement('div');
+    div.id = 'imagesetdiv';
+    document.body.appendChild(div);
+    Object.defineProperty(div, 'offsetWidth', {value: 4});
+    Object.defineProperty(div, 'offsetHeight', {value: 4});
+
+    const app = new App();
+    app.init({dataViewConfigs: {0: [{divId: div.id}]}});
+    await loadAndWait(app, getLoadInput([
+      [getConfig(syntheticImgData, 'test-img-00'), singleSliceStructure]
+    ]));
+    const stageController = app.getStageController();
+    const viewLayer = stageController.getViewLayersByDataId('0')[0];
+    assert.isDefined(viewLayer, 'layer created');
+
+    const dataController = app.getDataController();
+    const removeSpy = vi.spyOn(dataController, 'removeEventListener');
+    stageController.removeDataViewConfig('0', div.id);
+    assert.equal(stageController.getViewLayersByDataId('0').length, 0,
+      'layer removed');
+    assert.isTrue(removeSpy.mock.calls.some((call) =>
+      call[0] === 'dataimageset' && call[1] === viewLayer.onimageset),
+    'dataimageset listener removed');
+    div.remove();
   });
 
   test('App abortLoad after the load end keeps its data', async () => {

@@ -104,5 +104,37 @@
  * @property {PatientCoordinates} [referencePoints] The reference points.
  */
 
+/**
+ * Slab projection mode: 'none' for a plain slice, 'mip' for a maximum
+ * intensity projection, 'minip' for a minimum intensity projection or
+ * 'mean' for an average.
+ *
+ * @typedef {'none'|'mip'|'minip'|'mean'} SlabProjectionMode
+ */
+
+/**
+ * A slab range along the plane normal, in (fractional) slice indices:
+ * the slab covers the positions from `start` to `end`, both included.
+ *
+ * @typedef {object} SlabRange
+ * @property {number} start The start position, in slices.
+ * @property {number} end The end position, in slices.
+ */
+
+/**
+ * Reason why an image is not suitable for multi-planar reformation.
+ *
+ * @typedef {'size'|'spacing'|'tilt'} MprUnsuitableReason
+ */
+
+/**
+ * Multi-planar reformation (MPR) suitability check result.
+ *
+ * @typedef {object} MprSuitabilityResult
+ * @property {boolean} suitable True if the image is suitable for MPR.
+ * @property {MprUnsuitableReason} [reason] The reason if not suitable.
+ * @property {string} [message] A human readable explanation.
+ */
+
 // ESM module marker
 export {};

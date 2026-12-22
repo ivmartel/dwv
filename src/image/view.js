@@ -19,7 +19,19 @@ import {generateImageDataYbrFull} from './viewYbrFull.js';
 import {ViewFactory} from './viewFactory.js';
 import {MaskImage} from './maskImage.js';
 import {isIdentityMat33} from '../math/matrix.js';
-import {getSliceIterator} from '../image/iterator.js';
+import {
+  arrayIterator,
+  getSliceIterator
+} from '../image/iterator.js';
+import {projectSlab} from '../image/slabProjection.js';
+import {
+  SlabProjectionModes,
+  getActualSlabThickness,
+  getMinimumSlabThickness,
+  getProjectedValueAtIndex,
+  getSlabHalfExtent,
+  isSlabProjectionMode
+} from '../image/slab.js';
 
 import {RescaleSlopeAndIntercept} from './rsi.js';
 import {MaskSegmentViewHelper} from '../image/maskSegmentViewHelper.js';
@@ -31,6 +43,7 @@ import {MAX_CONTOUR_SIZE} from './imageContour.js';
  * @import {Matrix33} from '../math/matrix.js';
  * @import {Point, Point3D} from '../math/point.js';
  * @import {DataElement} from '../dicom/dataElement.js';
+ * @import {SlabProjectionMode} from './types.js';
  */
 
 /**
@@ -45,7 +58,23 @@ export const viewEventNames = [
   'positionchange',
   'opacitychange',
   'alphafuncchange',
-  'maskviewchange'
+  'maskviewchange',
+  'slabthicknesschange',
+  'slabmodechange'
+];
+
+/**
+ * Image events that change its data, and so invalidate the slab
+ * projection cache of a view: content (for ex a progressive load),
+ * geometry (for ex appended slices, that change the slab clipping) and
+ * resampling (rewrites the buffer).
+ *
+ * @type {string[]}
+ */
+const slabCacheImageEventNames = [
+  'imagecontentchange',
+  'imagegeometrychange',
+  'imageresampled'
 ];
 
 /**
@@ -290,6 +319,39 @@ export class View extends EventTarget {
   #segmentViewHelper;
 
   /**
+   * Slab projection mode, 'none' for a plain slice.
+   *
+   * @type {SlabProjectionMode}
+   */
+  #slabProjectionMode = SlabProjectionModes.none;
+
+  /**
+   * Wanted slab thickness, in mm. A value smaller than one slice spacing
+   * along the plane normal is equivalent to 0 (a plain slice).
+   *
+   * @type {number}
+   */
+  #slabThickness = 0;
+
+  /**
+   * Cache of the last computed slab (projected) slice values, to avoid
+   * recomputing the projection on window/level, colour map, zoom or pan
+   * changes. Holds a single entry: it is replaced (not grown) whenever
+   * the position, thickness or mode changes.
+   *
+   * @type {{key: string, values: Float64Array}|undefined}
+   */
+  #slabCache;
+
+  /**
+   * Clear the slab projection cache, called when the image data
+   * changes, see {@link slabCacheImageEventNames}.
+   */
+  #clearSlabCache = () => {
+    this.#slabCache = undefined;
+  };
+
+  /**
    * @param {Image} image The associated image.
    */
   constructor(image) {
@@ -312,7 +374,17 @@ export class View extends EventTarget {
    * @param {Image} image The associated image.
    */
   setImage(image) {
+    // stop listening to the previous image content changes and
+    // invalidate the slab projection cache
+    this.unbindImage();
     this.#image = image;
+    // invalidate the cache when the image data changes (for ex slices
+    // added during a progressive load): the cache key only covers the
+    // position and the slab parameters. Added before any layer listener
+    // so that the cache is cleared before the layer redraws.
+    for (const eventName of slabCacheImageEventNames) {
+      image.addEventListener(eventName, this.#clearSlabCache);
+    }
 
     // resync window presets
     const imagePresets = image.getMeta().windowPresets;
@@ -349,6 +421,22 @@ export class View extends EventTarget {
         }
       });
     }
+  }
+
+  /**
+   * Stop listening to the associated image content changes and clear
+   * the slab projection cache. Call it when the view is no longer used
+   * (for ex when its layer is removed): the image listeners otherwise
+   * keep the view, and its slab cache, in memory as long as the image.
+   */
+  unbindImage() {
+    if (typeof this.#image !== 'undefined') {
+      for (const eventName of slabCacheImageEventNames) {
+        this.#image.removeEventListener(
+          eventName, this.#clearSlabCache);
+      }
+    }
+    this.#slabCache = undefined;
   }
 
   /**
@@ -434,6 +522,8 @@ export class View extends EventTarget {
    */
   setOrientation(mat33) {
     this.#orientation = mat33;
+    // the projected slice depends on the orientation
+    this.#slabCache = undefined;
   }
 
   /**
@@ -970,9 +1060,15 @@ export class View extends EventTarget {
         inPosition.getValues(),
       ];
 
-      // add value if possible
+      // add value if possible (slab projected when projecting)
       if (this.#image.canQuantify()) {
-        const pixValue = this.#image.getRescaledValueAtIndex(index);
+        const pixValue = getProjectedValueAtIndex(
+          this.#image,
+          index,
+          this.#slabProjectionMode,
+          this.getSlabHalfExtent(),
+          this.getScrollDimIndex()
+        );
         posValue.push(pixValue);
       }
 
@@ -1156,6 +1252,270 @@ export class View extends EventTarget {
   }
 
   /**
+   * Check if this view's image can be slab projected (MIP, MinIP or
+   * Mean). Only monochrome, non mask images are supported.
+   *
+   * @returns {boolean} True if supported.
+   */
+  canSlabProject() {
+    return this.#image.isMonochrome() && !this.isMask();
+  }
+
+  /**
+   * Get the slice spacing along this view's plane normal (ie the
+   * scroll direction), derived from the image geometry (not the
+   * SliceThickness tag).
+   *
+   * @returns {number} The spacing, in mm.
+   */
+  getSlabSpacing() {
+    const geometry = this.#image.getGeometry();
+    return geometry.getSpacing(this.getOrientation()).get(2);
+  }
+
+  /**
+   * Get the maximum usable slab thickness, in mm: the full extent of
+   * the volume along the plane normal. A larger thickness is used as
+   * this maximum (see {@link View#getSlabHalfExtent}).
+   *
+   * @returns {number} The maximum thickness, in mm.
+   */
+  getMaxSlabThickness() {
+    const size = this.#image.getGeometry().getSize();
+    return size.get(this.getScrollDimIndex()) * this.getSlabSpacing();
+  }
+
+  /**
+   * Get the current slab projection mode.
+   *
+   * @returns {SlabProjectionMode} The mode.
+   */
+  getSlabProjectionMode() {
+    return this.#slabProjectionMode;
+  }
+
+  /**
+   * Set the slab projection mode.
+   *
+   * @param {SlabProjectionMode} mode The mode: 'none', 'mip', 'minip'
+   *   or 'mean'; undefined is 'none'.
+   * @param {boolean} [silent] Flag to launch events with skipGenerate.
+   * @fires View#slabmodechange
+   * @throws {Error} For an unknown mode.
+   */
+  setSlabProjectionMode(mode, silent) {
+    if (typeof silent === 'undefined') {
+      silent = false;
+    }
+    if (typeof mode === 'undefined') {
+      mode = SlabProjectionModes.none;
+    }
+    // fail here rather than when generating the image data
+    if (!isSlabProjectionMode(mode)) {
+      throw new Error(`Unknown slab projection mode: ${mode}`);
+    }
+    if (mode === this.#slabProjectionMode) {
+      return;
+    }
+    this.#slabProjectionMode = mode;
+    this.#slabCache = undefined;
+
+    /**
+     * Slab mode change event.
+     *
+     * @event View#slabmodechange
+     * @type {CustomEvent}
+     * @property {object} detail The event detail.
+     * @property {Array} detail.value The changed value.
+     * @property {boolean} detail.skipGenerate Flag to skip view generation.
+     */
+    this.dispatchEvent(new CustomEvent('slabmodechange', {
+      detail: {
+        value: [this.#slabProjectionMode],
+        skipGenerate: silent
+      }
+    }));
+    if (!silent) {
+      this.#refreshPositionValue();
+    }
+  }
+
+  /**
+   * Get the wanted slab thickness, in mm.
+   *
+   * @returns {number} The thickness.
+   */
+  getSlabThickness() {
+    return this.#slabThickness;
+  }
+
+  /**
+   * Set the slab thickness, in mm, centred on the current slice. A
+   * value smaller than the minimum thickness results in a plain, single
+   * slice, a value larger than the maximum thickness is used as the
+   * maximum (see {@link View#getActualSlabThickness}). The value is
+   * stored as is, the limits are applied when it is used, since they
+   * depend on the image geometry (that can change, for ex during a
+   * progressive load).
+   *
+   * @param {number} thickness The thickness, in mm, undefined or a
+   *   negative value is 0.
+   * @param {boolean} [silent] Flag to launch events with skipGenerate.
+   * @fires View#slabthicknesschange
+   * @throws {RangeError} For a non finite (NaN or infinite) thickness.
+   */
+  setSlabThickness(thickness, silent) {
+    if (typeof silent === 'undefined') {
+      silent = false;
+    }
+    if (typeof thickness === 'number' && !Number.isFinite(thickness)) {
+      throw new RangeError(`Invalid slab thickness: ${thickness}`);
+    }
+    const newThickness = Math.max(0, thickness ? thickness : 0);
+    if (newThickness === this.#slabThickness) {
+      return;
+    }
+    this.#slabThickness = newThickness;
+    this.#slabCache = undefined;
+
+    /**
+     * Slab thickness change event.
+     *
+     * @event View#slabthicknesschange
+     * @type {CustomEvent}
+     * @property {object} detail The event detail.
+     * @property {Array} detail.value The changed value.
+     * @property {boolean} detail.skipGenerate Flag to skip view generation.
+     */
+    this.dispatchEvent(new CustomEvent('slabthicknesschange', {
+      detail: {
+        value: [this.#slabThickness],
+        skipGenerate: silent
+      }
+    }));
+    if (!silent) {
+      this.#refreshPositionValue();
+    }
+  }
+
+  /**
+   * Fire a positionchange event for the current position, to update
+   * its pixel value after a slab change: the value is slab projected,
+   * so it depends on the slab mode and thickness. The position does not
+   * change, so the event has no modified dimension (`diffDims` is
+   * empty) and does not trigger a repaint.
+   *
+   * @fires View#positionchange
+   */
+  #refreshPositionValue() {
+    const position = this.#currentPosition;
+    if (typeof position === 'undefined' || !this.#image.canQuantify()) {
+      return;
+    }
+    const geometry = this.#image.getGeometry();
+    if (!geometry.isIndexInBounds(geometry.worldToIndex(position))) {
+      return;
+    }
+    this.setCurrentPosition(position);
+  }
+
+  /**
+   * Get the slab half extent used for the current slab thickness and
+   * mode: the distance, in (fractional) slices, from the current slice
+   * to each slab edge (for ex 2.5 for a 5mm slab with a 1mm spacing).
+   * A thickness smaller than the minimum one (`custom.minimumSlabThickness`,
+   * one slice spacing by default) gives 0 (a plain slice), a thickness
+   * larger than the maximum one (see {@link View#getMaxSlabThickness})
+   * is used as the maximum.
+   *
+   * @returns {number} The half extent, 0 if not projecting.
+   */
+  getSlabHalfExtent() {
+    if (!this.canSlabProject() ||
+      this.#slabProjectionMode === SlabProjectionModes.none) {
+      return 0;
+    }
+    const spacing = this.getSlabSpacing();
+    if (this.#slabThickness < getMinimumSlabThickness(spacing)) {
+      return 0;
+    }
+    const thickness = Math.min(
+      this.#slabThickness, this.getMaxSlabThickness());
+    return getSlabHalfExtent(thickness, spacing);
+  }
+
+  /**
+   * Check if this view is currently showing a slab projection (as
+   * opposed to a plain slice).
+   *
+   * @returns {boolean} True if projecting.
+   */
+  isSlabProjection() {
+    return this.getSlabHalfExtent() > 0;
+  }
+
+  /**
+   * Get the actual slab thickness, in mm, used for the current slab
+   * thickness and mode: the input to {@link View#setSlabThickness} when
+   * projecting (see {@link View#getSlabHalfExtent}).
+   *
+   * @returns {number} The actual thickness, in mm, the slice spacing
+   *   if not projecting.
+   */
+  getActualSlabThickness() {
+    return getActualSlabThickness(
+      this.getSlabHalfExtent(), this.getSlabSpacing());
+  }
+
+  /**
+   * Get the slice (or slab projection) iterator for the given index,
+   * using and updating the slab cache if relevant.
+   *
+   * @param {Image} image The image to parse.
+   * @param {Index} index The index to generate at.
+   * @param {boolean} isRescaled Flag for rescaled values.
+   * @returns {object} The iterator.
+   */
+  #getProjectedIterator(image, index, isRescaled) {
+    const orientation = this.getOrientation();
+    const halfExtent = this.getSlabHalfExtent();
+    if (halfExtent === 0) {
+      return getSliceIterator(image, index, isRescaled, orientation);
+    }
+
+    // the projection only depends on the index along the plane normal
+    // and above 3D (volume): an in-plane position change keeps it
+    // (the output order also depends on the in-plane, column, axis)
+    const normalAxis = this.getScrollDimIndex();
+    const colAxis = typeof orientation !== 'undefined'
+      ? orientation.getColAbsMax(0).index : 0;
+    const keyValues = index.getValues().map(function (element, i) {
+      return (i === normalAxis || i > 2) ? element : 0;
+    });
+    const key = `${keyValues.join(',')}|${normalAxis}|${colAxis}|${
+      halfExtent}|${this.#slabProjectionMode}|${isRescaled}`;
+    if (typeof this.#slabCache !== 'undefined' &&
+      this.#slabCache.key === key) {
+      return arrayIterator(this.#slabCache.values);
+    }
+
+    const values = projectSlab(
+      image, index, isRescaled, orientation,
+      halfExtent, this.#slabProjectionMode);
+    // not rescaled: the values go through the discrete window LUT, an
+    // array indexed by integer stored values (see #getCurrentWindowLut).
+    // A Mean projection, or an interpolated slab edge, gives fractional
+    // values that would index nothing (undefined, rendered black): round them
+    if (!isRescaled) {
+      for (let i = 0; i < values.length; ++i) {
+        values[i] = Math.round(values[i]);
+      }
+    }
+    this.#slabCache = {key, values};
+    return arrayIterator(values);
+  }
+
+  /**
    * Generate display image data to be given to a canvas.
    *
    * @param {ImageData} data The iamge data to fill in.
@@ -1174,8 +1534,7 @@ export class View extends EventTarget {
 
     const image = this.getImage();
     const isRescaled = !image.isConstantRSI() || !this.#canUseLut();
-    const iterator = getSliceIterator(
-      image, index, isRescaled, this.getOrientation());
+    const iterator = this.#getProjectedIterator(image, index, isRescaled);
 
     const photoInterpretation = image.getPhotometricInterpretation();
     switch (photoInterpretation) {

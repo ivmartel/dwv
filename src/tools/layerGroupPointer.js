@@ -4,6 +4,7 @@ import {
 } from '../gui/generic.js';
 import {getLayerDetailsFromEvent} from '../gui/layerGroup.js';
 import {WheelTick} from './behaviors/wheelTick.js';
+import {CrosshairDragBehavior} from './behaviors/crosshairDragBehavior.js';
 
 // Avoid mouse events. To use with browser mobile simulation.
 const TOUCH_EVENTS_DEBUG = false;
@@ -93,6 +94,15 @@ export class LayerGroupPointer extends EventTarget {
    * @type {DragBehavior|undefined}
    */
   #dragBehavior;
+
+  /**
+   * Crosshair centre/handle drag behavior, checked before the above
+   * tool-specific one so a crosshair hit takes priority whatever the
+   * active tool, see {@link CrosshairDragBehavior}.
+   *
+   * @type {CrosshairDragBehavior}
+   */
+  #crosshairDragBehavior = new CrosshairDragBehavior();
 
   /**
    * @type {HoverBehavior|undefined}
@@ -308,6 +318,10 @@ export class LayerGroupPointer extends EventTarget {
     this.#downPoint = undefined;
     this.#clearLongTouchTimer();
 
+    // reset crosshair drag
+    if (this.#crosshairDragBehavior.isActive()) {
+      this.#crosshairDragBehavior.reset();
+    }
     // reset drag
     if (this.#dragBehavior?.isActive()) {
       this.#dragBehavior.reset();
@@ -334,6 +348,9 @@ export class LayerGroupPointer extends EventTarget {
       return;
     }
     // reset
+    if (this.#crosshairDragBehavior.isActive()) {
+      this.#crosshairDragBehavior.reset();
+    }
     if (this.#dragBehavior?.isActive()) {
       this.#dragBehavior.reset();
     }
@@ -343,7 +360,15 @@ export class LayerGroupPointer extends EventTarget {
     this.#downed = true;
     this.#downPoint = point;
 
-    if (!this.#tapBehavior?.isActive() &&
+    // a left button crosshair centre or handle hit takes priority over
+    // the active tool, whatever it is (the other buttons are left to
+    // the tool, for ex the brush right click erase)
+    if (event.button === MouseEventButtons.left &&
+      this.#crosshairDragBehavior.canStart(point, layerGroup)) {
+      this.#crosshairDragBehavior.onStart(point, layerGroup, {
+        mouseDownButton: event.button
+      });
+    } else if (!this.#tapBehavior?.isActive() &&
       this.#dragBehavior?.canStart(point, layerGroup)) {
       this.#dragBehavior.onStart(point, layerGroup, {
         mouseDownButton: event.button
@@ -367,7 +392,9 @@ export class LayerGroupPointer extends EventTarget {
       // remove hover for down+move
       this.#hoverBehavior?.onEnd();
       // update drag
-      if (this.#dragBehavior?.isActive()) {
+      if (this.#crosshairDragBehavior.isActive()) {
+        this.#crosshairDragBehavior.onUpdate(point, layerGroup);
+      } else if (this.#dragBehavior?.isActive()) {
         this.#dragBehavior.onUpdate(point, layerGroup);
       }
     } else {
@@ -393,7 +420,13 @@ export class LayerGroupPointer extends EventTarget {
     const {point, layerGroup} = this.#getMouseLayerContext(event);
     const moved = this.#isMoved(point);
 
-    if (this.#dragBehavior?.isActive()) {
+    if (this.#crosshairDragBehavior.isActive()) {
+      if (moved) {
+        this.#crosshairDragBehavior.onEnd();
+      } else {
+        this.#crosshairDragBehavior.reset();
+      }
+    } else if (this.#dragBehavior?.isActive()) {
       if (moved) {
         // up+move -> end drag
         this.#dragBehavior.onEnd();
@@ -422,6 +455,10 @@ export class LayerGroupPointer extends EventTarget {
       return;
     }
 
+    // end crosshair drag
+    if (this.#crosshairDragBehavior.isActive()) {
+      this.#crosshairDragBehavior.onEnd();
+    }
     // end drag
     if (this.#dragBehavior?.isActive()) {
       this.#dragBehavior.onEnd();
@@ -447,6 +484,9 @@ export class LayerGroupPointer extends EventTarget {
   touchstart = (event) => {
     event.preventDefault();
     // reset
+    if (this.#crosshairDragBehavior.isActive()) {
+      this.#crosshairDragBehavior.reset();
+    }
     if (this.#dragBehavior?.isActive()) {
       this.#dragBehavior.reset();
     }
@@ -460,7 +500,9 @@ export class LayerGroupPointer extends EventTarget {
     if (touchPoints.length === 1) {
       // one touch drag
       const {point, layerGroup} = this.#getPrimaryTouchLayerContext(event);
-      if (this.#dragBehavior?.canStart(point, layerGroup)) {
+      if (this.#crosshairDragBehavior.canStart(point, layerGroup)) {
+        this.#crosshairDragBehavior.onStart(point, layerGroup, {});
+      } else if (this.#dragBehavior?.canStart(point, layerGroup)) {
         this.#dragBehavior.onStart(point, layerGroup, {});
       }
       // long single touch to dblclick
@@ -490,11 +532,16 @@ export class LayerGroupPointer extends EventTarget {
     const touchPoints = getTouchPoints(event);
     if (touchPoints.length === 1) {
       // one touch drag
-      if (this.#dragBehavior?.isActive()) {
+      if (this.#crosshairDragBehavior.isActive()) {
+        this.#crosshairDragBehavior.onUpdate(point, layerGroup);
+      } else if (this.#dragBehavior?.isActive()) {
         this.#dragBehavior.onUpdate(point, layerGroup);
       }
     } else if (touchPoints.length === 2) {
       // Transition frames may have two touches before two-touch is active.
+      if (this.#crosshairDragBehavior.isActive()) {
+        this.#crosshairDragBehavior.reset();
+      }
       if (this.#dragBehavior?.isActive()) {
         this.#dragBehavior.reset();
       }
@@ -520,7 +567,13 @@ export class LayerGroupPointer extends EventTarget {
     const {point, layerGroup} = this.#getPrimaryTouchLayerContext(event);
     const moved = this.#isMoved(point);
 
-    if (this.#dragBehavior?.isActive()) {
+    if (this.#crosshairDragBehavior.isActive()) {
+      if (moved) {
+        this.#crosshairDragBehavior.onEnd();
+      } else {
+        this.#crosshairDragBehavior.reset();
+      }
+    } else if (this.#dragBehavior?.isActive()) {
       if (moved) {
         // up+move -> end drag
         this.#dragBehavior.onEnd();

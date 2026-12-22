@@ -275,7 +275,8 @@ export class Stage {
   }
 
   /**
-   * Reset the position and window level of all layer groups.
+   * Reset all layer groups to their initial state: position, window
+   * level and slab projection (mode and thickness).
    */
   resetViews() {
     for (const layerGroup of this.#layerGroups) {
