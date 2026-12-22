@@ -20,6 +20,12 @@
 
 ---
 
+## [v0.37.1](https://github.com/ivmartel/dwv/releases/tag/v0.37.1) - 21/12/2026
+
+- Edit existing seg shifts content [#2426](https://github.com/ivmartel/dwv/issues/2426)
+
+---
+
 ## [v0.37.0](https://github.com/ivmartel/dwv/releases/tag/v0.37.0) - 18/11/2026
 
 ### Added
