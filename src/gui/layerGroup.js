@@ -6,6 +6,7 @@ import {logger} from '../utils/logger.js';
 import {precisionRound} from '../math/number.js';
 import {ViewLayer} from './viewLayer.js';
 import {DrawLayer} from './drawLayer.js';
+import {CrosshairLayer} from './crosshairLayer.js';
 import {SOPClassUIDs} from '../dicom/dictionary.js';
 import {InfoLayer} from './infoLayer.js';
 import {CanvasSizeChecker} from './generic.js';
@@ -15,6 +16,7 @@ import {CanvasSizeChecker} from './generic.js';
  * @import {Scalar2D, Scalar3D} from '../math/scalar.js';
  * @import {PositionHelper} from '../image/positionHelper.js';
  * @import {InfoData} from './infoData.js';
+ * @import {CrosshairOptions} from './types.js';
  */
 
 /**
@@ -181,6 +183,63 @@ export class LayerGroup extends EventTarget {
   #crosshairHtmlElements = [];
 
   /**
+   * Flag to use the interactive (Konva-based) crosshair instead of the
+   * default static one.
+   *
+   * @type {boolean}
+   */
+  #crosshairInteractive = false;
+
+  /**
+   * Interactive crosshair colour (a single colour for every line, edge,
+   * band and handle), applied when the interactive crosshair layer is
+   * (lazily) created; undefined for the default.
+   *
+   * @type {string|undefined}
+   */
+  #crosshairColor;
+
+  /**
+   * Interactive crosshair centre ring colour, undefined to use the
+   * crosshair colour.
+   *
+   * @type {string|undefined}
+   */
+  #crosshairCenterColor;
+
+  /**
+   * Interactive crosshair layer, created on demand.
+   *
+   * @type {CrosshairLayer}
+   */
+  #crosshairLayer;
+
+  /**
+   * The other layer groups currently linked to this one for crosshair
+   * purposes, so their position/slab change listeners can be removed
+   * when they change.
+   *
+   * @type {LayerGroup[]}
+   */
+  #crosshairLinkedGroups = [];
+
+  /**
+   * Index of the layer the crosshair's slab applies to, undefined for
+   * the automatic choice, see {@link LayerGroup#getSlabViewLayer}.
+   *
+   * @type {number|undefined}
+   */
+  #slabLayerIndex;
+
+  /**
+   * Flag to apply a crosshair slab change to every view layer that can
+   * be projected, not only to the slab layer.
+   *
+   * @type {boolean}
+   */
+  #slabIncludeUnderlay = false;
+
+  /**
    * Tooltip HTML element.
    *
    * @type {HTMLElement}
@@ -291,15 +350,253 @@ export class LayerGroup extends EventTarget {
       // listen to offset and zoom change
       this.addEventListener('offsetchange', this.#updateCrosshairOnChange);
       this.addEventListener('zoomchange', this.#updateCrosshairOnChange);
-      // show crosshair div
-      this.#showCrosshairDiv();
+      // show crosshair
+      this.#updateCrosshairOnChange();
     } else {
       // listen to offset and zoom change
       this.removeEventListener('offsetchange', this.#updateCrosshairOnChange);
       this.removeEventListener('zoomchange', this.#updateCrosshairOnChange);
-      // remove crosshair div
+      // remove crosshair
       this.#removeCrosshairDiv();
+      this.#crosshairLayer?.removeFromDOM();
+      this.#crosshairLayer = undefined;
     }
+
+    /**
+     * Crosshair display change event: used by the stage controller to
+     * (re)link the crosshairs of the layer groups showing an
+     * interactive crosshair. Also fired by
+     * {@link LayerGroup#setCrosshairInteractive}, so that toggling
+     * either flag, in either order, keeps the links correct.
+     *
+     * @event LayerGroup#crosshairinteractivechange
+     * @type {CustomEvent}
+     */
+    this.dispatchEvent(new CustomEvent('crosshairinteractivechange'));
+  }
+
+  /**
+   * Get the crosshairInteractive flag.
+   *
+   * @returns {boolean} True if the crosshair is the interactive,
+   *   Konva-based one.
+   */
+  getCrosshairInteractive() {
+    return this.#crosshairInteractive;
+  }
+
+  /**
+   * Switch between the default (static lines) and the interactive
+   * (Konva-based, with slab handles) crosshair implementations. Does
+   * not change whether the crosshair is shown, see
+   * {@link LayerGroup#setShowCrosshair}.
+   *
+   * @param {boolean} flag True to use the interactive crosshair.
+   * @param {CrosshairOptions} [options] Options passed to the
+   *   interactive crosshair: its single colour, used for every reference
+   *   line and for the slab edges, band and handles, and the colour of
+   *   its centre ring. An option that is not set keeps its previous
+   *   value.
+   * @fires LayerGroup#crosshairinteractivechange
+   */
+  setCrosshairInteractive(flag, options) {
+    this.#crosshairInteractive = flag;
+    if (typeof options?.color !== 'undefined') {
+      this.#crosshairColor = options.color;
+    }
+    if (typeof options?.centerColor !== 'undefined') {
+      this.#crosshairCenterColor = options.centerColor;
+    }
+    if (!flag) {
+      // switching back to the legacy static lines: clear any
+      // interactive layer, #updateCrosshairOnChange below (re)draws
+      // the static ones if shown
+      this.#crosshairLayer?.removeFromDOM();
+      this.#crosshairLayer = undefined;
+    } else {
+      // switching to interactive: clear any static lines left from
+      // the legacy implementation, #updateCrosshairOnChange below
+      // (re)creates and draws the interactive layer if shown
+      this.#removeCrosshairDiv();
+      this.#crosshairLayer?.setColors(
+        this.#crosshairColor, this.#crosshairCenterColor);
+    }
+    if (this.#showCrosshair) {
+      this.#updateCrosshairOnChange();
+    }
+
+    /**
+     * Crosshair interactive mode change event: used by the stage
+     * controller to (re)link the crosshairs of the layer groups
+     * showing an interactive crosshair.
+     *
+     * @event LayerGroup#crosshairinteractivechange
+     * @type {CustomEvent}
+     */
+    this.dispatchEvent(new CustomEvent('crosshairinteractivechange'));
+  }
+
+  /**
+   * Set the other layer groups linked to this one for crosshair
+   * purposes. Only used when the interactive crosshair is active.
+   *
+   * @param {LayerGroup[]} layerGroups The linked layer groups.
+   */
+  setCrosshairLinkedGroups(layerGroups) {
+    // stop listening to the previous links
+    for (const group of this.#crosshairLinkedGroups) {
+      group.removeEventListener(
+        'positionchange', this.#updateCrosshairOnChange);
+      group.removeEventListener(
+        'slabthicknesschange', this.#updateCrosshairOnChange);
+      group.removeEventListener(
+        'slabmodechange', this.#updateCrosshairOnChange);
+    }
+    // listen to the new links: a sibling's position or slab change
+    // also changes what this view's crosshair shows
+    for (const group of layerGroups) {
+      group.addEventListener(
+        'positionchange', this.#updateCrosshairOnChange);
+      group.addEventListener(
+        'slabthicknesschange', this.#updateCrosshairOnChange);
+      group.addEventListener(
+        'slabmodechange', this.#updateCrosshairOnChange);
+    }
+    this.#crosshairLinkedGroups = layerGroups;
+    this.#crosshairLayer?.setLinkedLayerGroups(layerGroups);
+  }
+
+  /**
+   * Get the other layer groups linked to this one for crosshair
+   * purposes, as set by {@link LayerGroup#setCrosshairLinkedGroups}.
+   *
+   * @returns {LayerGroup[]} The linked layer groups.
+   */
+  getCrosshairLinkedGroups() {
+    return this.#crosshairLinkedGroups;
+  }
+
+  /**
+   * Hit test the interactive crosshair's centre or one of its slab
+   * handles.
+   *
+   * @param {Point2D} point The display point to test.
+   * @returns {object|undefined} A drag target descriptor
+   *   (`{type: 'centre'}` or `{type: 'slab', layerGroup, axis, side}`),
+   *   or undefined if the interactive crosshair is not active or the
+   *   point does not hit anything.
+   */
+  getCrosshairDragTarget(point) {
+    return this.#crosshairLayer?.getDragTarget(point);
+  }
+
+  /**
+   * Set the index of the layer the crosshair's slab applies to (its
+   * handles change that layer's slab thickness, its edges and band
+   * show that layer's slab).
+   *
+   * @param {number} [index] The layer index, as for
+   *   {@link LayerGroup#setActiveLayer}; undefined (the default) to
+   *   use the top-most view layer that can be projected, see
+   *   {@link LayerGroup#getSlabViewLayer}.
+   * @fires LayerGroup#slablayerchange
+   */
+  setSlabLayerIndex(index) {
+    this.#slabLayerIndex = index;
+    this.#crosshairLayer?.update();
+    /**
+     * Slab layer change event: the crosshair links and the slab shown
+     * by the linked views' crosshairs depend on the slab layer, listened
+     * to by the stage controller to relink and redraw them.
+     *
+     * @event LayerGroup#slablayerchange
+     * @type {CustomEvent}
+     */
+    this.dispatchEvent(new CustomEvent('slablayerchange'));
+  }
+
+  /**
+   * Get the index of the layer the crosshair's slab applies to, as set
+   * by {@link LayerGroup#setSlabLayerIndex}.
+   *
+   * @returns {number|undefined} The layer index, undefined if automatic.
+   */
+  getSlabLayerIndex() {
+    return this.#slabLayerIndex;
+  }
+
+  /**
+   * Get the view layer the crosshair's slab applies to: the layer at
+   * the index set by {@link LayerGroup#setSlabLayerIndex} if it is a
+   * view layer, otherwise the top-most view layer that can be slab
+   * projected (for ex the PET overlay of a PET/CT fusion), otherwise
+   * the base view layer.
+   *
+   * @returns {ViewLayer|undefined} The layer.
+   */
+  getSlabViewLayer() {
+    if (typeof this.#slabLayerIndex !== 'undefined') {
+      const layer = this.#layers[this.#slabLayerIndex];
+      if (layer instanceof ViewLayer) {
+        return layer;
+      }
+    }
+    const viewLayers = this.getViewLayers();
+    for (let i = viewLayers.length - 1; i >= 0; --i) {
+      const vc = viewLayers[i].getViewController();
+      if (typeof vc !== 'undefined' && vc.canProjectSlab().canProject) {
+        return viewLayers[i];
+      }
+    }
+    return this.getBaseViewLayer();
+  }
+
+  /**
+   * Set whether a crosshair slab change also applies to the layers
+   * under the slab layer (for ex the CT of a PET/CT fusion), see
+   * {@link LayerGroup#getSlabViewLayers}.
+   *
+   * @param {boolean} flag True to apply the slab to every view layer
+   *   that can be projected, false (the default) for the slab layer only.
+   */
+  setSlabIncludeUnderlay(flag) {
+    this.#slabIncludeUnderlay = flag;
+  }
+
+  /**
+   * Get whether a crosshair slab change also applies to the layers
+   * under the slab layer.
+   *
+   * @returns {boolean} True if it also applies to the layers under
+   *   the slab layer.
+   */
+  getSlabIncludeUnderlay() {
+    return this.#slabIncludeUnderlay;
+  }
+
+  /**
+   * Get the view layers a crosshair slab change applies to: the slab
+   * layer (see {@link LayerGroup#getSlabViewLayer}), or, if the
+   * 'include underlay' flag is set, every view layer that can be slab
+   * projected.
+   *
+   * @returns {ViewLayer[]} The layers, the slab layer first.
+   */
+  getSlabViewLayers() {
+    const slabLayer = this.getSlabViewLayer();
+    if (typeof slabLayer === 'undefined') {
+      return [];
+    }
+    const res = [slabLayer];
+    if (this.#slabIncludeUnderlay) {
+      for (const layer of this.getViewLayers()) {
+        if (layer !== slabLayer &&
+          layer.getViewController()?.canProjectSlab().canProject) {
+          res.push(layer);
+        }
+      }
+    }
+    return res;
   }
 
   /**
@@ -318,12 +615,26 @@ export class LayerGroup extends EventTarget {
   }
 
   /**
-   * Update crosshair on offset or zoom change.
+   * Update crosshair on offset, zoom or position change (also used to
+   * show it initially).
    *
-   * @param {object} _event The change event.
+   * @param {object} [_event] The change event.
    */
   #updateCrosshairOnChange = (_event) => {
-    this.#showCrosshairDiv();
+    if (this.#crosshairInteractive) {
+      if (typeof this.#crosshairLayer === 'undefined') {
+        this.#crosshairLayer = new CrosshairLayer(this.#containerDiv, this);
+        this.#crosshairLayer.initialise({
+          color: this.#crosshairColor,
+          centerColor: this.#crosshairCenterColor
+        });
+        this.#crosshairLayer.setLinkedLayerGroups(
+          this.#crosshairLinkedGroups);
+      }
+      this.#crosshairLayer.update();
+    } else {
+      this.#showCrosshairDiv();
+    }
   };
 
   /**
@@ -1005,6 +1316,11 @@ export class LayerGroup extends EventTarget {
     this.#layers = [];
     // remove possible crosshair
     this.#removeCrosshairDiv();
+    // remove possible interactive crosshair (its Konva stage and div)
+    // and stop listening to its linked groups
+    this.#crosshairLayer?.removeFromDOM();
+    this.#crosshairLayer = undefined;
+    this.setCrosshairLinkedGroups([]);
   }
 
   /**
@@ -1382,7 +1698,7 @@ export class LayerGroup extends EventTarget {
 
     // show crosshair after position update
     if (this.#showCrosshair) {
-      this.#showCrosshairDiv();
+      this.#updateCrosshairOnChange();
     }
 
     // re-start positionchange listeners
@@ -1465,7 +1781,7 @@ export class LayerGroup extends EventTarget {
 
     // update crosshair
     if (this.#showCrosshair) {
-      this.#showCrosshairDiv();
+      this.#updateCrosshairOnChange();
     }
   }
 
@@ -1616,7 +1932,8 @@ export class LayerGroup extends EventTarget {
   }
 
   /**
-   * Reset the position and window level of all view layers.
+   * Reset all view layers to their initial state: position, window
+   * level and slab projection (mode and thickness).
    */
   resetViews() {
     let isFirstViewLayer = true;
@@ -1631,6 +1948,7 @@ export class LayerGroup extends EventTarget {
           isFirstViewLayer = false;
         }
         vc.resetWindowLevel();
+        vc.resetSlab();
       }
     }
   }

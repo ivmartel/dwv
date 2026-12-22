@@ -1,9 +1,11 @@
 import {Index} from '../math/index.js';
 import {Point2D} from '../math/point.js';
+import {projectSlab} from './slabProjection.js';
 
 /**
  * @import {Image} from './image.js';
  * @import {Matrix33} from '../math/matrix.js';
+ * @import {SlabProjectionMode} from './types.js';
  */
 
 /**
@@ -350,6 +352,36 @@ export function range3d(dataAccessor, start, maxIter, increment,
 }
 
 /**
+ * Get an iterator over a pre-computed array of values.
+ *
+ * Ref: {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols}.
+ *
+ * @param {ArrayLike<any>} values The values to iterate over.
+ * @returns {object} An iterator folowing the iterator and iterable protocol.
+ */
+export function arrayIterator(values) {
+  let nextIndex = 0;
+  // result
+  return {
+    next() {
+      if (nextIndex < values.length) {
+        const result = {
+          value: values[nextIndex],
+          done: false,
+          index: nextIndex
+        };
+        ++nextIndex;
+        return result;
+      }
+      return {
+        done: true,
+        index: values.length
+      };
+    }
+  };
+}
+
+/**
  * Get a list of values for a given iterator.
  *
  * @param {object} iterator The iterator to use to loop through data.
@@ -486,6 +518,40 @@ export function getSliceIterator(
   }
 
   return rangeObj;
+}
+
+/**
+ * Get a slab (projection) iterator: combines the slab around the given
+ * index into a single slice-like iterator, reducing each pixel position
+ * with a MIP, MinIP or Mean projection, the slab edges interpolated
+ * between slices. The values are computed upfront with
+ * {@link projectSlab}.
+ *
+ * Only supports single component (monochrome) images; the slab is
+ * clipped at the volume boundaries.
+ *
+ * @param {Image} image The image to parse.
+ * @param {Index} index The current index.
+ * @param {boolean} isRescaled Flag for rescaled values (default false).
+ * @param {Matrix33} viewOrientation The view orientation.
+ * @param {number} halfExtent The distance, in (fractional) slices, from
+ *   the current slice to each slab edge (0 returns a plain slice
+ *   iterator).
+ * @param {SlabProjectionMode} mode The projection mode: 'mip', 'minip'
+ *   or 'mean'.
+ * @returns {object} The slab iterator.
+ */
+export function getSlabIterator(
+  image, index, isRescaled, viewOrientation, halfExtent, mode) {
+  if (image.getNumberOfComponents() !== 1) {
+    throw new Error(
+      'Slab projection only supports single component images');
+  }
+  if (!halfExtent) {
+    return getSliceIterator(image, index, isRescaled, viewOrientation);
+  }
+  return arrayIterator(projectSlab(
+    image, index, isRescaled, viewOrientation, halfExtent, mode));
 }
 
 /**

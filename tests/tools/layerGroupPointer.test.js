@@ -927,4 +927,96 @@ describe('tools/layerGroupPointer', () => {
     assert.equal(onDoubleClick.mock.calls.length, 0);
     vi.useRealTimers();
   });
+
+  /**
+   * Get a layer group stub with an interactive crosshair whose hit test
+   * returns the input target (see `LayerGroup::getCrosshairDragTarget`).
+   *
+   * @param {object|undefined} target The drag target, undefined for a
+   *   miss.
+   * @returns {object} The layer group stub, its `getSlabViewLayer` is a
+   *   spy called by a crosshair drag.
+   */
+  function getCrosshairLayerGroup(target) {
+    return {
+      getCrosshairDragTarget: () => target,
+      getCrosshairLinkedGroups: () => [],
+      // no slab layer: the crosshair drag stops there
+      getSlabViewLayer: vi.fn(() => undefined)
+    };
+  }
+
+  /**
+   * Get a mouse event with a given button.
+   *
+   * @param {string} type The DOM event type.
+   * @param {EventTarget} target The event target node.
+   * @param {number} offsetX Horizontal offset on the target.
+   * @param {number} offsetY Vertical offset on the target.
+   * @param {number} button The `MouseEvent#button`.
+   * @returns {MouseEvent} Synthetic mouse event for tests.
+   */
+  function buttonMouseEvent(type, target, offsetX, offsetY, button) {
+    const ev = new MouseEvent(type, {bubbles: true, cancelable: true, button});
+    Object.defineProperty(ev, 'target', {value: target, enumerable: true});
+    Object.defineProperty(ev, 'offsetX', {value: offsetX});
+    Object.defineProperty(ev, 'offsetY', {value: offsetY});
+    return ev;
+  }
+
+  test('LayerGroupPointer left button crosshair hit takes priority over ' +
+    'the tool drag',
+  () => {
+    const {canvas} = setupLayerCanvas();
+    const layerGroup = getCrosshairLayerGroup({type: 'centre'});
+    const drag = new DragBehavior();
+    const toolStart = vi.spyOn(drag, 'onStart');
+    const pointer = new LayerGroupPointer({
+      stageController: {getLayerGroupByDivId: () => layerGroup},
+      dragBehavior: drag
+    });
+
+    pointer.mousedown(buttonMouseEvent('mousedown', canvas, 4, 5, 0));
+    pointer.mousemove(buttonMouseEvent('mousemove', canvas, 30, 30, 0));
+    assert.equal(toolStart.mock.calls.length, 0, 'no tool drag start');
+    assert.equal(drag.isActive(), false, 'no active tool drag');
+    assert.ok(layerGroup.getSlabViewLayer.mock.calls.length > 0,
+      'crosshair drag');
+    pointer.mouseup(buttonMouseEvent('mouseup', canvas, 30, 30, 0));
+  });
+
+  test('LayerGroupPointer other button crosshair hit goes to the tool', () => {
+    const {canvas} = setupLayerCanvas();
+    const layerGroup = getCrosshairLayerGroup({type: 'centre'});
+    const drag = new DragBehavior();
+    const pointer = new LayerGroupPointer({
+      stageController: {getLayerGroupByDivId: () => layerGroup},
+      dragBehavior: drag
+    });
+
+    // right button (2)
+    pointer.mousedown(buttonMouseEvent('mousedown', canvas, 4, 5, 2));
+    assert.ok(drag.isActive(), 'tool drag on right button');
+    pointer.mousemove(buttonMouseEvent('mousemove', canvas, 30, 30, 2));
+    assert.equal(layerGroup.getSlabViewLayer.mock.calls.length, 0,
+      'no crosshair drag on right button');
+    pointer.mouseup(buttonMouseEvent('mouseup', canvas, 30, 30, 2));
+  });
+
+  test('LayerGroupPointer crosshair miss goes to the tool', () => {
+    const {canvas} = setupLayerCanvas();
+    const layerGroup = getCrosshairLayerGroup(undefined);
+    const drag = new DragBehavior();
+    const pointer = new LayerGroupPointer({
+      stageController: {getLayerGroupByDivId: () => layerGroup},
+      dragBehavior: drag
+    });
+
+    pointer.mousedown(buttonMouseEvent('mousedown', canvas, 4, 5, 0));
+    assert.ok(drag.isActive(), 'tool drag outside of the crosshair');
+    pointer.mousemove(buttonMouseEvent('mousemove', canvas, 30, 30, 0));
+    assert.equal(layerGroup.getSlabViewLayer.mock.calls.length, 0,
+      'no crosshair drag outside of it');
+    pointer.mouseup(buttonMouseEvent('mouseup', canvas, 30, 30, 0));
+  });
 });

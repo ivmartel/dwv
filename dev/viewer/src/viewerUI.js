@@ -3,6 +3,10 @@ import {precisionRound} from '../../../src/math/number.js';
 import {getDwvVersion} from '../../../src/dicom/dicomParser.js';
 import {Point} from '../../../src/math/point.js';
 import {Matrix33} from '../../../src/math/matrix.js';
+import {
+  DEFAULT_SLAB_OPEN_MODE,
+  SlabProjectionModes
+} from '../../../src/image/slab.js';
 import {i18n} from '../../../src/utils/i18n.js';
 
 import {DataTableUI} from './dataTableUI.js';
@@ -158,6 +162,14 @@ function selectEven(id) {
 function selectOdd(id) {
   return parseInt(id, 10) % 2 !== 0;
 }
+
+/**
+ * The id of the MPR layout.
+ *
+ * @type {string}
+ */
+const mprLayoutId = 'mpr';
+
 /**
  * Get the viewer layouts.
  *
@@ -215,7 +227,7 @@ function getLayouts(_dwvAppService) {
   };
   // MPR
   const layoutConfig2 = {
-    id: 'mpr',
+    id: mprLayoutId,
     displaySets: [
       {
         divId: 'layerGroup0',
@@ -241,6 +253,48 @@ function getLayouts(_dwvAppService) {
     new LayoutProtocol(layoutConfig2)
   ];
 }
+
+/**
+ * The planes with a slab thickness input in the slab line.
+ *
+ * @type {string[]}
+ */
+const slabPlanes = ['axial', 'coronal', 'sagittal'];
+
+/**
+ * The slab projection modes with a button in each plane's slab
+ * controls ('none' has none: it is a plain slice).
+ *
+ * @type {string[]}
+ */
+const slabPlaneModes = [
+  SlabProjectionModes.mip,
+  SlabProjectionModes.minip,
+  SlabProjectionModes.mean
+];
+
+/**
+ * The slab thickness presets of each plane's preset select: the
+ * option value (a thickness in mm, or 'full' for the plane's full
+ * volume extent) and its label.
+ *
+ * @type {{value: string, label: string}[]}
+ */
+const slabPresets = [
+  {value: '0', label: 'Off'},
+  {value: '5', label: '5 mm'},
+  {value: '10', label: '10 mm'},
+  {value: '20', label: '20 mm'},
+  {value: 'full', label: 'Full volume'}
+];
+
+/**
+ * The preset select value shown when a plane's thickness matches no
+ * preset (for ex after a crosshair slab handle drag).
+ *
+ * @type {string}
+ */
+const slabPresetCustom = 'custom';
 
 /**
  * Viewer UI: creates the main viewer HTML elements
@@ -317,6 +371,41 @@ export class ViewerUI {
   }
 
   /**
+   * Check if the slab controls can be used: the MPR layout is selected
+   * and both the 'Crosshair' and 'Interactive' checkboxes are ticked.
+   *
+   * @returns {boolean} True if the slab controls can be used.
+   */
+  #isSlabLineActive() {
+    return this.#getSelectedLayout().getId() === mprLayoutId &&
+      document.getElementById('crosshair-show').checked &&
+      document.getElementById('crosshair-interactive').checked;
+  }
+
+  /**
+   * Show the MPR only controls when the MPR layout is selected, hide
+   * them otherwise (and untick the crosshair checkboxes): the
+   * crosshair line, and the slab line which is only shown once both
+   * crosshair checkboxes are ticked.
+   */
+  #updateMprOnlyControls() {
+    const isMpr = this.#getSelectedLayout().getId() === mprLayoutId;
+    document.getElementById('crosshair-line').style.display =
+      isMpr ? '' : 'none';
+    document.getElementById('slab-line').style.display =
+      this.#isSlabLineActive() ? '' : 'none';
+    if (!isMpr) {
+      for (const id of ['crosshair-interactive', 'crosshair-show']) {
+        const input = document.getElementById(id);
+        if (input.checked) {
+          input.checked = false;
+          input.dispatchEvent(new Event('change'));
+        }
+      }
+    }
+  }
+
+  /**
    * Create the HTML and the associated UIs.
    */
   setup() {
@@ -363,6 +452,9 @@ export class ViewerUI {
     this.#setupPositionLine();
     this.#setupLayoutLine();
     this.#setupRotateLine();
+    this.#setupSlabLine();
+    this.#setupCrosshairCheckboxes();
+    this.#updateMprOnlyControls();
     this.#setupBindersCheckboxes();
     this.#setupToolsCheckboxes();
     this.#addAbout(getDwvVersion());
@@ -395,7 +487,11 @@ export class ViewerUI {
         'rotate-y',
         'rotate-z',
         'rotate-match',
-        'rotate-reset'
+        'rotate-reset',
+        // the slab controls are enabled by #updateSlabLine, according
+        // to the planes shown and the crosshair checkboxes
+        'crosshair-show',
+        'crosshair-interactive'
       ];
       for (const elementId of elementIds) {
         const element = document.getElementById(elementId);
@@ -403,6 +499,8 @@ export class ViewerUI {
           element.disabled = false;
         }
       }
+      // show the loaded data slab state in the slab controls
+      this.#updateSlabLine();
       // remove handler
       this.#dwvAppService.removeEventListener('renderend', onRenderEnd);
     };
@@ -769,7 +867,12 @@ export class ViewerUI {
     const resetViewsButton = document.getElementById('resetviews');
     resetViewsButton.disabled = true;
     resetViewsButton.addEventListener('click', () => {
-      this.#dwvAppService.getStageController().resetZoomPan();
+      // back to the initial state of every plane: zoom/pan, position,
+      // window/level and slab (mode and thickness)
+      const stgCtrl = this.#dwvAppService.getStageController();
+      stgCtrl.resetZoomPan();
+      stgCtrl.resetViews();
+      this.#updateSlabLine();
     });
 
     const changeLayoutSelect = document.getElementById('changelayout');
@@ -831,6 +934,11 @@ export class ViewerUI {
 
       // need to set tool after config change
       this.#setAppTool();
+
+      // the layout change recreates the views: show their slab state
+      // and show or hide the MPR only (slab and crosshair) controls
+      this.#updateSlabLine();
+      this.#updateMprOnlyControls();
     });
 
     const smoothingChk = document.getElementById('changesmoothing');
@@ -925,6 +1033,285 @@ export class ViewerUI {
       const dataId = vl.getDataId();
 
       this.#dwvAppService.revertResample(dataId);
+    });
+  }
+
+  /**
+   * Get the layer group that shows a plane, found by the orientation
+   * of its view config (not by its div id).
+   *
+   * @param {string} orientation The plane orientation: 'axial',
+   *   'coronal' or 'sagittal'.
+   * @returns {object|undefined} The layer group, undefined if no
+   *   layer group shows the plane (for ex in a non-MPR layout).
+   */
+  #getPlaneLayerGroup(orientation) {
+    const stgCtrl = this.#dwvAppService.getStageController();
+    for (let i = 0; i < stgCtrl.getNumberOfLayerGroups(); ++i) {
+      const lg = stgCtrl.getLayerGroup(i);
+      const baseLayer = lg?.getBaseViewLayer();
+      if (typeof baseLayer === 'undefined') {
+        continue;
+      }
+      const config = stgCtrl.getViewConfig(
+        baseLayer.getDataId(), lg.getDivId());
+      if (config?.orientation === orientation) {
+        return lg;
+      }
+    }
+    return undefined;
+  }
+
+  /**
+   * Get the view controller of a plane: the one of the first view layer
+   * of the layer group showing it.
+   *
+   * @param {string} orientation The plane orientation.
+   * @returns {object|undefined} The view controller, undefined if no
+   *   layer group shows the plane.
+   */
+  #getPlaneViewController(orientation) {
+    const layers = this.#getPlaneLayerGroup(orientation)?.getViewLayers();
+    return typeof layers !== 'undefined' && layers.length !== 0
+      ? layers[0].getViewController() : undefined;
+  }
+
+  /**
+   * Get the preset matching a plane's slab thickness.
+   *
+   * @param {object} vc The plane's view controller.
+   * @returns {string} The preset select value: one of the
+   *   slabPresets values, or slabPresetCustom if none matches.
+   */
+  #getSlabPreset(vc) {
+    const thickness = vc.getSlabThickness();
+    for (const preset of slabPresets) {
+      const presetThickness = preset.value === 'full'
+        ? vc.getMaxSlabThickness() : Number(preset.value);
+      if (thickness === presetThickness) {
+        return preset.value;
+      }
+    }
+    return slabPresetCustom;
+  }
+
+  /**
+   * Get the slab controls of a plane.
+   *
+   * @param {string} orientation The plane orientation.
+   * @returns {{group: HTMLElement, thickness: HTMLInputElement,
+   *   preset: HTMLSelectElement, modes: HTMLButtonElement[]}}
+   *   The plane's controls, modes in the slabPlaneModes order.
+   */
+  #getPlaneSlabControls(orientation) {
+    return {
+      group: document.getElementById(`slab-plane-${orientation}`),
+      thickness: document.getElementById(`slab-thickness-${orientation}`),
+      preset: document.getElementById(`slab-preset-${orientation}`),
+      modes: slabPlaneModes.map((mode) =>
+        document.getElementById(`slab-mode-${orientation}-${mode}`))
+    };
+  }
+
+  /**
+   * Show each plane's own slab state in its controls: projection
+   * mode, thickness and preset. The slab line is only shown, and its
+   * controls enabled, in the MPR layout when both the 'Crosshair' and
+   * 'Interactive' checkboxes are ticked; the controls of a plane that
+   * no layer group shows stay disabled.
+   */
+  #updateSlabLine() {
+    const isCrosshairActive = this.#isSlabLineActive();
+    document.getElementById('slab-line').style.display =
+      isCrosshairActive ? '' : 'none';
+    document.getElementById('slab-reset-all').disabled = !isCrosshairActive;
+    for (const orientation of slabPlanes) {
+      const controls = this.#getPlaneSlabControls(orientation);
+      const vc = this.#getPlaneViewController(orientation);
+      const isShown = typeof vc !== 'undefined';
+      for (const element of
+        [controls.thickness, controls.preset, ...controls.modes]) {
+        element.disabled = !isShown || !isCrosshairActive;
+      }
+      if (!isShown) {
+        continue;
+      }
+      // thickness from a handle drag is a whole number of slices
+      // times the spacing: round it to one decimal
+      controls.thickness.value =
+        String(Number(vc.getSlabThickness().toFixed(1)));
+      const mode = vc.getSlabProjectionMode();
+      slabPlaneModes.forEach((planeMode, index) => {
+        controls.modes[index].classList.toggle(
+          'selected', planeMode === mode);
+      });
+      controls.preset.value = this.#getSlabPreset(vc);
+    }
+  }
+
+  /**
+   * Set the slab thickness of a plane (of all its view layers). Like a
+   * crosshair slab handle drag, a thickness above 0 on a layer with no
+   * projection mode (no visible slab) switches it to the default slab
+   * mode (MIP), so that the slab shows: the other planes' modes are
+   * not used.
+   *
+   * @param {string} orientation The plane orientation.
+   * @param {number} thickness The thickness in mm.
+   */
+  #setPlaneSlabThickness(orientation, thickness) {
+    const lg = this.#getPlaneLayerGroup(orientation);
+    if (typeof lg === 'undefined') {
+      return;
+    }
+    for (const layer of lg.getViewLayers()) {
+      const vc = layer.getViewController();
+      vc.setSlabThickness(thickness);
+      if (thickness > 0 &&
+        vc.getSlabProjectionMode() === SlabProjectionModes.none) {
+        vc.setSlabProjectionMode(DEFAULT_SLAB_OPEN_MODE);
+      }
+    }
+  }
+
+  /**
+   * Setup the slab projection line: one group of controls per plane
+   * (Axial, Coronal, Sagittal), each with its own mode buttons,
+   * thickness input and preset select, plus a 'Reset all slabs'
+   * button. Each group only acts on, and only
+   * shows, its own plane (the layer group whose view config has that
+   * orientation): changing the axial
+   * slab, for ex, only updates the axial view, its boundaries showing
+   * on the crosshair of the sagittal and coronal views while their own
+   * slabs stay unchanged.
+   */
+  #setupSlabLine() {
+    // keep the slab line in sync with slab changes made elsewhere, for
+    // ex by dragging a crosshair slab handle (which can also switch a
+    // plane with no mode to MIP)
+    const onSlabChange = () => this.#updateSlabLine();
+    this.#dwvAppService.addEventListener(
+      'slabthicknesschange', onSlabChange);
+    this.#dwvAppService.addEventListener('slabmodechange', onSlabChange);
+
+    for (const orientation of slabPlanes) {
+      const controls = this.#getPlaneSlabControls(orientation);
+
+      // mode buttons: set this plane's mode only. A mode chosen with
+      // a 0 thickness is kept (the view shows a plain slice) and used
+      // when the plane's slab is opened.
+      slabPlaneModes.forEach((mode, index) => {
+        controls.modes[index].addEventListener('click', () => {
+          const lg = this.#getPlaneLayerGroup(orientation);
+          if (typeof lg === 'undefined') {
+            return;
+          }
+          for (const layer of lg.getViewLayers()) {
+            layer.getViewController().setSlabProjectionMode(mode);
+          }
+          // in case the mode did not change (no event)
+          this.#updateSlabLine();
+        });
+      });
+
+      // thickness input
+      controls.thickness.addEventListener('change', () => {
+        const thickness = Number(controls.thickness.value);
+        if (Number.isFinite(thickness) && thickness >= 0) {
+          this.#setPlaneSlabThickness(orientation, thickness);
+        }
+        // restores an invalid value, and covers an unchanged
+        // thickness (no event)
+        this.#updateSlabLine();
+      });
+
+      // preset select: a 'Custom' entry, only shown when the
+      // thickness matches no preset, then the presets
+      const customOption = document.createElement('option');
+      customOption.value = slabPresetCustom;
+      customOption.textContent = 'Custom';
+      customOption.disabled = true;
+      customOption.hidden = true;
+      controls.preset.appendChild(customOption);
+      for (const preset of slabPresets) {
+        const option = document.createElement('option');
+        option.value = preset.value;
+        option.textContent = preset.label;
+        controls.preset.appendChild(option);
+      }
+      controls.preset.value = slabPresets[0].value;
+      controls.preset.addEventListener('change', () => {
+        const value = controls.preset.value;
+        let thickness = Number(value);
+        if (value === 'full') {
+          // the maximum thickness depends on the plane's orientation
+          const vc = this.#getPlaneViewController(orientation);
+          thickness = typeof vc !== 'undefined'
+            ? vc.getMaxSlabThickness() : 0;
+        }
+        this.#setPlaneSlabThickness(orientation, thickness);
+        this.#updateSlabLine();
+      });
+    }
+
+    document.getElementById('slab-reset-all')
+      .addEventListener('click', () => this.#resetAllSlabs());
+  }
+
+  /**
+   * Reset all slabs: back to each view's initial slab, mode and
+   * thickness (a plain slice unless the view config set a slab).
+   */
+  #resetAllSlabs() {
+    const stgCtrl = this.#dwvAppService.getStageController();
+    for (let i = 0; i < stgCtrl.getNumberOfLayerGroups(); ++i) {
+      const lg = stgCtrl.getLayerGroup(i);
+      if (typeof lg === 'undefined') {
+        continue;
+      }
+      for (const layer of lg.getViewLayers()) {
+        layer.getViewController().resetSlab();
+      }
+    }
+    this.#updateSlabLine();
+  }
+
+  /**
+   * Setup the crosshair checkboxes: show and interactive.
+   */
+  #setupCrosshairCheckboxes() {
+    const stgCtrl = this.#dwvAppService.getStageController();
+
+    const forEachLayerGroup = (callback) => {
+      for (let i = 0; i < stgCtrl.getNumberOfLayerGroups(); ++i) {
+        const lg = stgCtrl.getLayerGroup(i);
+        if (typeof lg !== 'undefined') {
+          callback(lg);
+        }
+      }
+    };
+
+    // the slab controls are only enabled when both checkboxes are
+    // ticked: unticking one resets all slabs (and disables the controls)
+    const onCrosshairCheckboxChange = (checked) => {
+      if (checked) {
+        this.#updateSlabLine();
+      } else {
+        this.#resetAllSlabs();
+      }
+    };
+
+    const showInput = document.getElementById('crosshair-show');
+    showInput.addEventListener('change', () => {
+      forEachLayerGroup((lg) => lg.setShowCrosshair(showInput.checked));
+      onCrosshairCheckboxChange(showInput.checked);
+    });
+
+    const interactiveInput = document.getElementById('crosshair-interactive');
+    interactiveInput.addEventListener('change', () => {
+      forEachLayerGroup(
+        (lg) => lg.setCrosshairInteractive(interactiveInput.checked));
+      onCrosshairCheckboxChange(interactiveInput.checked);
     });
   }
 
@@ -1188,16 +1575,23 @@ export class ViewerUI {
 
 /**
  * Merge a data config into the first input one.
- * Copies all but the divId and orientation property.
+ * Copies all but the divId, orientation and slab (projection mode and
+ * thickness) properties: a slab belongs to its view's plane and is not
+ * carried to the views of another layout, which start with no slab.
  *
  * @param {ViewConfig} config The config where to merge.
  * @param {ViewConfig} configToMerge The config to merge.
  * @returns {ViewConfig} The updated config.
  */
 function mergeConfigs(config, configToMerge) {
+  const excludedKeys = [
+    'divId',
+    'orientation',
+    'slabProjectionMode',
+    'slabThickness'
+  ];
   for (const key in configToMerge) {
-    if (key !== 'divId' &&
-      key !== 'orientation') {
+    if (!excludedKeys.includes(key)) {
       config[key] = configToMerge[key];
     }
   }

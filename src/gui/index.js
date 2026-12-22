@@ -25,3 +25,4 @@ export {
   getTouchPoints,
   CanvasSizeChecker,
 };
+export * from './types.js';

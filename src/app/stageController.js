@@ -10,6 +10,7 @@ import {DIRECTION_EPSILON} from '../image/geometry.js';
 import {Point3D} from '../math/point.js';
 import {Stage} from '../gui/stage.js';
 import {getLayerDetailsFromLayerDivId} from '../gui/layerGroup.js';
+import {getCrosshairLinks} from '../gui/crosshairLayer.js';
 import {logger} from '../utils/logger.js';
 import {WindowLevel} from '../image/windowLevel.js';
 import {PlaneHelper} from '../image/planeHelper.js';
@@ -89,6 +90,23 @@ export class StageController extends EventTarget {
    * @type {Function|undefined}
    */
   #getInfoData;
+
+  /**
+   * Explicit crosshair link sets (lists of layer group div ids), see
+   * {@link StageController#setCrosshairLinkedGroups}; undefined for the
+   * default, same data, rule.
+   *
+   * @type {string[][]|undefined}
+   */
+  #crosshairLinkSets;
+
+  /**
+   * The view layers 'dataimageset' listeners, indexed by layer id: kept
+   * to remove them from the data controller when the layer is removed.
+   *
+   * @type {Map<string, EventListener>}
+   */
+  #imageSetListeners = new Map();
 
   /**
    * @param {DataController} dataController The data controller.
@@ -525,7 +543,8 @@ export class StageController extends EventTarget {
   }
 
   /**
-   * Reset the position and window level of the stage.
+   * Reset the views of the stage to their initial state: position,
+   * window level and slab projection (mode and thickness).
    */
   resetViews() {
     this.#stage.resetViews();
@@ -697,6 +716,21 @@ export class StageController extends EventTarget {
   }
 
   /**
+   * Remove the 'dataimageset' listener of a removed view layer: the
+   * data controller would otherwise keep the layer (and its view) in
+   * memory and still set a new image on it.
+   *
+   * @param {string} layerId The removed layer id.
+   */
+  #removeImageSetListener(layerId) {
+    const listener = this.#imageSetListeners.get(layerId);
+    if (typeof listener !== 'undefined') {
+      this.#dataController.removeEventListener('dataimageset', listener);
+      this.#imageSetListeners.delete(layerId);
+    }
+  }
+
+  /**
    * Bind layer group events to this controller.
    *
    * @param {LayerGroup} group The layer group.
@@ -714,6 +748,24 @@ export class StageController extends EventTarget {
     // view of axial data rendered at first load item): fit again
     group.addEventListener('basesizechange', () => {
       this.#stage.fitToContainer();
+    });
+    // (re)link the layer groups showing an interactive crosshair
+    group.addEventListener('crosshairinteractivechange', () => {
+      this.#relinkCrosshairs();
+    });
+    // the data shown changes the links
+    group.addEventListener('layerremove', () => {
+      this.#relinkCrosshairs();
+    });
+    // stop the removed layer listening to the data image changes
+    group.addEventListener('layerremove',
+      (/** @type {CustomEvent} */ event) => {
+        this.#removeImageSetListener(event.detail.layerid);
+      });
+    // the slab layer changes the links and the slab the linked
+    // crosshairs show: relinking also redraws them
+    group.addEventListener('slablayerchange', () => {
+      this.#relinkCrosshairs();
     });
     // propagate view events
     for (const eventName of viewEventNames) {
@@ -764,6 +816,81 @@ export class StageController extends EventTarget {
           config.colourMap = value[0];
         }
       });
+    group.addEventListener('slabmodechange',
+      (/** @type {CustomEvent} */ event) => {
+        const srclayerid = event.detail?.srclayerid;
+        const dataid = event.detail?.dataid;
+        const value = event.detail?.value;
+        const layerDetails = getLayerDetailsFromLayerDivId(srclayerid);
+        const groupId = layerDetails.groupDivId;
+        const config = this.getViewConfig(dataid, groupId, true);
+        if (typeof config !== 'undefined') {
+          config.slabProjectionMode = value[0];
+        }
+      });
+    group.addEventListener('slabthicknesschange',
+      (/** @type {CustomEvent} */ event) => {
+        const srclayerid = event.detail?.srclayerid;
+        const dataid = event.detail?.dataid;
+        const value = event.detail?.value;
+        const layerDetails = getLayerDetailsFromLayerDivId(srclayerid);
+        const groupId = layerDetails.groupDivId;
+        const config = this.getViewConfig(dataid, groupId, true);
+        if (typeof config !== 'undefined') {
+          config.slabThickness = value[0];
+        }
+      });
+  }
+
+  /**
+   * Set explicit crosshair link sets, overriding the default rule that
+   * links the layer groups whose base or slab layers show the same data.
+   * Only layer groups showing an interactive crosshair are linked.
+   *
+   * @param {string[][]} [groupSets] The link sets: each one a list of
+   *   layer group div ids linked together (a group in no set is not
+   *   linked); undefined to restore the default, same data, rule.
+   */
+  setCrosshairLinkedGroups(groupSets) {
+    this.#crosshairLinkSets = typeof groupSets !== 'undefined'
+      ? groupSets.map((set) => set.slice()) : undefined;
+    this.#relinkCrosshairs();
+  }
+
+  /**
+   * Get the explicit crosshair link sets, see
+   * {@link StageController#setCrosshairLinkedGroups}.
+   *
+   * @returns {string[][]|undefined} The link sets, undefined if using
+   *   the default, same data, rule.
+   */
+  getCrosshairLinkedGroups() {
+    return typeof this.#crosshairLinkSets !== 'undefined'
+      ? this.#crosshairLinkSets.map((set) => set.slice()) : undefined;
+  }
+
+  /**
+   * (Re)link the layer groups of the stage that are currently showing
+   * an interactive crosshair, so each one's crosshair shows its linked
+   * groups' reference lines and slab handles, see
+   * {@link getCrosshairLinks}.
+   */
+  #relinkCrosshairs() {
+    const groups = [];
+    for (let i = 0; i < this.#stage.getNumberOfLayerGroups(); ++i) {
+      groups.push(this.#stage.getLayerGroup(i));
+    }
+    const links = getCrosshairLinks(groups, this.#crosshairLinkSets);
+    for (const group of groups) {
+      if (typeof group === 'undefined') {
+        continue;
+      }
+      // a group no longer linked (or no longer interactive) drops its
+      // links and their listeners
+      const linked = links.get(group);
+      group.setCrosshairLinkedGroups(
+        typeof linked !== 'undefined' ? linked : []);
+    }
   }
 
   /**
@@ -844,6 +971,14 @@ export class StageController extends EventTarget {
       }
     }
 
+    // slab projection
+    if (typeof viewConfig.slabProjectionMode !== 'undefined') {
+      view.setSlabProjectionMode(viewConfig.slabProjectionMode, true);
+    }
+    if (typeof viewConfig.slabThickness !== 'undefined') {
+      view.setSlabThickness(viewConfig.slabThickness, true);
+    }
+
     // do we have more than one layer
     // (the layer has not been added to the layer group yet)
     const isBaseLayer = layerGroup.getNumberOfViewLayers() === 0;
@@ -890,9 +1025,11 @@ export class StageController extends EventTarget {
       }
     }
 
-    // listen to image set
+    // listen to image set (removed with the layer, see
+    // #removeImageSetListener)
     this.#dataController.addEventListener(
       'dataimageset', viewLayer.onimageset);
+    this.#imageSetListeners.set(viewLayer.getId(), viewLayer.onimageset);
 
     // bind overlay data
     if (isBaseLayer &&
@@ -953,6 +1090,8 @@ export class StageController extends EventTarget {
     if (this.#toolboxController) {
       this.#toolboxController.bindLayerGroup(layerGroup, viewLayer);
     }
+    // the data shown changes the crosshair links
+    this.#relinkCrosshairs();
 
     /**
      * Add view layer event.

@@ -12,6 +12,8 @@ export function makeMockViewController() {
     isMonochrome: vi.fn(() => true),
     getImageRescaledDataRange: vi.fn(() => ({min: 0, max: 100})),
     getWindowLevel: vi.fn(() => ({center: 50, width: 100})),
+    isSlabProjection: vi.fn(() => false),
+    getProjectedValueAtIndex: vi.fn(() => 50),
     setWindowLevel: vi.fn(),
     getPlanePositionFromPlanePoint: vi.fn(() => ({x: 10, y: 20})),
     displayToMainPlanePos: vi.fn(() => ({x: 5, y: 5})),

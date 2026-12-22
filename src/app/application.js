@@ -42,6 +42,7 @@ import {
  * @import {DataElement} from '../dicom/dataElement.js';
  * @import {Scalar3D} from '../math/scalar.js';
  * @import {Command} from '../command/undoStack.js';
+ * @import {SlabProjectionMode} from '../image/types.js';
  */
 
 /**
@@ -106,6 +107,21 @@ export class ViewConfig {
    * @type {number|undefined}
    */
   windowWidth;
+  /**
+   * Optional slab projection mode: 'mip', 'minip' or 'mean'. If
+   * undefined (or 'none'), the layer shows a plain slice.
+   *
+   * @type {SlabProjectionMode|undefined}
+   */
+  slabProjectionMode;
+  /**
+   * Optional slab thickness, in mm, centred on the current slice. A
+   * value smaller than one slice spacing along the plane normal is
+   * equivalent to no projection.
+   *
+   * @type {number|undefined}
+   */
+  slabThickness;
 
   /**
    * @param {string} divId The associated HTML div id.

@@ -117,6 +117,28 @@ describe('tools/behaviors', () => {
       assert.equal(wlArg.center, 75);
       assert.equal(wlArg.width, 100);
     });
+
+    test('onDoubleClick uses the slab projected value when ' +
+      'projecting', () => {
+      const viewController0 = makeMockViewController();
+      viewController0.isSlabProjection = vi.fn(() => true);
+      viewController0.getProjectedValueAtIndex = vi.fn(() => 90);
+      const viewLayer = makeMockViewLayer(viewController0);
+      const mockImage = {
+        getRescaledValueAtIndex: vi.fn(() => 75)
+      };
+      dataController.get.mockReturnValue({image: mockImage});
+      const layerGroup = makeMockLayerGroup(viewLayer);
+
+      behavior.onDoubleClick(new Point2D(100, 200), layerGroup);
+
+      assert.equal(mockImage.getRescaledValueAtIndex.mock.calls.length, 0);
+      assert.equal(
+        viewController0.getProjectedValueAtIndex.mock.calls.length, 1);
+      const wlArg = viewController0.setWindowLevel.mock.calls[0][0];
+      assert.equal(wlArg.center, 90);
+      assert.equal(wlArg.width, 100);
+    });
   });
 
   describe('PlayDoubleClickBehavior', () => {

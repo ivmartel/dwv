@@ -306,6 +306,8 @@ export class ViewLayer {
     view.addEventListener('positionchange', this.#onPositionChange);
     view.addEventListener('alphafuncchange', this.#onAlphaFuncChange);
     view.addEventListener('maskviewchange', this.#onMaskViewChange);
+    view.addEventListener('slabthicknesschange', this.#onSlabChange);
+    view.addEventListener('slabmodechange', this.#onSlabChange);
     view.addEventListener(
       'segmenthighlightchange', this.#onSegmentHighlightChange);
     // propagate view events
@@ -1390,6 +1392,21 @@ export class ViewLayer {
    * @param {CustomEvent} event The event fired when changing the function.
    */
   #onMaskViewChange = (event) => {
+    const skip = typeof event.detail?.skipGenerate !== 'undefined' &&
+      event.detail?.skipGenerate === true;
+    if (!skip) {
+      this.#needsDataUpdate = true;
+      this.draw();
+    }
+  };
+
+  /**
+   * Handle slab thickness or projection mode change.
+   *
+   * @param {CustomEvent} event The event fired when changing the slab
+   *   thickness or mode.
+   */
+  #onSlabChange = (event) => {
     const skip = typeof event.detail?.skipGenerate !== 'undefined' &&
       event.detail?.skipGenerate === true;
     if (!skip) {

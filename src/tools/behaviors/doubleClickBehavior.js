@@ -86,13 +86,16 @@ export class WindowLevelDoubleClickBehavior extends DoubleClickBehavior {
     }
 
     const image = this.#dataController.get(viewLayer.getDataId()).image;
+    const clickIndex = viewController.getCurrentIndex().getWithNew2D(
+      index.get(0),
+      index.get(1)
+    );
+    // use the displayed value: slab projected when projecting
+    const center = viewController.isSlabProjection()
+      ? viewController.getProjectedValueAtIndex(clickIndex)
+      : image.getRescaledValueAtIndex(clickIndex);
     const wl = new WindowLevelValues(
-      image.getRescaledValueAtIndex(
-        viewController.getCurrentIndex().getWithNew2D(
-          index.get(0),
-          index.get(1)
-        )
-      ),
+      center,
       viewController.getWindowLevel().width
     );
     viewController.setWindowLevel(wl);

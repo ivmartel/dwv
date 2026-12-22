@@ -280,6 +280,12 @@ export class Command {
     undo(): void;
 }
 
+// @public
+export type CrosshairOptions = {
+    color?: string;
+    centerColor?: string;
+};
+
 // @public (undocumented)
 export namespace custom {
     let // (undocumented)
@@ -302,6 +308,8 @@ export namespace custom {
     volumeIdCandidates: VolumeIdCandidate[];
     let // (undocumented)
     getTagPixelUnit: any;
+    let // (undocumented)
+    minimumSlabThickness: number | undefined;
 }
 
 // @public
@@ -909,6 +917,9 @@ export class LayerGroup extends EventTarget {
     getAddedScale(): Scalar3D;
     getBaseScale(): Scalar3D;
     getBaseViewLayer(): ViewLayer | undefined;
+    getCrosshairDragTarget(point: Point2D): object | undefined;
+    getCrosshairInteractive(): boolean;
+    getCrosshairLinkedGroups(): LayerGroup[];
     getDivId(): string | undefined;
     getDivToWorldSizeRatio(): number | undefined;
     getDrawLayerById(id: string): DrawLayer | undefined;
@@ -921,6 +932,10 @@ export class LayerGroup extends EventTarget {
     getPositionHelper(): PositionHelper | undefined;
     getScale(): Scalar3D;
     getShowCrosshair(): boolean;
+    getSlabIncludeUnderlay(): boolean;
+    getSlabLayerIndex(): number | undefined;
+    getSlabViewLayer(): ViewLayer | undefined;
+    getSlabViewLayers(): ViewLayer[];
     getViewDataIndices(): string[];
     getViewLayerById(id: string): ViewLayer | undefined;
     getViewLayers(callbackFn?: Function): ViewLayer[];
@@ -941,10 +956,14 @@ export class LayerGroup extends EventTarget {
     setActiveLayer(index: number): void;
     setActiveLayerByDataId(dataId: string): void;
     setActiveLayerById(id: string): void;
+    setCrosshairInteractive(flag: boolean, options?: CrosshairOptions): void;
+    setCrosshairLinkedGroups(layerGroups: LayerGroup[]): void;
     setImageSmoothing(flag: boolean): void;
     setOffset(newOffset: Scalar3D): void;
     setScale(newScale: Scalar3D, center?: Point3D): void;
     setShowCrosshair(flag: boolean): void;
+    setSlabIncludeUnderlay(flag: boolean): void;
+    setSlabLayerIndex(index?: number): void;
     shouldBind(): boolean;
     showTooltip(point: Point2D): void;
     someViewLayer(callbackFn: Function): boolean;
@@ -1081,6 +1100,16 @@ export function mergeMaskImages(mask1: MaskImage, mask2: MaskImage): MaskImage;
 
 // @public
 export function mergeTagValues(list1: SimpleTagValues, list2: SimpleTagValues): void;
+
+// @public
+export type MprSuitabilityResult = {
+    suitable: boolean;
+    reason?: MprUnsuitableReason;
+    message?: string;
+};
+
+// @public
+export type MprUnsuitableReason = "size" | "spacing" | "tilt";
 
 // @public (undocumented)
 export namespace NormalisedManufacturers {
@@ -1424,6 +1453,15 @@ export class Size {
 }
 
 // @public
+export type SlabProjectionMode = "none" | "mip" | "minip" | "mean";
+
+// @public
+export type SlabRange = {
+    start: number;
+    end: number;
+};
+
+// @public
 export type SourcedNumberValue = {
     value: number;
     unit?: string;
@@ -1457,6 +1495,7 @@ export class StageController extends EventTarget {
     getAddedScale(): Scalar3D;
     // @deprecated
     getBaseScale(): Scalar3D;
+    getCrosshairLinkedGroups(): string[][] | undefined;
     getDataViewConfigs(): Record<string, ViewConfig[]>;
     getDrawLayers(callbackFn?: Function): DrawLayer[];
     getDrawLayersByDataId(dataId: string): DrawLayer[];
@@ -1479,6 +1518,7 @@ export class StageController extends EventTarget {
     setActiveLayerGroup(index: number): void;
     setAddToUndoStack(fn: Function): void;
     setBinders(instances: object[]): void;
+    setCrosshairLinkedGroups(groupSets?: string[][]): void;
     setDataViewConfigs(configs: Record<string, ViewConfig[]>): void;
     setGetInfoData(fn: Function): void;
     setImageSmoothing(flag: boolean): void;
@@ -1584,7 +1624,9 @@ export class Vector3D {
 export class View extends EventTarget {
     constructor(image: Image_2);
     addWindowPresets(presets: Record<string, WindowPreset>): void;
+    canSlabProject(): boolean;
     generateImageData(data: ImageData, index: Index): void;
+    getActualSlabThickness(): number;
     getAlphaFunction(): (value: number[] | number, index: number) => number;
     getColourMap(): string;
     getContourThickness(): number;
@@ -1594,6 +1636,7 @@ export class View extends EventTarget {
     getCurrentWindowPresetName(): string | undefined;
     getFillOpacity(): number;
     getImage(): Image_2;
+    getMaxSlabThickness(): number;
     getOrientation(): Matrix33;
     getOrigin(position?: Point): Point3D;
     getOriginForImageUid(uid: string, frameNumber?: number): Point3D | undefined;
@@ -1603,6 +1646,10 @@ export class View extends EventTarget {
         segmentNumber: number;
         opacity: number;
     } | undefined;
+    getSlabHalfExtent(): number;
+    getSlabProjectionMode(): SlabProjectionMode;
+    getSlabSpacing(): number;
+    getSlabThickness(): number;
     getWindowLevel(): WindowLevel;
     getWindowLevelMinMax(): WindowLevel;
     getWindowPresets(): Record<string, WindowPreset>;
@@ -1611,6 +1658,7 @@ export class View extends EventTarget {
     isAquisitionOrientation(): boolean;
     isMask(): boolean;
     isPositionInBounds(position?: Point): boolean;
+    isSlabProjection(): boolean;
     setAlphaFunction(func: (value: number[] | number, index: number) => number): void;
     setColourMap(name: string): void;
     setContourThickness(thickness: number): void;
@@ -1621,11 +1669,14 @@ export class View extends EventTarget {
     setMaskViewHelper(helper: MaskSegmentViewHelper): void;
     setOrientation(mat33: Matrix33): void;
     setSegmentHighlight(segmentNumber?: number, opacity?: number): void;
+    setSlabProjectionMode(mode: SlabProjectionMode, silent?: boolean): void;
+    setSlabThickness(thickness: number, silent?: boolean): void;
     setWindowLevel(wl: WindowLevel, name?: string, silent?: boolean): void;
     setWindowLevelMinMax(): void;
     setWindowLevelPreset(name: string, silent?: boolean): void;
     setWindowLevelPresetById(id: number, silent?: boolean): void;
     setWindowPresets(presets: Record<string, WindowPreset>): void;
+    unbindImage(): void;
 }
 
 // @public
@@ -1637,6 +1688,8 @@ export class ViewConfig {
     fillOpacity: number | undefined;
     opacity: number | undefined;
     orientation: string | undefined;
+    slabProjectionMode: SlabProjectionMode | undefined;
+    slabThickness: number | undefined;
     windowCenter: number | undefined;
     windowWidth: number | undefined;
     wlPresetName: string | undefined;
@@ -1647,14 +1700,20 @@ export class ViewController {
     constructor(view: View);
     addWindowLevelPresets(presets: Record<string, WindowPreset>): object;
     bindImageAndLayer(viewLayer: ViewLayer): void;
+    canProjectSlab(): {
+        canProject: boolean;
+        reason: string | undefined;
+    };
     canQuantifyImage(): boolean;
     canScroll(): boolean;
     canSyncVolume(viewController: ViewController, value: number): boolean;
     // @deprecated
     canWindowLevel(): boolean;
+    checkMprSuitability(): MprSuitabilityResult;
     equalImageMeta(meta: object): boolean;
     generateImageData(array: ImageData, index?: Index): void;
     get2DSpacing(): Scalar2D;
+    getActualSlabThickness(): number;
     getColourMap(): string;
     getContourThickness(): number;
     getCurrentImageUid(): string;
@@ -1678,8 +1737,11 @@ export class ViewController {
     getIndexFromPosition(point: Point): Index;
     getLengthReference(): string | undefined;
     getLengthUnit(): string;
+    getMaxSlabThickness(): number;
+    getMinSlabThickness(): number;
     getModality(): string;
     getOffset3DFromPlaneOffset(offset2D: Scalar2D): Vector3D;
+    getOrientation(): Matrix33 | undefined;
     getOrigin(position?: Point): Point3D;
     getOriginForImageUid(uid: string, frameNumber?: number): Point3D | undefined;
     getPixelUnit(): string;
@@ -1687,9 +1749,12 @@ export class ViewController {
     getPlanePoints(position: Point): Point3D[];
     getPlanePositionFromPlanePoint(point2D: Point2D): Point3D;
     getPlanePositionFromPosition(point: Point): Point2D;
+    getPointFromPosition(point: Point): Point3D;
     getPositionFromIndex(index: Index): Point;
     getPositionFromPlanePoint(point2D: Point2D, k?: number): Point;
     getPositionHelper(): PositionHelper;
+    getProjectedValueAtIndex(index: Index): number | undefined;
+    getProjectedValuesAtPosition(position: Point): VolumeValue[];
     getRescaledImageValue(position: Point): number | undefined;
     getScrollDimIndex(): number;
     getSegmentHighlight(): {
@@ -1697,6 +1762,11 @@ export class ViewController {
         opacity: number;
     } | undefined;
     getSegmentNumbersAtPosition(position: Point): number[];
+    getSlabHalfExtent(): number;
+    getSlabProjectionMode(): SlabProjectionMode;
+    getSlabSourcePosition(planePoint: Point2D): Point;
+    getSlabSpacing(): number;
+    getSlabThickness(): number;
     getSopClassUid(): string | undefined;
     getVolumeIndexForImageUid(uid: string, frameNumber?: number): number | undefined;
     getWindowLevel(): WindowLevel;
@@ -1709,9 +1779,11 @@ export class ViewController {
     isMonochrome(): boolean;
     isPlaying(): boolean;
     isPositionInBounds(position?: Point): boolean;
+    isSlabProjection(): boolean;
     moreThanOne(dim: number): boolean;
     play(): void;
     resetPosition(): void;
+    resetSlab(): void;
     resetWindowLevel(): void;
     setColourMap(name: string): void;
     setContourThickness(thickness: number): void;
@@ -1721,6 +1793,8 @@ export class ViewController {
     setImage(img: Image_2): void;
     setMaskViewHelper(helper: MaskSegmentViewHelper): void;
     setSegmentHighlight(segmentNumber?: number, opacity?: number): void;
+    setSlabProjectionMode(mode: SlabProjectionMode, silent?: boolean): void;
+    setSlabThickness(thickness: number, silent?: boolean): void;
     setViewAlphaFunction(func: (value: number[] | number, index: number) => number): void;
     setWindowLevel(wl: WindowLevel): void;
     setWindowLevelPreset(name: string): void;
