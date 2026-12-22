@@ -3147,9 +3147,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"diff2html@npm:^3.5.0":
-  version: 3.5.0
-  resolution: "diff2html@npm:3.5.0"
+"diff2html@npm:^3.8.16":
+  version: 3.8.16
+  resolution: "diff2html@npm:3.8.16"
   dependencies:
     "@profoundlogic/hogan": "npm:^3.0.4"
     diff: "npm:^9.0.0"
@@ -3157,7 +3157,7 @@ __metadata:
   dependenciesMeta:
     highlight.js:
       optional: true
-  checksum: 10c0/df2e3e7f5ffeea6436aa60e704d1b9bbe778161e4b19d82e539bc69c73192182e010ba9dd3afcfa92037d3a7fac3c164ac3b946ed24246e19ffaa33322b96be2
+  checksum: 10c0/06fea7c6c3c96e38b6389321f23772c4c71ca5107a69ca8147afda989a0f018c4a8645b85256ed8a5c37d3758c8e111b2c582cb8734e696a692f03475c8fd2d0
   languageName: node
   linkType: hard
 
@@ -3303,7 +3303,7 @@ __metadata:
     clean-jsdoc-theme: "npm:^5.4.0"
     dcmstdtojs: "npm:0.2.0"
     diff: "npm:^9.0.0"
-    diff2html: "npm:^3.5.0"
+    diff2html: "npm:^3.8.16"
     eslint: "npm:^10.17.0"
     eslint-plugin-jsdoc: "npm:^65.8.0"
     globals: "npm:^17.15.0"
