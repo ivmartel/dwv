@@ -272,7 +272,7 @@ export class InfoData extends EventTarget {
 
     const sliceInfoData = this.#infoData[this.#currentDataUid];
     if (typeof sliceInfoData === 'undefined') {
-      console.warn(`No slice info data for: ${this.#currentDataUid}`);
+      logger.warn(`No slice info data for: ${this.#currentDataUid}`);
       return;
     }
 
@@ -437,16 +437,24 @@ function createInfoData(dicomElements, configs) {
     const po0 = poElement.value[0];
     const po1 = poElement.value[1];
     datas.push({
-      pos: 'cr', value: po0, format: '{v0}'
+      pos: 'cr',
+      value: po0,
+      format: '{v0}'
     });
     datas.push({
-      pos: 'cl', value: getReverseOrientation(po0), format: '{v0}'
+      pos: 'cl',
+      value: getReverseOrientation(po0),
+      format: '{v0}'
     });
     datas.push({
-      pos: 'bc', value: po1, format: '{v0}'
+      pos: 'bc',
+      value: po1,
+      format: '{v0}'
     });
     datas.push({
-      pos: 'tc', value: getReverseOrientation(po1), format: '{v0}'
+      pos: 'tc',
+      value: getReverseOrientation(po1),
+      format: '{v0}'
     });
   }
 

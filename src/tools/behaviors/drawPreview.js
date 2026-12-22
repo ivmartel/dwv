@@ -315,7 +315,12 @@ export class DrawPreview {
   #setAutoColour(drawLayer) {
     if (this.#autoShapeColour) {
       const colours = [
-        '#ffff80', '#ff80ff', '#80ffff', '#80ff80', '8080ff', 'ff8080'
+        '#ffff80',
+        '#ff80ff',
+        '#80ffff',
+        '#80ff80',
+        '8080ff',
+        'ff8080'
       ];
       const drawLayerId = drawLayer.getId();
       const layerId = drawLayerId.substring(drawLayerId.length - 1);

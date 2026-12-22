@@ -28,6 +28,10 @@ vi.mock('../../src/utils/logger.js', () => ({
 
 import {WindowLevel} from '../../src/tools/windowLevel.js';
 
+/**
+ * @file Tests for the 'tools/windowLevel.js' file.
+ */
+
 describe('WindowLevel', () => {
 
   afterEach(() => {

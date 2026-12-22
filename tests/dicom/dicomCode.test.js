@@ -7,14 +7,23 @@ import {
   getDicomCodeItem,
   getSegmentationCode,
   getConceptNameCode,
-  getMeasurementUnitsCode
+  getMeasurementUnitsCode,
+  getQuantificationName,
+  getDerivationCode,
+  getDerivationQuantificationName,
+  isDerivationQuantification,
+  getIntensityConceptCode,
+  getDwvDicomCode,
+  DwvCodes,
+  getEnglishLanguageCode,
+  getImagingProcedureCode
 } from '../../src/dicom/dicomCode.js';
 import {
   getElementsFromSimpleTagValues
 } from '../../src/dicom/simpleTagValues.js';
 
 /**
- * Tests for the 'dicom/dicomCode.js' file.
+ * @file Tests for the 'dicom/dicomCode.js' file.
  */
 
 describe('dicom', () => {
@@ -51,8 +60,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link DicomCode} using simple DICOM data.
-   *
-   * @function module:tests/dicom~dicomCodeClass
    */
   test('DICOM code class', () => {
     const meaning0 = 'code0';
@@ -96,6 +103,36 @@ describe('dicom', () => {
     };
     testCode(code03, assert, 'Test #03 (URN)');
 
+    // coding scheme version
+    const code05 = new DicomCode('Prostate');
+    code05.value = '41216001';
+    code05.schemeDesignator = 'SCT';
+    code05.schemeVersion = '2024-03';
+    const item05 = getDicomCodeItem(code05);
+    assert.deepEqual(Object.keys(item05), [
+      'CodeValue',
+      'CodingSchemeDesignator',
+      'CodingSchemeVersion',
+      'CodeMeaning'
+    ], 'Test #05 item keys and order');
+    const code05b = getCode(getElementsFromSimpleTagValues(item05));
+    assert.equal(code05b.schemeVersion, '2024-03',
+      'Test #05 scheme version');
+    // no version without designator
+    const code06 = new DicomCode('HIPAA Privacy Rule');
+    code06.urnValue = 'urn:lex:us:federal';
+    code06.schemeVersion = '1';
+    const item06 = getDicomCodeItem(code06);
+    assert.equal(item06.CodingSchemeVersion, undefined,
+      'Test #06 no scheme version without designator');
+    const code06b = getCode(getElementsFromSimpleTagValues({
+      URNCodeValue: 'urn:lex:us:federal',
+      CodingSchemeVersion: '1',
+      CodeMeaning: 'HIPAA Privacy Rule'
+    }));
+    assert.equal(code06b.schemeVersion, undefined,
+      'Test #06 scheme version not read without designator');
+
     const code04 = new DicomCode('a');
     code04.value = '0';
     code04.schemeDesignator = 'TEST';
@@ -106,8 +143,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link DicomCode} dictionary.
-   *
-   * @function module:tests/dicom~dictionary
    */
   test('dictionary', () => {
     let count = 0;
@@ -124,8 +159,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getSegmentationCode}.
-   *
-   * @function module:tests/dicom~getsegmentationcode
    */
   test('getSegmentationCode', () => {
     const code0 = getSegmentationCode();
@@ -137,8 +170,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getConceptNameCode}.
-   *
-   * @function module:tests/dicom~getconceptnamecode
    */
   test('getConceptNameCode', () => {
     const code0 = getConceptNameCode('test');
@@ -149,12 +180,86 @@ describe('dicom', () => {
     theoCode1.value = '103339001';
     theoCode1.schemeDesignator = 'SCT';
     assert.ok(isEqualCode(code1, theoCode1), 'getConceptNameCode #1');
+    assert.equal(code1.meaning, 'Long Axis', 'getConceptNameCode #1 meaning');
+
+    // DCM code: meaning from the DICOM definition, not the name
+    const code2 = getConceptNameCode('height');
+    assert.equal(code2.value, '121207', 'getConceptNameCode #2 value');
+    assert.equal(code2.schemeDesignator, 'DCM', 'getConceptNameCode #2 scheme');
+    assert.equal(code2.meaning, 'Height', 'getConceptNameCode #2 meaning');
+
+    // legacy statistic code
+    const code3 = getConceptNameCode('min');
+    assert.equal(code3.meaning, 'Pixel by pixel Minimum',
+      'getConceptNameCode #3 meaning');
+    assert.equal(getQuantificationName(code3), 'min',
+      'getQuantificationName #3');
+  });
+
+  /**
+   * Tests for {@link getDerivationCode}.
+   */
+  test('getDerivationCode', () => {
+    assert.equal(getDerivationCode('test'), undefined,
+      'getDerivationCode #0');
+    assert.notOk(isDerivationQuantification('length'),
+      'isDerivationQuantification length');
+
+    const names = {
+      min: {value: '255605001', meaning: 'Minimum'},
+      max: {value: '56851009', meaning: 'Maximum'},
+      mean: {value: '373098007', meaning: 'Mean'},
+      median: {value: '373099004', meaning: 'Median'},
+      stdDev: {value: '386136009', meaning: 'Standard Deviation'}
+    };
+    for (const name in names) {
+      assert.ok(isDerivationQuantification(name),
+        `isDerivationQuantification ${name}`);
+      const code = getDerivationCode(name);
+      assert.equal(code.schemeDesignator, 'SCT', `${name} scheme`);
+      assert.equal(code.value, names[name].value, `${name} value`);
+      assert.equal(code.meaning, names[name].meaning, `${name} meaning`);
+      assert.equal(getDerivationQuantificationName(code), name,
+        `${name} reverse`);
+    }
+  });
+
+  /**
+   * Tests for {@link getIntensityConceptCode}.
+   */
+  test('getIntensityConceptCode', () => {
+    const ct = getIntensityConceptCode('CT');
+    assert.equal(ct.value, '112031', 'CT value');
+    assert.equal(ct.meaning, 'Attenuation Coefficient', 'CT meaning');
+    const mr = getIntensityConceptCode('MR');
+    assert.equal(mr.value, '110852', 'MR value');
+    assert.equal(getIntensityConceptCode('PT'), undefined, 'PT');
+    assert.equal(getIntensityConceptCode('XA'), undefined, 'XA');
+  });
+
+  /**
+   * Tests for report level codes.
+   */
+  test('report codes', () => {
+    const colour = getDwvDicomCode(DwvCodes.Colour);
+    assert.equal(colour.schemeDesignator, '99DWV', 'dwv scheme');
+    assert.equal(colour.value, 'COLOUR', 'dwv value');
+
+    const language = getEnglishLanguageCode();
+    assert.equal(language.schemeDesignator, 'RFC5646', 'language scheme');
+    assert.equal(language.value, 'en-US', 'language value');
+
+    const procedure = getImagingProcedureCode();
+    assert.equal(procedure.schemeDesignator, 'SCT', 'procedure scheme');
+    assert.equal(procedure.value, '363679005', 'procedure value');
+    assert.equal(procedure.meaning, 'Imaging procedure', 'procedure meaning');
+
+    assert.equal(DcmCodes.ProcedureReported.meaning, 'Procedure reported',
+      'procedure reported meaning');
   });
 
   /**
    * Tests for {@link getMeasurementUnitsCode}.
-   *
-   * @function module:tests/dicom~getmeasurementunitscode
    */
   test('getMeasurementUnitsCode', () => {
     const code0 = getMeasurementUnitsCode('test');
@@ -168,6 +273,10 @@ describe('dicom', () => {
     theoCode1.value = 'mm';
     theoCode1.schemeDesignator = 'UCUM';
     assert.ok(isEqualCode(code1, theoCode1), 'getMeasurementUnitsCode #1');
+    assert.equal(code1.meaning, 'millimeter',
+      'getMeasurementUnitsCode #1 meaning');
+    assert.equal(code0.meaning, 'no units',
+      'getMeasurementUnitsCode #0 meaning');
   });
 
 });

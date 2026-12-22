@@ -2,7 +2,7 @@ import {describe, test, assert} from 'vitest';
 import {RleDecoder} from '../../../src/decoders/dwv/rle.js';
 
 /**
- * Tests for the 'decoders/dwv/rle.js' file.
+ * @file Tests for the 'decoders/dwv/rle.js' file.
  */
 
 // ---------------------------------------------------------------------------

@@ -24,12 +24,14 @@ const TagKeys = {
   SourceImageSequence: '00082112',
   ReferencedSOPClassUID: '00081150',
   ReferencedSOPInstanceUID: '00081155',
+  ReferencedFrameNumber: '00081160',
   FrameContentSequence: '00209111',
   DimensionIndexValue: '00209157',
   DimensionOrganizationSequence: '00209221',
   DimensionOrganizationUID: '00209164',
   DimensionIndexSequence: '00209222',
   DimensionIndexPointer: '00209165',
+  FunctionalGroupPointer: '00209167',
   DimensionDescriptionLabel: '00209421',
   SegmentIdentificationSequence: '0062000A',
   ReferencedSegmentNumber: '0062000B',
@@ -85,6 +87,11 @@ export function getDimensionOrganization(dataElements) {
         indexSq[i][TagKeys.DimensionDescriptionLabel];
       if (typeof descriptionLabelEl !== 'undefined') {
         index.DimensionDescriptionLabel = descriptionLabelEl.value[0];
+      }
+      // Functional Group Pointer (conditional)
+      const groupPointerEl = indexSq[i][TagKeys.FunctionalGroupPointer];
+      if (typeof groupPointerEl !== 'undefined') {
+        index.FunctionalGroupPointer = groupPointerEl.value[0];
       }
       // store
       indices.push(index);
@@ -201,6 +208,12 @@ export function getFunctionalGroup(dataElements) {
             'undefined') {
             sourceImage.referencedSOPInstanceUID =
               sourceImageSq[j][TagKeys.ReferencedSOPInstanceUID].value[0];
+          }
+          // Referenced Frame Number
+          if (typeof sourceImageSq[j][TagKeys.ReferencedFrameNumber] !==
+            'undefined') {
+            sourceImage.referencedFrameNumber = Number(
+              sourceImageSq[j][TagKeys.ReferencedFrameNumber].value[0]);
           }
           sourceImages.push(sourceImage);
         }
@@ -345,14 +358,16 @@ export function isEqualFunctionalGroup(group1, group2) {
     isEqual = isEqual &&
       derivationImage1.sourceImages.length ===
       derivationImage2.sourceImages.length;
-    for (let j = 0; j < derivationImage1.length; ++j) {
+    for (let j = 0; j < derivationImage1.sourceImages.length; ++j) {
       const sourceImage1 = derivationImage1.sourceImages[j];
       const sourceImage2 = derivationImage2.sourceImages[j];
       isEqual = isEqual &&
         sourceImage1.referencedSOPClassUID ===
         sourceImage2.referencedSOPClassUID &&
         sourceImage1.referencedSOPInstanceUID ===
-        sourceImage2.referencedSOPInstanceUID;
+        sourceImage2.referencedSOPInstanceUID &&
+        sourceImage1.referencedFrameNumber ===
+        sourceImage2.referencedFrameNumber;
     }
   }
 
@@ -402,13 +417,19 @@ export function getDicomFunctionalGroupItem(funcGroup) {
     for (const derivationImage of funcGroup.derivationImages) {
       const sourceImages = [];
       for (const sourceImage of derivationImage.sourceImages) {
-        sourceImages.push({
+        const sourceImageItem = {
           PurposeOfReferenceCodeSequence: {
             value: [sourceImgPurposeOfReferenceCode]
           },
           ReferencedSOPClassUID: sourceImage.referencedSOPClassUID,
           ReferencedSOPInstanceUID: sourceImage.referencedSOPInstanceUID
-        });
+        };
+        // the frame of a multi-frame source image
+        if (typeof sourceImage.referencedFrameNumber !== 'undefined') {
+          sourceImageItem.ReferencedFrameNumber =
+            sourceImage.referencedFrameNumber;
+        }
+        sourceImages.push(sourceImageItem);
       }
 
       derivationImageItems.push({

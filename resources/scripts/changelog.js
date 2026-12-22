@@ -1,7 +1,14 @@
-// Generate the changelog section of a release from the closed issues
-// of its GitHub milestone (milestone title = release version).
-// Usage: node resources/scripts/changelog.js 0.37.0 > new.md
+// Generate the changelog section of a release or pre-release (beta or
+// release candidate) from the closed issues of its GitHub milestone
+// (milestone title = release version, for ex '0.38.0' for '0.38.0',
+// '0.38.0-beta.2' and '0.38.0-rc.1').
+// Usage: node resources/scripts/changelog.js <version> [--update]
+// Without --update, print the section. With --update, add it on top of
+// CHANGELOG.md and remove any previous pre-release section: the changelog
+// only keeps the latest pre-release, and a release replaces it.
 // Set GITHUB_TOKEN to avoid the unauthenticated API rate limit.
+
+import {readFileSync, writeFileSync} from 'node:fs';
 
 const repo = 'ivmartel/dwv';
 // issues with these labels are skipped
@@ -50,16 +57,38 @@ function formatDate(date) {
 }
 
 const version = process.argv[2];
-if (!version) {
-  console.error('Usage: node changelog.js <release version, m.n.p>');
+const update = process.argv[3] === '--update';
+if (!/^\d+\.\d+\.\d+(-(beta|rc)\.\d+)?$/.test(version || '') ||
+  (process.argv[3] && !update)) {
+  console.error('Usage: node changelog.js <version, m.n.p[-(beta|rc).b]>' +
+    ' [--update]');
   process.exit(1);
+}
+// the milestone of a pre-release is its release
+const release = version.split('-')[0];
+const tag = `v${version}`;
+
+const changelogFile = 'CHANGELOG.md';
+const changelogTitle = '# Changelog\n\n';
+const separator = '\n\n---\n\n';
+let changelog;
+if (update) {
+  changelog = readFileSync(changelogFile, 'utf8');
+  if (!changelog.startsWith(changelogTitle)) {
+    console.error(`Unexpected ${changelogFile} title`);
+    process.exit(1);
+  }
+  if (changelog.includes(`## [${tag}]`)) {
+    console.error(`${changelogFile} already contains '${tag}'`);
+    process.exit(1);
+  }
 }
 
 const apiUrl = `https://api.github.com/repos/${repo}`;
 const milestones = await getAll(`${apiUrl}/milestones?state=all&per_page=100`);
-const milestone = milestones.find((item) => item.title === version);
+const milestone = milestones.find((item) => item.title === release);
 if (!milestone) {
-  console.error(`No milestone with title: ${version}`);
+  console.error(`No milestone with title: ${release}`);
   process.exit(1);
 }
 
@@ -73,7 +102,6 @@ const issues = (await getAll(`${apiUrl}/issues?state=closed&per_page=100` +
   .filter((issue) => !issue.labelNames.some(
     (name) => ignoreLabels.includes(name)));
 
-const tag = `v${version}`;
 let text = `## [${tag}](https://github.com/${repo}/releases/tag/${tag})` +
   ` - ${formatDate(new Date())}\n`;
 const done = new Set();
@@ -89,4 +117,16 @@ for (const [title, labels] of Object.entries(groups)) {
     text += `- ${issue.title} [#${issue.number}](${issue.html_url})\n`;
   }
 }
-process.stdout.write(text);
+
+if (update) {
+  // sections are separated by a '---' line, pre-release ones have a
+  // '-beta.' or '-rc.' tag in their title
+  const sections = changelog.slice(changelogTitle.length).trim()
+    .split(separator)
+    .filter((section) => !/^## \[v[^\]]*-(beta|rc)\./.test(section));
+  sections.unshift(text.trim());
+  writeFileSync(changelogFile,
+    `${changelogTitle}${sections.join(separator)}\n`);
+} else {
+  process.stdout.write(text);
+}

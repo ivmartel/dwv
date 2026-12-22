@@ -2,6 +2,7 @@ import {describe, test, expect, vi} from 'vitest';
 import {
   getImage2DSize,
   getPixelSpacing,
+  getLengthInfo,
   getPixelAspectRatio,
   getSpacingFromMeasure,
   getTagPixelUnit,
@@ -17,15 +18,13 @@ import {Spacing} from '../../src/image/spacing.js';
 import {Matrix33} from '../../src/math/matrix.js';
 
 /**
- * Tests for the 'dicom/dicomImage.js' file.
+ * @file Tests for the 'dicom/dicomImage.js' file.
  */
 
 describe('dicom', () => {
 
   /**
    * Tests for {@link getPixelSpacing}.
-   *
-   * @function module:tests/dicom~getpixelspacing
    */
   test('getPixelSpacing', () => {
     const TagKeys = {
@@ -146,9 +145,65 @@ describe('dicom', () => {
   });
 
   /**
+   * Tests for {@link getLengthInfo}.
+   */
+  test('getLengthInfo - #DWV-REQ-UI-07-009 Measure units', () => {
+    const TagKeys = {
+      PixelSpacing: '00280030',
+      ImagerPixelSpacing: '00181164',
+      NominalScannedPixelSpacing: '00182010',
+      DistanceSourceToDetector: '00181110',
+      DistanceSourceToPatient: '00181111',
+      EstimatedRadiographicMagnificationFactor: '00181114'
+    };
+    const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const values = [1.2, 1.1];
+
+    // no spacing: pixel
+    expect(getLengthInfo({})).toStrictEqual({unit: 'unit.pixel'});
+
+    // PixelSpacing: mm
+    const elements01 = {};
+    elements01[TagKeys.PixelSpacing] = {value: values};
+    expect(getLengthInfo(elements01)).toStrictEqual({unit: 'unit.mm'});
+
+    // PixelSpacing and ImagerPixelSpacing: mm (PixelSpacing wins)
+    const elements02 = {};
+    elements02[TagKeys.PixelSpacing] = {value: values};
+    elements02[TagKeys.ImagerPixelSpacing] = {value: values};
+    expect(getLengthInfo(elements02)).toStrictEqual({unit: 'unit.mm'});
+
+    // raw ImagerPixelSpacing: mm at detector
+    const elements10 = {};
+    elements10[TagKeys.ImagerPixelSpacing] = {value: values};
+    expect(getLengthInfo(elements10)).toStrictEqual(
+      {unit: 'unit.mm', reference: 'detector'});
+
+    // ImagerPixelSpacing corrected by magnification factor: mm
+    const elements11 = {};
+    elements11[TagKeys.ImagerPixelSpacing] = {value: values};
+    elements11[TagKeys.EstimatedRadiographicMagnificationFactor] = {
+      value: [1.5]
+    };
+    expect(getLengthInfo(elements11)).toStrictEqual({unit: 'unit.mm'});
+
+    // ImagerPixelSpacing corrected by distances: mm
+    const elements12 = {};
+    elements12[TagKeys.ImagerPixelSpacing] = {value: values};
+    elements12[TagKeys.DistanceSourceToDetector] = {value: [4]};
+    elements12[TagKeys.DistanceSourceToPatient] = {value: [2]};
+    expect(getLengthInfo(elements12)).toStrictEqual({unit: 'unit.mm'});
+
+    // NominalScannedPixelSpacing: mm
+    const elements20 = {};
+    elements20[TagKeys.NominalScannedPixelSpacing] = {value: values};
+    expect(getLengthInfo(elements20)).toStrictEqual({unit: 'unit.mm'});
+
+    consoleSpy.mockRestore();
+  });
+
+  /**
    * Tests for {@link isMonochrome}.
-   *
-   * @function module:tests/dicom~ismonochrome
    */
   test('isMonochrome', () => {
     // ok
@@ -170,8 +225,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getImage2DSize}.
-   *
-   * @function module:tests/dicom~getImage2DSize
    */
   test('getImage2DSize', () => {
     const TagKeys = {
@@ -201,8 +254,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getPixelAspectRatio}.
-   *
-   * @function module:tests/dicom~getPixelAspectRatio
    */
   test('getPixelAspectRatio', () => {
     const TagKeys = {
@@ -225,8 +276,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getSpacingFromMeasure}.
-   *
-   * @function module:tests/dicom~getSpacingFromMeasure
    */
   test('getSpacingFromMeasure', () => {
     const TagKeys = {
@@ -260,8 +309,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getTagPixelUnit}.
-   *
-   * @function module:tests/dicom~getTagPixelUnit
    */
   test('getTagPixelUnit', () => {
     const TagKeys = {
@@ -296,8 +343,6 @@ describe('dicom', () => {
 
   /**
    * Tests for (@link getOrientationMatrix}.
-   *
-   * @function module:tests/dicom~getOrientationMatrix
    */
   test('getOrientationMatrix', () => {
     const TagKeys = {
@@ -329,8 +374,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getDicomMeasureItem}.
-   *
-   * @function module:tests/dicom~getDicomMeasureItem
    */
   test('getDicomMeasureItem', () => {
     const spacing = new Spacing([1.5, 2.5, 3.5]);
@@ -343,17 +386,15 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getDicomPlaneOrientationItem}.
-   *
-   * @function module:tests/dicom~getDicomPlaneOrientationItem
    */
   test('getDicomPlaneOrientationItem', () => {
-    /* eslint-disable @stylistic/js/array-element-newline */
+    /* eslint-disable @stylistic/js/list-style */
     const matrix = new Matrix33([
       1, 0, 0,
       0, 1, 0,
       0, 0, 1
     ]);
-    /* eslint-enable @stylistic/js/array-element-newline */
+    /* eslint-enable @stylistic/js/list-style */
     const item = getDicomPlaneOrientationItem(matrix);
 
     expect(item).toBeDefined();
@@ -362,8 +403,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getPhotometricInterpretation}.
-   *
-   * @function module:tests/dicom~getPhotometricInterpretation
    */
   test('getPhotometricInterpretation', () => {
     const TagKeys = {
@@ -423,8 +462,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link isSecondatyCapture}.
-   *
-   * @function module:tests/dicom~isSecondatyCapture
    */
   test('isSecondatyCapture', () => {
     // valid secondary capture UIDs
@@ -441,8 +478,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getReferencedSeriesUID}.
-   *
-   * @function module:tests/dicom~getReferencedSeriesUID
    */
   test('getReferencedSeriesUID', () => {
     const TagKeys = {

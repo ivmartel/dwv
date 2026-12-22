@@ -11,6 +11,14 @@ export class BinaryPixGenerator {
   #squares;
 
   /**
+   * The segment number of each frame (1-based), undefined to use
+   * the frame number.
+   *
+   * @type {number[]|undefined}
+   */
+  #frameSegmentNumbers;
+
+  /**
    * @param {object} options The generator options.
    */
   constructor(options) {
@@ -21,6 +29,7 @@ export class BinaryPixGenerator {
     if (typeof options.shape !== 'undefined') {
       this.#shape = options.shape;
     }
+    this.#frameSegmentNumbers = options.frameSegmentNumbers;
 
     if (typeof options.segmentSquares !== 'undefined') {
       this.#squares = options.segmentSquares;
@@ -57,6 +66,18 @@ export class BinaryPixGenerator {
   }
 
   /**
+   * Get the square key of a frame: its segment number if known,
+   * its frame number otherwise.
+   *
+   * @param {number} f The frame index.
+   * @returns {string} The key.
+   */
+  #getSquareKey(f) {
+    const segmentNumber = this.#frameSegmentNumbers?.[f];
+    return String(typeof segmentNumber !== 'undefined' ? segmentNumber : f + 1);
+  }
+
+  /**
    * @param {number} i The column index.
    * @param {number} j The row index.
    * @param {number} f The frame index.
@@ -79,7 +100,7 @@ export class BinaryPixGenerator {
    * @returns {number} The value.
    */
   #getValueSquare = (i, j, f) => {
-    const sq = this.#squares[String(f + 1)];
+    const sq = this.#squares[this.#getSquareKey(f)];
     const inRange = i >= sq.minI && i < sq.maxI &&
       j >= sq.minJ && j < sq.maxJ;
     return inRange ? 1 : 0;
@@ -94,7 +115,7 @@ export class BinaryPixGenerator {
   #getValueDiamond = (i, j, f) => {
     let res = 0;
 
-    const sq = this.#squares[String(f + 1)];
+    const sq = this.#squares[this.#getSquareKey(f)];
     const middleI = sq.minI + Math.floor((sq.maxI - sq.minI) * 0.5);
     const middleJ = sq.minJ + Math.floor((sq.maxJ - sq.minJ) * 0.5);
 

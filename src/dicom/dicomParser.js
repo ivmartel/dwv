@@ -38,8 +38,17 @@ import {logger} from '../utils/logger.js';
  * @returns {string} The version of the library.
  */
 export function getDwvVersion() {
-  return '0.37.0';
+  return '0.38.0';
 }
+
+/**
+ * Pre-release tags, in increasing order, and their
+ * Unique Identifier (UI) number.
+ */
+const preReleaseTags = [
+  {tag: 'beta', uiNumber: '99'},
+  {tag: 'rc', uiNumber: '98'}
+];
 
 /**
  * Get the version of the library as a Unique Identifier (UI),
@@ -48,8 +57,13 @@ export function getDwvVersion() {
  * @returns {string} The UI version of the library.
  */
 export function getDwvVersionUI() {
-  // replace beta with '.99'
-  return getDwvVersion().replace('-beta', '.99');
+  // replace the pre-release tag with its number
+  // (for ex '-beta' with '.99')
+  let version = getDwvVersion();
+  for (const item of preReleaseTags) {
+    version = version.replace(`-${item.tag}`, `.${item.uiNumber}`);
+  }
+  return version;
 }
 
 /**
@@ -93,15 +107,22 @@ export function getDwvVersionFromImplementationClassUID(uid) {
   const dwvPrefix = getDwvUIDPrefix();
   if (uid.startsWith(dwvPrefix)) {
     // reverse getDwvVersionUI
-    version = uid.substring(dwvPrefix.length + 1).replace('.99', '-beta');
+    const parts = uid.substring(dwvPrefix.length + 1).split('.');
+    version = parts.slice(0, 3).join('.');
+    if (parts.length > 3) {
+      const tagItem = preReleaseTags.find(
+        (item) => item.uiNumber === parts[3]);
+      const tag = typeof tagItem !== 'undefined' ? tagItem.tag : parts[3];
+      version += `-${[tag].concat(parts.slice(4)).join('.')}`;
+    }
   }
   return version;
 }
 
 /**
  * Split a string version into parts.
- * The input version follows a 'm.n.p[-beta.q]' version sheme (related
- *   to semantic versioning).
+ * The input version follows a 'm.n.p[-tag.q]' version sheme (related
+ *   to semantic versioning), tag being 'beta' or 'rc'.
  *
  * @param {string} version The version.
  * @returns {string[]} The splited version.
@@ -117,8 +138,8 @@ function splitVersion(version) {
 
 /**
  * Compare versions.
- * The input versions follow a 'm.n.p[-beta.q]' version sheme (related
- *   to semantic versioning).
+ * The input versions follow a 'm.n.p[-tag.q]' version sheme (related
+ *   to semantic versioning), tag being 'beta' or 'rc'.
  *
  * @param {string} a The first version.
  * @param {string} b The second version.
@@ -135,22 +156,32 @@ export function compareVersions(a, b) {
       break;
     }
   }
-  // beta part
+  // pre-release part
   if (res === 0) {
-    const betaIndex = 4;
-    const betaA = splitA[betaIndex];
-    const betaB = splitB[betaIndex];
-    if (typeof betaA === 'undefined' &&
-      typeof betaB === 'undefined') {
+    const tagIndex = 3;
+    const tagA = splitA[tagIndex];
+    const tagB = splitB[tagIndex];
+    if (typeof tagA === 'undefined' &&
+      typeof tagB === 'undefined') {
       res = 0;
-    } else if (typeof betaA === 'undefined' &&
-      typeof betaB !== 'undefined') {
+    } else if (typeof tagA === 'undefined' &&
+      typeof tagB !== 'undefined') {
       res = 1;
-    } else if (typeof betaA !== 'undefined' &&
-      typeof betaB === 'undefined') {
+    } else if (typeof tagA !== 'undefined' &&
+      typeof tagB === 'undefined') {
       res = -1;
     } else {
-      res = parseInt(betaA, 10) - parseInt(betaB, 10);
+      // tag order (beta < rc)
+      const getTagOrder = function (tag) {
+        return preReleaseTags.findIndex((item) => item.tag === tag);
+      };
+      res = getTagOrder(tagA) - getTagOrder(tagB);
+      // tag number
+      if (res === 0) {
+        const numberIndex = 4;
+        res = parseInt(splitA[numberIndex], 10) -
+          parseInt(splitB[numberIndex], 10);
+      }
     }
   }
   return res;
@@ -158,8 +189,8 @@ export function compareVersions(a, b) {
 
 /**
  * Check if a version in inside bounds (bounds inclusives).
- * The input version follows a 'm.n.p[-beta.q]' version sheme (related
- *   to semantic versioning).
+ * The input version follows a 'm.n.p[-tag.q]' version sheme (related
+ *   to semantic versioning), tag being 'beta' or 'rc'.
  *
  * @param {string} version The version to check.
  * @param {string} min The minimum version.
@@ -635,10 +666,12 @@ function isKnownVR(vr) {
  * Small list of used tag keys.
  */
 const TagKeys = {
+  FileMetaInformationGroupLength: '00020000',
   TransferSyntax: '00020010',
   SpecificCharacterSet: '00080005',
   Rows: '00280010',
   Columns: '00280011',
+  SamplesPerPixel: '00280002',
   NumberOfFrames: '00280008',
   BitsAllocated: '00280100',
   PixelRepresentation: '00280103',
@@ -1106,10 +1139,17 @@ export class DicomParser {
           data.push(reader.readBinaryArray(
             offset, vl, pixelTags.imageBufferSize));
         } else if (bitsAllocated === 8) {
+          // an odd number of values ends with a padding byte
+          const expectedSize =
+            pixelTags.imageBufferSize * pixelTags.samplesPerPixel;
+          let size = vl;
+          if (vl === expectedSize + 1) {
+            size = expectedSize;
+          }
           if (pixelRepresentation === 0) {
-            data.push(reader.readUint8Array(offset, vl));
+            data.push(reader.readUint8Array(offset, size));
           } else {
-            data.push(reader.readInt8Array(offset, vl));
+            data.push(reader.readInt8Array(offset, size));
           }
         } else if (bitsAllocated === 16) {
           if (pixelRepresentation === 0) {
@@ -1151,9 +1191,17 @@ export class DicomParser {
       } else if (vrType === 'Int64') {
         data = reader.readInt64Array(offset, vl);
       } else if (vrType === 'Float32') {
-        data = Array.from(reader.readFloat32Array(offset, vl));
+        data = reader.readFloat32Array(offset, vl);
+        // keep as binary for 'O*' VR
+        if (vr[0] !== 'O') {
+          data = Array.from(data);
+        }
       } else if (vrType === 'Float64') {
-        data = Array.from(reader.readFloat64Array(offset, vl));
+        data = reader.readFloat64Array(offset, vl);
+        // keep as binary for 'O*' VR
+        if (vr[0] !== 'O') {
+          data = Array.from(data);
+        }
       } else if (vrType === 'string') {
         const stream = reader.readUint8Array(offset, vl);
         if (isCharSetStringVR(vr)) {
@@ -1300,24 +1348,47 @@ export class DicomParser {
     const magicword = this.#decodeString(metaReader.readUint8Array(offset, 4));
     offset += 4 * Uint8Array.BYTES_PER_ELEMENT;
     if (magicword === 'DICM') {
-      // 0002, 0000: FileMetaInformationGroupLength (vr='UL')
-      dataElement = this.#readDataElement(metaReader, offset, false);
-      dataElement.value = this.#interpretElement(dataElement, metaReader);
-      // increment offset
-      offset = dataElement.endOffset;
-      // store the data element
-      this.#dataElements[dataElement.tag.getKey()] = dataElement;
-      // get meta length
-      const metaLength = dataElement.value[0];
-
-      // meta elements
-      const metaEnd = offset + metaLength;
-      while (offset < metaEnd) {
-        // get the data element
+      // meta elements (explicit VR little endian)
+      const firstTag = this.#readTag(metaReader, offset).tag;
+      if (firstTag.getKey() === TagKeys.FileMetaInformationGroupLength) {
+        // 0002, 0000: FileMetaInformationGroupLength (vr='UL')
         dataElement = this.#readDataElement(metaReader, offset, false);
+        dataElement.value = this.#interpretElement(dataElement, metaReader);
+        // increment offset
         offset = dataElement.endOffset;
         // store the data element
         this.#dataElements[dataElement.tag.getKey()] = dataElement;
+        // get meta length
+        const metaLength = dataElement.value[0];
+        if (typeof metaLength !== 'number') {
+          throw new Error(
+            'Not a valid DICOM file (invalid FileMetaInformationGroupLength)'
+          );
+        }
+
+        // meta elements
+        const metaEnd = offset + metaLength;
+        while (offset < metaEnd) {
+          // get the data element
+          dataElement = this.#readDataElement(metaReader, offset, false);
+          offset = dataElement.endOffset;
+          // store the data element
+          this.#dataElements[dataElement.tag.getKey()] = dataElement;
+        }
+      } else {
+        // missing group length (type 1 but sometimes omitted):
+        // read the meta elements while their group is 0002
+        logger.warn('Missing FileMetaInformationGroupLength, ' +
+          'reading the meta elements by group.');
+        const metaGroup = '0002';
+        while (offset + 4 <= buffer.byteLength &&
+          this.#readTag(metaReader, offset).tag.getGroup() === metaGroup) {
+          // get the data element
+          dataElement = this.#readDataElement(metaReader, offset, false);
+          offset = dataElement.endOffset;
+          // store the data element
+          this.#dataElements[dataElement.tag.getKey()] = dataElement;
+        }
       }
 
       // check the TransferSyntaxUID (has to be there!)
@@ -1432,10 +1503,22 @@ export class DicomParser {
         numberOfFrames = parseInt(dataElement.value[0], 10);
       }
 
+      // SamplesPerPixel
+      let samplesPerPixel = 1;
+      dataElement = this.#dataElements[TagKeys.SamplesPerPixel];
+      if (typeof dataElement !== 'undefined') {
+        dataElement.value = this.#interpretElement(dataElement, dataReader);
+        samplesPerPixel = parseInt(dataElement.value[0], 10);
+        if (isNaN(samplesPerPixel)) {
+          samplesPerPixel = 1;
+        }
+      }
+
       pixelTags = {
         pixelRepresentation,
         bitsAllocated,
         numberOfFrames,
+        samplesPerPixel,
         imageBufferSize: undefined
       };
 

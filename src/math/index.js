@@ -1,3 +1,5 @@
+import {logger} from '../utils/logger.js';
+
 /**
  * Immutable index.
  * Warning: the input array is NOT cloned, modifying it will
@@ -164,7 +166,8 @@ export class Index {
     if (dim < values.length) {
       values[dim] += value;
     } else {
-      console.warn('Cannot add to given dimension: ', dim, values.length);
+      logger.warn(
+        `Cannot add to given dimension: ${dim} ${values.length}`);
     }
     return new Index(values);
   }

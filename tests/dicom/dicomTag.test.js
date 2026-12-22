@@ -5,15 +5,13 @@ import {
 } from '../../src/dicom/dicomTag.js';
 
 /**
- * Tests for the 'dicom/dicomTag.js' file.
+ * @file Tests for the 'dicom/dicomTag.js' file.
  */
 
 describe('dicom', () => {
 
   /**
    * Tests for {@link Tag}.
-   *
-   * @function module:tests/dicom~dicomTagClass
    */
   test('DICOM tag class', () => {
     // error cases

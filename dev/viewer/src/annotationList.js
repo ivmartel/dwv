@@ -522,7 +522,7 @@ export class AnnotationList {
 
     // save button
     const saveButton = getButton('Save');
-    saveButton.title = 'Save annnotation group';
+    saveButton.title = 'Save annotation group';
     saveButton.onclick = () => {
       this.#saveAnnotationGroup(dataId);
     };

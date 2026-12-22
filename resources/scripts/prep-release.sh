@@ -7,8 +7,9 @@ set -e
 # print usage information
 usage() {
   echo ""
-  echo "Usage: $0 -r releaseVersion"
-  echo -e "  -r The release version, format 'm.n.p'"
+  echo "Usage: $0 [-r releaseVersion]"
+  echo -e "  -r The release version, format 'm.n.p' (optional, defaults"
+  echo -e "     to the develop package.json version without its beta part)"
   echo -e "  -s The step at which to start (optional, [1,5])"
   echo -e "Example:"
   echo -e "> prep-release -r 0.28.0"
@@ -45,12 +46,8 @@ do
 done
 
 # check option content
-if [ -z "$releaseVersion" ]
-then
-   error "Empty release version";
-   usage
-fi
-if [[ ! "$releaseVersion" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+if [ -n "$releaseVersion" ] &&
+  [[ ! "$releaseVersion" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
 then
    error "Bad release version format: '$releaseVersion'";
    usage
@@ -61,10 +58,23 @@ then
    usage
 fi
 
-info "Preparing release for '$releaseVersion'..."
-
 # run from the root of the repository
 cd "$(git rev-parse --show-toplevel)"
+
+# start from an up to date develop
+if [ $step -eq 1 ]
+then
+  git checkout develop
+  git pull
+fi
+
+# default version from package.json
+if [ -z "$releaseVersion" ]
+then
+  releaseVersion=$(node resources/scripts/update-version.js release --dry-run)
+fi
+
+info "Preparing release for '$releaseVersion'..."
 
 # branch name
 releaseBranch="v${releaseVersion}"
@@ -74,8 +84,6 @@ if [ $step -eq 1 ]
 then
   info "(1/5) create release branch"
 
-  git checkout develop
-  git pull
   git checkout -b $releaseBranch
 
   ((step++))
@@ -86,19 +94,7 @@ if [ $step -eq 2 ]
 then
   info "(2/5) update version number in files"
 
-  a0="  \"version\": \"[0-9]+\.[0-9]+\.[0-9]+-(beta|rc)\.[0-9]+\","
-  b0="  \"version\": \"${releaseVersion}\","
-  sed -i -r "s/${a0}/${b0}/g" package.json
-  a1="  return '[0-9]+\.[0-9]+\.[0-9]+-(beta|rc)\.[0-9]+';"
-  b1="  return '${releaseVersion}';"
-  sed -i -r "s/${a1}/${b1}/g" src/dicom/dicomParser.js
-  # check the replacements happened
-  if ! grep -qF "\"version\": \"${releaseVersion}\"," package.json ||
-    ! grep -qF "return '${releaseVersion}';" src/dicom/dicomParser.js
-  then
-    error "Version number not updated, expected a beta or rc version"
-    exit 1
-  fi
+  node resources/scripts/update-version.js $releaseVersion
 
   ((step++))
 fi
@@ -119,27 +115,8 @@ if [ $step -eq 4 ]
 then
   info "(4/5) update changelog"
 
-  # do not add the release twice
-  if grep -qF "## [${releaseBranch}]" changelog.md
-  then
-    error "Changelog already contains '${releaseBranch}'"
-    exit 1
-  fi
-  # new: release milestone issues
-  node resources/scripts/changelog.js $releaseVersion > new.md
-  # title: changelog title
-  echo -en '# Changelog\n\n' > title.md
-  # line: separator between releases
-  echo -en '\n---\n' > line.md
-  # old: changelog with no title
-  tail -n +2 changelog.md > old.md
-  # concat title + new + line + old
-  cat title.md new.md line.md old.md > changelog.md
-  # clean up
-  rm title.md
-  rm new.md
-  rm line.md
-  rm old.md
+  # add the release milestone issues, replacing the beta ones
+  node resources/scripts/changelog.js $releaseVersion --update
 
   ((step++))
 fi

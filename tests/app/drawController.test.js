@@ -8,9 +8,8 @@ import {
 import * as loggerModule from '../../src/utils/logger.js';
 
 /**
- * Tests for the 'app/drawController.js' file.
+ * @file Tests for the 'app/drawController.js' file.
  */
-/** @module tests/app */
 
 /**
  * Build a minimal annotation-like stub with a given tracking UID.

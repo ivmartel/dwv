@@ -2,7 +2,7 @@ import {describe, test, expect, vi} from 'vitest';
 import {logger} from '../../src/utils/logger.js';
 
 /**
- * Tests for the 'utils/logger' file.
+ * @file Tests for the 'utils/logger' file.
  */
 
 describe('utils', () => {
@@ -37,8 +37,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link utils.logger}.
-   *
-   * @function module:tests/utils~logging
    */
   test('logging', () => {
     // default console log level is WARN

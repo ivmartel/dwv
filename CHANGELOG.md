@@ -1,5 +1,31 @@
 # Changelog
 
+## [v0.38.0](https://github.com/ivmartel/dwv/releases/tag/v0.38.0) - 22/12/2026
+
+### Added
+
+- Support missing FileMetaInformationGroupLength [#2435](https://github.com/ivmartel/dwv/issues/2435)
+- Export mask as DICOM Surface Segmentation [#2418](https://github.com/ivmartel/dwv/issues/2418)
+- Switch to '2.25' UIDs [#2405](https://github.com/ivmartel/dwv/issues/2405)
+- Write DS Numeric Value with length <= 16 [#2395](https://github.com/ivmartel/dwv/issues/2395)
+- Standardise the DICOM SR (TID 1500) annotation output [#2394](https://github.com/ivmartel/dwv/issues/2394)
+- Handle mixed implicit/explicit item sequences [#1043](https://github.com/ivmartel/dwv/issues/1043)
+
+### Fixed
+
+- Missing source frame number in DICOM SEG [#2434](https://github.com/ivmartel/dwv/issues/2434)
+- Cannot load PET with no SUV [#2427](https://github.com/ivmartel/dwv/issues/2427)
+- Annotations on multi-frame instances are not located on their frame [#2416](https://github.com/ivmartel/dwv/issues/2416)
+- RTSTRUCT export loses mask pixels [#2406](https://github.com/ivmartel/dwv/issues/2406)
+
+---
+
+## [v0.37.1](https://github.com/ivmartel/dwv/releases/tag/v0.37.1) - 21/12/2026
+
+- Edit existing seg shifts content [#2426](https://github.com/ivmartel/dwv/issues/2426)
+
+---
+
 ## [v0.37.0](https://github.com/ivmartel/dwv/releases/tag/v0.37.0) - 18/11/2026
 
 ### Added

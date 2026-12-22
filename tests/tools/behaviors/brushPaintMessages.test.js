@@ -5,6 +5,10 @@ import {
   formatString
 } from '../../../src/tools/behaviors/brushPaintMessages.js';
 
+/**
+ * @file Tests for the 'tools/behaviors/brushPaintMessages.js' file.
+ */
+
 describe('brushPaintMessages', () => {
   describe('formatString', () => {
     test('replaces {0} with first value', () => {

@@ -4,6 +4,7 @@ import {Geometry} from './geometry.js';
 import {Size} from './size.js';
 import {getTypedArrayLike} from '../dicom/dicomParser.js';
 import {Spacing} from './spacing.js';
+import {logger} from '../utils/logger.js';
 
 /**
  * @import {Matrix33} from '../math/matrix.js';
@@ -403,7 +404,7 @@ export class ResamplingThread {
 
   constructor() {
     this.#threadPool.onerror = ((e) => {
-      console.error('Resampling failed!', e.error);
+      logger.error(`Resampling failed! ${e.error}`);
     });
   }
 

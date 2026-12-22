@@ -1,5 +1,5 @@
 # Resources
 
-- `doc`: dwv doc resources.
-- `module`: javascript module scripts.
-- `scripts`: apps and update scripts.
+- `api`: dwv api
+- `doc`: dwv doc resources
+- `scripts`: apps and update scripts

@@ -2,15 +2,13 @@ import {describe, test, assert} from 'vitest';
 import {mergeObjects} from '../../src/utils/operator.js';
 
 /**
- * Tests for the 'utils/operator.js' file.
+ * @file Tests for the 'utils/operator.js' file.
  */
 
 describe('utils', () => {
 
   /**
    * Tests for {@link mergeObjects}.
-   *
-   * @function module:tests/utils~mergePbjects
    */
   test('Merge objects', () => {
     const obj001 = {id: {value: ['0']}, a: {value: [1]}, b: {value: [1]}};

@@ -34,10 +34,10 @@ import {
 } from './maskFactory.js';
 import {
   RtStructFactory,
-  getDefaultDicomRTStructJson,
-  bufferToPolygons,
-  simplifyPolygon
+  getDefaultDicomRTStructJson
 } from './rtStructFactory.js';
+import {SurfaceSegmentationFactory} from './surfaceSegmentationFactory.js';
+import {bufferToPolygons} from './maskPolygons.js';
 import {PositionHelper} from './positionHelper.js';
 import {PlaneHelper} from './planeHelper.js';
 import {MaskSegmentHelper} from './maskSegmentHelper.js';
@@ -66,6 +66,7 @@ export {
   Label,
   MaskFactory,
   RtStructFactory,
+  SurfaceSegmentationFactory,
   MaskSegmentHelper,
   MaskSegmentViewHelper,
   SegmentCollection,
@@ -87,5 +88,4 @@ export {
   getDefaultDicomRTStructJson,
   mergeMaskImages,
   bufferToPolygons,
-  simplifyPolygon,
 };

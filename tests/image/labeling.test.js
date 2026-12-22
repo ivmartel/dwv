@@ -7,7 +7,7 @@ import {LabelingFilter} from '../../src/image/labelingFilter.js';
 import {generateWorkerMessage} from '../../src/image/labelingThread.js';
 
 /**
- * Tests for the 'image/labelingFilter.js' file.
+ * @file Tests for the 'image/labelingFilter.js' file.
  */
 
 describe('image', () => {
@@ -26,8 +26,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link LabelingFilter}.
-   *
-   * @function module:tests/image~labelingfilterClass
    */
   test('LabelingFilter class', () => {
     const labelingFilter = new LabelingFilter();
@@ -45,7 +43,7 @@ describe('image', () => {
         imgSpacing
       );
 
-    /* eslint-disable @stylistic/js/array-element-newline */
+    /* eslint-disable @stylistic/js/list-style */
     const imgBuffer0 = new Uint8Array([
       0, 0, 0,
       0, 1, 1,
@@ -54,7 +52,7 @@ describe('image', () => {
       0, 1, 1,
       0, 1, 1,
     ]);
-    /* eslint-enable @stylistic/js/array-element-newline */
+    /* eslint-enable @stylistic/js/list-style */
 
     const imgEvent0 = generateWorkerMessage(imgBuffer0, imgGeometry0);
     const labelEvent0 = labelingFilter.run(imgEvent0);
@@ -94,7 +92,7 @@ describe('image', () => {
         imgSize1,
         imgSpacing
       );
-    /* eslint-disable @stylistic/js/array-element-newline */
+    /* eslint-disable @stylistic/js/list-style */
     const imgBuffer1 = new Uint8Array([
       2, 2, 2,
       3, 1, 1,
@@ -103,7 +101,7 @@ describe('image', () => {
       3, 1, 1,
       3, 1, 1,
     ]);
-    /* eslint-enable @stylistic/js/array-element-newline */
+    /* eslint-enable @stylistic/js/list-style */
 
     const imgEvent1 = generateWorkerMessage(imgBuffer1, imgGeometry1);
     const labelEvent1 = labelingFilter.run(imgEvent1);
@@ -178,7 +176,7 @@ describe('image', () => {
         imgSize2,
         imgSpacing
       );
-    /* eslint-disable @stylistic/js/array-element-newline */
+    /* eslint-disable @stylistic/js/list-style */
     const imgBuffer2 = new Uint8Array([
       0, 0, 0, 0, 0, 0,
       0, 0, 0, 0, 0, 0,
@@ -201,7 +199,7 @@ describe('image', () => {
       0, 0, 0, 1, 1, 0,
       0, 0, 0, 0, 0, 0,
     ]);
-    /* eslint-enable @stylistic/js/array-element-newline */
+    /* eslint-enable @stylistic/js/list-style */
 
     const imgEvent2 = generateWorkerMessage(imgBuffer2, imgGeometry2);
     const labelEvent2 = labelingFilter.run(imgEvent2);

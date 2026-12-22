@@ -18,6 +18,10 @@ import {
 } from './utils.js';
 import * as loggerModule from '../../../src/utils/logger.js';
 
+/**
+ * @file Tests for the 'tools/behaviors/dragBehavior.js' file.
+ */
+
 describe('tools/behaviors', () => {
   describe('DragStep', () => {
     test('stores points and computes delta Scalar2D', () => {
@@ -475,7 +479,7 @@ describe('tools/behaviors', () => {
 
     test(
       'onDrag increments dimension 3 when dx > 0 and moreThanOne(3) - ' +
-      '#DWV-REQ-UI-03-005 Change image volume',
+      '#DWV-REQ-UI-05-003 Slice scroll tool',
       () => {
         const layerGroup = makeMockLayerGroup();
         layerGroup.canScroll.mockReturnValue(false);

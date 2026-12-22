@@ -106,15 +106,43 @@ function get2DSpacingValuesFromFuncGroup(funcGroupElements) {
 }
 
 /**
+ * Pixel spacing length unit and reference.
+ *
+ * @typedef {object} LengthInfo
+ * @property {string} unit The length unit i18n key.
+ * @property {string} [reference] The plane where the lengths are valid
+ *   when it is not the patient: 'detector' for an uncorrected Imager
+ *   Pixel Spacing.
+ */
+
+/**
+ * Pixel spacing values with their length unit and reference.
+ *
+ * @typedef {object} SpacingInfo
+ * @property {number[]} values The spacing as [columnSpacing, rowSpacing].
+ * @property {string} unit The length unit i18n key.
+ * @property {string} [reference] The length reference, see LengthInfo.
+ */
+
+/**
  * Get the pixel spacing for projection data.
  *
+ * Imager Pixel Spacing is measured at the front plane of the detector
+ * housing, see {@link https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_C.8.11.4.html}.
+ * When a magnification factor is available, the values are corrected
+ * to give an estimated size in the patient, see {@link https://dicom.nema.org/medical/dicom/2024a/output/chtml/part03/sect_C.8.11.5.html}.
+ * Otherwise the length reference is 'detector'.
+ *
  * @param {Record<string, DataElement>} elements The DICOM elements.
- * @returns {number[]|undefined} The values if present.
+ * @returns {SpacingInfo|undefined} The values, unit and reference
+ *   if present.
  */
 function getProjection2DSpacingValues(elements) {
   // ImagerPixelSpacing
-  let res = get2DSpacingValues(elements, TagKeys.ImagerPixelSpacing);
-  if (typeof res !== 'undefined') {
+  const values = get2DSpacingValues(elements, TagKeys.ImagerPixelSpacing);
+  let res;
+  if (typeof values !== 'undefined') {
+    res = {values, unit: 'unit.mm', reference: 'detector'};
     let factor;
     const magnification = parseFloat(
       safeGet(elements, TagKeys.EstimatedRadiographicMagnificationFactor));
@@ -130,7 +158,10 @@ function getProjection2DSpacingValues(elements) {
       }
     }
     if (typeof factor !== 'undefined') {
-      res = res.map((value) => value / factor);
+      res = {
+        values: values.map((value) => value / factor),
+        unit: 'unit.mm'
+      };
       logger.warn('Got pixel spacing from corrected ImagerPixelSpacing tag');
     } else {
       logger.warn('Got pixel spacing from raw ImagerPixelSpacing tag');
@@ -195,22 +226,64 @@ function getMultiFrame2DSpacingValues(elements) {
  *   undefined if not present.
  */
 export function getPixelSpacing(elements) {
+  return getPixelSpacingInfo(elements)?.values;
+}
+
+/**
+ * Get the length unit and reference of the pixel spacing.
+ *
+ * The unit is 'unit.mm' when there is a spacing and 'unit.pixel'
+ * otherwise. The reference is 'detector' when the spacing comes from
+ * an uncorrected Imager Pixel Spacing (size at the detector), and
+ * undefined otherwise.
+ *
+ * @param {Record<string, DataElement>} elements The DICOM elements.
+ * @returns {LengthInfo} The length unit and reference.
+ */
+export function getLengthInfo(elements) {
+  const info = getPixelSpacingInfo(elements);
+  if (typeof info === 'undefined') {
+    return {unit: 'unit.pixel'};
+  }
+  const res = {unit: info.unit};
+  if (typeof info.reference !== 'undefined') {
+    res.reference = info.reference;
+  }
+  return res;
+}
+
+/**
+ * Get the pixel spacing with its length unit and reference from the
+ *   different spacing tags.
+ *
+ * @param {Record<string, DataElement>} elements The DICOM elements.
+ * @returns {SpacingInfo|undefined} The spacing, unit and reference or
+ *   undefined if not present.
+ */
+function getPixelSpacingInfo(elements) {
   // main tag
-  let res = get2DSpacingValues(elements, TagKeys.PixelSpacing);
+  let values = get2DSpacingValues(elements, TagKeys.PixelSpacing);
   // projection related
   // TODO: use SOPClassUID filter?
-  if (typeof res === 'undefined') {
-    res = getProjection2DSpacingValues(elements);
+  if (typeof values === 'undefined') {
+    const projection = getProjection2DSpacingValues(elements);
+    if (typeof projection !== 'undefined') {
+      return projection;
+    }
   }
   // secondary capture (before multi-frame case)
-  if (typeof res === 'undefined') {
-    res = getSecondaryCapture2DSpacingValues(elements);
+  if (typeof values === 'undefined') {
+    values = getSecondaryCapture2DSpacingValues(elements);
   }
   // multi-frame case (spacing in functional group)
-  if (typeof res === 'undefined') {
-    res = getMultiFrame2DSpacingValues(elements);
+  if (typeof values === 'undefined') {
+    values = getMultiFrame2DSpacingValues(elements);
   }
   // return
+  let res;
+  if (typeof values !== 'undefined') {
+    res = {values, unit: 'unit.mm'};
+  }
   return res;
 }
 

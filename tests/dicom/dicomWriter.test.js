@@ -17,10 +17,11 @@ import {
   dictionary,
   transferSyntaxKeywords
 } from '../../src/dicom/dictionary.js';
+import {generateSliceBuffers} from '../../dev/dicom/dicomGenerator.js';
 import {
-  generateDataElements,
-  generateSliceBuffers
-} from '../../dev/dicom/dicomGenerator.js';
+  getStructureElementsList,
+  singleSliceStructure
+} from '../../dev/dicom/dataStructures.js';
 import {b64urlToArrayBuffer} from './utils.js';
 
 /**
@@ -34,55 +35,47 @@ import syntheticImgData from '/tests/data/synthetic-img.json';
 import syntheticSegData from '/tests/data/synthetic-seg.json';
 import syntheticRtssData from '/tests/data/synthetic-rtss.json';
 import syntheticKosData from '/tests/data/synthetic-kos.json';
+import syntheticSrData from '/tests/data/synthetic-sr.json';
 
 // this suite iterates over all synthetic entries regardless of modality
 const syntheticData = [
   ...syntheticImgData,
   ...syntheticSegData,
   ...syntheticRtssData,
-  ...syntheticKosData
+  ...syntheticKosData,
+  ...syntheticSrData
 ];
 
 /**
- * Tests for the 'dicom/dicomWriter.js' file.
+ * @file Tests for the 'dicom/dicomWriter.js' file.
  */
 
 describe('dicom', () => {
 
   /**
    * Tests {@link getUID}.
-   *
-   * @function module:tests/dicom~getuid
    */
   test('getUID', () => {
-    // check size
-    const uid00 = getUID('mytag');
-    assert.ok(uid00.length <= 64, 'uid length #0');
-    const uid01 = getUID('mysuperlongtagthatneverfinishes');
-    assert.ok(uid01.length <= 64, 'uid length #1');
+    // UUID derived UID: 2.25 root and 39 digits without leading zero
+    const uid = getUID();
+    assert.match(uid, /^2\.25\.[1-9]\d{38}$/, 'uid format');
+    assert.equal(uid.length, 44, 'uid length');
 
-    // consecutive for same tag are different
-    const uid10 = getUID('mytag');
-    const uid11 = getUID('mytag');
-    assert.notEqual(uid10, uid11, 'Consecutive getUID');
+    // consecutive are different
+    assert.notEqual(getUID(), getUID(), 'consecutive getUID');
 
-    // groups do not start with 0
-    const parts = uid10.split('.');
-    let count = 0;
-    for (let i = 0; i < parts.length; ++i) {
-      const part = parts[i];
-      if (part[0] === '0' && part.length !== 1) {
-        ++count;
-      }
+    // no duplicates in a batch
+    const nUids = 10000;
+    const uids = new Set();
+    for (let i = 0; i < nUids; ++i) {
+      uids.add(getUID());
     }
-    assert.ok(count === 0, 'Zero at start of part');
+    assert.equal(uids.size, nUids, 'no duplicates');
   });
 
   /**
    * Tests for {@link DicomWriter} using multiframe DICOM data.
    * Using remote file for CI integration.
-   *
-   * @function module:tests/dicom~writeMultiframe
    */
   test('Write multiframe - #DWV-REQ-IO-05-001 Write DICOM file',
     () => {
@@ -130,8 +123,6 @@ describe('dicom', () => {
   /**
    * Tests for {@link DicomWriter} anomnymisation.
    * Using remote file for CI integration.
-   *
-   * @function module:tests/dicom~writeAnonymised
    */
   test('Write anonymised - #DWV-REQ-IO-05-002 Write anonymised DICOM file',
     () => {
@@ -144,16 +135,20 @@ describe('dicom', () => {
       // rules with different levels: tag key and group key
       const rules = {
         default: {
-          action: 'copy', value: null
+          action: 'copy',
+          value: null
         },
         '00100010': {
-          action: 'replace', value: patientsNameAnonymised
+          action: 'replace',
+          value: patientsNameAnonymised
         },
         '00100020': {
-          action: 'replace', value: patientsIdAnonymised
+          action: 'replace',
+          value: patientsIdAnonymised
         },
         '0010': {
-          action: 'remove', value: null
+          action: 'remove',
+          value: null
         }
       };
 
@@ -209,8 +204,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link DicomWriter} private tags removal.
-   *
-   * @function module:tests/dicom~writeRemovePrivateTags
    */
   test('Write remove private tags', () => {
     /**
@@ -293,8 +286,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link DicomWriter} setRules warning for name based rules.
-   *
-   * @function module:tests/dicom~setRulesNameWarning
    */
   test('setRules name based rules warning', () => {
     const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -319,8 +310,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link DicomWriter} setRules warning for unknown actions.
-   *
-   * @function module:tests/dicom~setRulesUnknownActionWarning
    */
   test('setRules unknown action warning', () => {
     const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -346,8 +335,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link DicomWriter} unknown action rules fallback.
-   *
-   * @function module:tests/dicom~writeUnknownActionFallback
    */
   test('Write unknown action rules fallback', () => {
     const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -393,8 +380,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link DicomWriter} range rules.
-   *
-   * @function module:tests/dicom~writeRangeRules
    */
   test('Write range rules', () => {
     const writer = new DicomWriter();
@@ -448,8 +433,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link translateWriterRules}.
-   *
-   * @function module:tests/dicom~translateWriterRules
    */
   test('translateWriterRules', () => {
     const copy = {action: 'copy', value: null};
@@ -512,8 +495,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link DicomWriter} rule values not modified by writing.
-   *
-   * @function module:tests/dicom~writeRuleValueReuse
    */
   test('Write rules with sequence value reuse', () => {
     /**
@@ -569,8 +550,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link DicomWriter} replace rules with multiple values.
-   *
-   * @function module:tests/dicom~writeReplaceMultipleValues
    */
   test('Write replace rules with multiple values', () => {
     /**
@@ -620,8 +599,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link DicomWriter} rules applied to sequence items.
-   *
-   * @function module:tests/dicom~writeRulesInSequence
    */
   test('Write rules in sequence', () => {
     /**
@@ -649,7 +626,8 @@ describe('dicom', () => {
     const rules = {
       default: {action: WriterRuleActions.copy, value: null},
       '00100010': {
-        action: WriterRuleActions.replace, value: 'anonymise-name'
+        action: WriterRuleActions.replace,
+        value: 'anonymise-name'
       },
       '00100020': {action: WriterRuleActions.clear, value: null},
       '0010': {action: WriterRuleActions.remove, value: null}
@@ -677,8 +655,6 @@ describe('dicom', () => {
   /**
    * Tests for {@link DicomWriter} anomnymisation and add tags.
    * Using remote file for CI integration.
-   *
-   * @function module:tests/dicom~writeAnonymisedAndAddTags
    */
   test(
     // eslint-disable-next-line @stylistic/js/max-len
@@ -694,21 +670,26 @@ describe('dicom', () => {
       // rule with tag keys and non existing tag
       const rules = {
         default: {
-          action: 'copy', value: null
+          action: 'copy',
+          value: null
         },
         '00104000': {
-          action: 'replace', value: patientComments
+          action: 'replace',
+          value: patientComments
         },
         // IssuerOfPatientID
         '00100021': {
-          action: 'replace', value: issuerOfPatientID
+          action: 'replace',
+          value: issuerOfPatientID
         },
         // PatientBirthDateInAlternativeCalendar
         '00100033': {
-          action: 'replace', value: null
+          action: 'replace',
+          value: null
         },
         BADKEY00: {
-          action: 'replace', value: ''
+          action: 'replace',
+          value: ''
         }
       };
 
@@ -842,14 +823,8 @@ describe('dicom', () => {
         useUnVrForPrivateSq = config.useUnVrForPrivateSq;
       }
     }
-    // pass tags clone to avoid modifications (for ex by padElement)
-    const jsonTags = structuredClone(config.tags);
-
-    // generate buffer
-    const genOptions = {};
-    if (typeof config.segmentSquares !== 'undefined') {
-      genOptions.segmentSquares = config.segmentSquares;
-    }
+    // generate the data elements the way the synthetic data page does
+    // (default patient tags, instance ids and dates, not in the configs)
     const writerOptions = {useUnVrForPrivateSq};
     if (typeof writerRules !== 'undefined') {
       writerOptions.writerRules = writerRules;
@@ -858,8 +833,8 @@ describe('dicom', () => {
     let dicomBuffer;
     try {
       // data elements
-      const dataElementsList = generateDataElements(
-        jsonTags, genOptions
+      const dataElementsList = getStructureElementsList(
+        config, config.tags.TransferSyntaxUID, singleSliceStructure
       );
       // buffer (only one)
       dicomBuffer = generateSliceBuffers(
@@ -911,19 +886,24 @@ describe('dicom', () => {
     return {
       rules: translateWriterRules({
         default: {
-          action: 'copy', value: null
+          action: 'copy',
+          value: null
         },
         OtherPatientNames: {
-          action: 'remove', value: null
+          action: 'remove',
+          value: null
         },
         PatientID: {
-          action: 'clear', value: null
+          action: 'clear',
+          value: null
         },
         PatientName: {
-          action: 'replace', value: result.tags.PatientName
+          action: 'replace',
+          value: result.tags.PatientName
         },
         ReferringPhysicianName: {
-          action: 'replace', value: result.tags.ReferringPhysicianName
+          action: 'replace',
+          value: result.tags.ReferringPhysicianName
         },
         ReferringPhysicianIdentificationSequence: {
           action: 'replace',
@@ -937,8 +917,6 @@ describe('dicom', () => {
   /**
    * Tests write/read DICOM data with explicit encoding.
    * Using remote file for CI integration.
-   *
-   * @function module:tests/dicom~readWriteSyntheticExplicit
    */
   test(
     'Read-write synthetic explicit - #DWV-REQ-IO-01-001 Load DICOM file(s)',
@@ -954,8 +932,6 @@ describe('dicom', () => {
   /**
    * Tests write with rules / read DICOM data with explicit encoding.
    * Using remote file for CI integration.
-   *
-   * @function module:tests/dicom~readWriteSyntheticExplicitWithRules
    */
   test(
     // eslint-disable-next-line @stylistic/js/max-len
@@ -975,8 +951,6 @@ describe('dicom', () => {
   /**
    * Tests write/read DICOM data with implicit encoding.
    * Using remote file for CI integration.
-   *
-   * @function module:tests/dicom~readWriteSyntheticImplicit
    */
   test(
     'Read-write synthetic implicit - #DWV-REQ-IO-01-001 Load DICOM file(s)',
@@ -992,8 +966,6 @@ describe('dicom', () => {
   /**
    * Tests write with rules / read DICOM data with implicit encoding.
    * Using remote file for CI integration.
-   *
-   * @function module:tests/dicom~readWriteSyntheticImplicitWithRules
    */
   test(
     // eslint-disable-next-line @stylistic/js/max-len
@@ -1013,8 +985,6 @@ describe('dicom', () => {
   /**
    * Tests write/read DICOM data with explicit big endian encoding.
    * Using remote file for CI integration.
-   *
-   * @function module:tests/dicom~readWriteSyntheticExplicitBigEndian
    */
   test(
     // eslint-disable-next-line @stylistic/js/max-len
@@ -1031,8 +1001,6 @@ describe('dicom', () => {
   /**
    * Tests write with rules / read DICOM data with explicit big endian encoding.
    * Using remote file for CI integration.
-   *
-   * @function module:tests/dicom~readWriteSyntheticExplicitBeWithRules
    */
   test(
     // eslint-disable-next-line @stylistic/js/max-len
@@ -1048,5 +1016,227 @@ describe('dicom', () => {
       }
     }
   );
+
+
+  /**
+   * Tests for {@link DicomWriter} Decimal String (DS) length.
+   */
+  test('Write DS length', () => {
+    const parser = new DicomParser();
+    parser.parse(b64urlToArrayBuffer(dwvTestAnonymise));
+    const elements = parser.getDicomElements();
+    // SliceThickness (DS), multi valued PixelSpacing (DS)
+    const thickness = new DataElement('DS');
+    thickness.value = [2137.121212121212];
+    elements['00180050'] = thickness;
+    const spacing = new DataElement('DS');
+    spacing.value = [1 / 3, '12.5'];
+    elements['00280030'] = spacing;
+
+    const newParser = new DicomParser();
+    newParser.parse(new DicomWriter().getBuffer(elements));
+    const tags = newParser.getDicomElements();
+
+    assert.equal(tags['00180050'].value[0], '2137.12121212121',
+      'slice thickness length');
+    assert.closeTo(Number(tags['00180050'].value[0]), 2137.121212121212,
+      1e-10, 'slice thickness value');
+    assert.ok(tags['00280030'].value[0].length <= 16,
+      'pixel spacing length');
+    assert.closeTo(Number(tags['00280030'].value[0]), 1 / 3, 1e-14,
+      'pixel spacing value 0');
+    assert.equal(Number(tags['00280030'].value[1]), 12.5,
+      'pixel spacing value 1');
+  });
+
+  /**
+   * Tests for {@link DicomWriter} and {@link DicomParser} float
+   *   'O*' VRs (OF, OD).
+   */
+  test('Write-read OF and OD', () => {
+    const ofValues = [1.5, -2.25, 3.125, 1e-3];
+    const odValues = [1.5, -2.25, 1 / 3];
+
+    const syntaxes = [
+      transferSyntaxKeywords.ExplicitVRLittleEndian,
+      transferSyntaxKeywords.ImplicitVRLittleEndian,
+      transferSyntaxKeywords.ExplicitVRBigEndian
+    ];
+    for (const syntax of syntaxes) {
+      const parser = new DicomParser();
+      parser.parse(b64urlToArrayBuffer(dwvTestAnonymise));
+      const elements = parser.getDicomElements();
+      elements['00020010'].value = [syntax];
+      // PointCoordinatesData (OF)
+      const pointCoords = new DataElement('OF');
+      pointCoords.tag = getTagFromKey('00660016');
+      pointCoords.value = new Float32Array(ofValues);
+      elements['00660016'] = pointCoords;
+      // DoublePointCoordinatesData (OD), as a number array
+      const doublePointCoords = new DataElement('OD');
+      doublePointCoords.tag = getTagFromKey('00660022');
+      doublePointCoords.value = odValues;
+      elements['00660022'] = doublePointCoords;
+
+      const newParser = new DicomParser();
+      newParser.parse(new DicomWriter().getBuffer(elements));
+      const tags = newParser.getDicomElements();
+
+      const ofRead = tags['00660016'].value;
+      assert.ok(ofRead instanceof Float32Array, `OF type (${syntax})`);
+      assert.deepEqual(Array.from(ofRead), Array.from(pointCoords.value),
+        `OF values (${syntax})`);
+      const odRead = tags['00660022'].value;
+      assert.ok(odRead instanceof Float64Array, `OD type (${syntax})`);
+      assert.deepEqual(Array.from(odRead), odValues,
+        `OD values (${syntax})`);
+    }
+  });
+
+  test('Write-read ambiguous VRs', () => {
+    const syntaxes = [
+      transferSyntaxKeywords.ExplicitVRLittleEndian,
+      transferSyntaxKeywords.ImplicitVRLittleEndian,
+      transferSyntaxKeywords.ExplicitVRBigEndian
+    ];
+    const addElement = function (elements, key, vr, value) {
+      const element = new DataElement(vr);
+      element.tag = getTagFromKey(key);
+      element.value = value;
+      elements[key] = element;
+    };
+    for (const syntax of syntaxes) {
+      for (const bitsAllocated of [8, 16]) {
+        const parser = new DicomParser();
+        parser.parse(b64urlToArrayBuffer(dwvTestAnonymise));
+        const elements = parser.getDicomElements();
+        elements['00020010'].value = [syntax];
+        if (bitsAllocated === 8) {
+          const pixels = elements['7FE00010'];
+          pixels.vr = 'OB';
+          pixels.value = [new Uint8Array(pixels.value[0].length)];
+          elements['00280100'].value = [8];
+          elements['00280101'].value = [8];
+          elements['00280102'].value = [7];
+        }
+        const patientName = elements['00100010'].value[0];
+        // SmallestImagePixelValue (xs in the dictionary)
+        addElement(elements, '00280106', 'US', [7]);
+        // LUTData (xx in the dictionary)
+        addElement(elements, '00283006', 'US', [1, 2, 3, 4]);
+        // OverlayData (ox in the dictionary)
+        const overlay = bitsAllocated === 8
+          ? new Uint8Array([5, 6, 7, 8])
+          : new Uint16Array([5, 6, 7, 8]);
+        addElement(elements, '60003000',
+          bitsAllocated === 8 ? 'OB' : 'OW', overlay);
+
+        // write twice: once read, an implicit file has dictionary VRs
+        let tags = elements;
+        for (let i = 0; i < 2; ++i) {
+          const newParser = new DicomParser();
+          newParser.parse(new DicomWriter().getBuffer(tags));
+          tags = newParser.getDicomElements();
+        }
+
+        const msg = `(${syntax}, ${bitsAllocated} bits)`;
+        assert.deepEqual(Array.from(tags['00280106'].value), [7],
+          `SmallestImagePixelValue ${msg}`);
+        assert.deepEqual(Array.from(tags['00283006'].value), [1, 2, 3, 4],
+          `LUTData ${msg}`);
+        assert.deepEqual(Array.from(tags['60003000'].value), [5, 6, 7, 8],
+          `OverlayData ${msg}`);
+        assert.equal(tags['00100010'].value[0], patientName,
+          `PatientName ${msg}`);
+      }
+    }
+  });
+
+
+  test('Write-read ambiguous VRs from an implicit file', () => {
+    const syntaxes = [
+      transferSyntaxKeywords.ExplicitVRLittleEndian,
+      transferSyntaxKeywords.ImplicitVRLittleEndian,
+      transferSyntaxKeywords.ExplicitVRBigEndian
+    ];
+    const getElement = function (vr, value) {
+      const element = new DataElement(vr);
+      element.value = value;
+      return element;
+    };
+    for (const bitsAllocated of [8, 16]) {
+      const parser = new DicomParser();
+      parser.parse(b64urlToArrayBuffer(dwvTestAnonymise));
+      const elements = parser.getDicomElements();
+      elements['00020010'].value =
+        [transferSyntaxKeywords.ImplicitVRLittleEndian];
+      if (bitsAllocated === 8) {
+        const pixels = elements['7FE00010'];
+        pixels.vr = 'OB';
+        pixels.value = [new Uint8Array(pixels.value[0].length)];
+        elements['00280100'].value = [8];
+        elements['00280101'].value = [8];
+        elements['00280102'].value = [7];
+      }
+      // SmallestImagePixelValue, LUTData and OverlayData
+      elements['00280106'] = getElement('xs', [7]);
+      elements['00283006'] = getElement('xx', [1, 2, 3, 4]);
+      elements['60003000'] = getElement('ox', [5, 6, 7, 8]);
+      // CurveData: odd number of values
+      elements['50003000'] = getElement('ox', [1, 2, 3]);
+      // ChannelMinimumValue: typed array of the other size
+      elements['54000110'] = getElement('ox', bitsAllocated === 8
+        ? new Uint16Array([1, 2]) : new Uint8Array([1, 2, 3, 4]));
+      // WaveformData in a WaveformSequence
+      const waveformItem = {};
+      waveformItem['54001010'] = getElement('ox', [9, 10, 11, 12]);
+      elements['54000100'] = getElement('SQ', [waveformItem]);
+      const implicitBuffer = new DicomWriter().getBuffer(elements);
+
+      for (const syntax of syntaxes) {
+        // once read, an implicit file has dictionary VRs
+        const implicitParser = new DicomParser();
+        implicitParser.parse(implicitBuffer);
+        const implicitTags = implicitParser.getDicomElements();
+        implicitTags['00020010'].value = [syntax];
+        const newParser = new DicomParser();
+        newParser.parse(new DicomWriter().getBuffer(implicitTags));
+        const tags = newParser.getDicomElements();
+
+        const msg = `(${syntax}, ${bitsAllocated} bits)`;
+        const keys = [
+          '00280106',
+          '00283006',
+          '60003000',
+          '50003000',
+          '54000110',
+          '7FE00010'
+        ];
+        if (syntax !== transferSyntaxKeywords.ImplicitVRLittleEndian) {
+          for (const key of keys) {
+            assert.notInclude(['xs', 'xx', 'ox'], tags[key].vr,
+              `${key} VR ${msg}`);
+          }
+        }
+        assert.deepEqual(Array.from(tags['00280106'].value), [7],
+          `SmallestImagePixelValue ${msg}`);
+        assert.deepEqual(Array.from(tags['00283006'].value), [1, 2, 3, 4],
+          `LUTData ${msg}`);
+        assert.deepEqual(Array.from(tags['60003000'].value), [5, 6, 7, 8],
+          `OverlayData ${msg}`);
+        assert.deepEqual(Array.from(tags['50003000'].value),
+          bitsAllocated === 8 ? [1, 2, 3, 0] : [1, 2, 3],
+          `CurveData ${msg}`);
+        assert.deepEqual(Array.from(tags['54000110'].value),
+          bitsAllocated === 8 ? [1, 0, 2, 0] : [513, 1027],
+          `ChannelMinimumValue ${msg}`);
+        assert.deepEqual(
+          Array.from(tags['54000100'].value[0]['54001010'].value),
+          [9, 10, 11, 12], `WaveformData ${msg}`);
+        assert.equal(tags['7FE00010'].value[0].length,
+          elements['7FE00010'].value[0].length, `PixelData ${msg}`);
+      }
+    }
+  });
 
 });

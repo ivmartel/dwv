@@ -1,4 +1,5 @@
 import {ThreadPool, WorkerTask} from '../utils/thread.js';
+import {logger} from '../utils/logger.js';
 
 /**
  * @import {Geometry} from './geometry.js';
@@ -84,7 +85,7 @@ export class LabelingThread {
 
   constructor() {
     this.#threadPool.onerror = ((e) => {
-      console.error('Labeling failed!', e.error);
+      logger.error(`Labeling failed! ${e.error}`);
     });
   }
 

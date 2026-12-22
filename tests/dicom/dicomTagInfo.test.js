@@ -6,15 +6,13 @@ import {
 import {getTagFromDictionary} from '../../src/dicom/dicomTagInfo.js';
 
 /**
- * Tests for the 'dicom/dicomTagInfo.js' file.
+ * @file Tests for the 'dicom/dicomTagInfo.js' file.
  */
 
 describe('dicom', () => {
 
   /**
    * Tests for {@link getTagFromDictionary}.
-   *
-   * @function module:tests/dicom~gettagfromdictionary
    */
   test('getTagFromDictionary', () => {
     const tag00 = getTagFromDictionary();

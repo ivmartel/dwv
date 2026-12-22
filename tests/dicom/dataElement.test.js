@@ -7,16 +7,13 @@ import {
 } from '../../src/dicom/dataElement.js';
 
 /**
- * Tests for the 'dicom/dataElement.js' file.
+ * @file Tests for the 'dicom/dataElement.js' file.
  */
-/** @module tests/dicom */
 
 describe('dicom', () => {
 
   /**
    * Tests for {@link DataElement} using simple DICOM data.
-   *
-   * @function module:tests/dicom~dataElementClass
    */
   test('Data element class', () => {
     assert.equal(checkDataElement(), ' undefined is undefined,',

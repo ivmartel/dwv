@@ -7,15 +7,13 @@ import {
 } from '../../src/math/rectangle.js';
 
 /**
- * Tests for the 'math/rectangle.js' file.
+ * @file Tests for the 'math/rectangle.js' file.
  */
 
 describe('math', () => {
 
   /**
    * Tests for {@link Rectangle}.
-   *
-   * @function module:tests/math~rectangleClass
    */
   test('Rectangle class - #DWV-REQ-UI-07-006 Draw rectangle',
     () => {
@@ -60,8 +58,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link Rectangle} quantification.
-   *
-   * @function module:tests/math~rectangleQuantification
    */
   test('Rectangle quantification - #DWV-REQ-UI-07-006 Draw rectangle',
     () => {
@@ -84,6 +80,9 @@ describe('math', () => {
         },
         getLengthUnit() {
           return 'unit.mm';
+        },
+        getLengthReference() {
+          return undefined;
         }
       };
       const theoQuant0 = {
@@ -107,8 +106,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link Rectangle} getRectangleIndices.
-   *
-   * @function module:tests/math~rectangleGetrectangleindices
    */
   test('Rectangle getRectangleIndices',
     () => {

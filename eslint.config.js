@@ -126,20 +126,23 @@ export default [
       // no space for named functions (default 'always')
       // https://eslint.style/rules/js/space-before-function-paren
       '@stylistic/js/space-before-function-paren': ['error', {named: 'never'}],
-      // newline at object curly
-      // https://eslint.style/rules/js/object-curly-newline
-      '@stylistic/js/object-curly-newline': ['error', {consistent: true}],
-      // newline at object properties
-      // https://eslint.style/rules/js/object-property-newline
-      '@stylistic/js/object-property-newline': [
-        'error', {allowAllPropertiesOnSameLine: true}
+      // spacing and line breaks inside array and object brackets
+      // (replaces object-curly-newline, object-property-newline,
+      // array-bracket-newline, array-element-newline,
+      // array-bracket-spacing and object-curly-spacing)
+      // https://eslint.style/rules/list-style
+      '@stylistic/js/list-style': [
+        'error',
+        {
+          singleLine: {spacing: 'never'},
+          overrides: {
+            '{}': {singleLine: {spacing: 'never'}},
+            // parenthesis spacing is checked by space-in-parens
+            '()': 'off',
+            '<>': 'off'
+          }
+        }
       ],
-      // newline at array brackets
-      // https://eslint.style/rules/js/array-bracket-newline
-      '@stylistic/js/array-bracket-newline': ['error', 'consistent'],
-      // newline at array elements (default: always)
-      // https://eslint.style/rules/js/array-element-newline
-      '@stylistic/js/array-element-newline': ['error', 'consistent'],
       // one statement per line
       // https://eslint.style/rules/js/max-statements-per-line
       '@stylistic/js/max-statements-per-line': ['error', {max: 1}],
@@ -149,7 +152,8 @@ export default [
       // give error for long lines (default: 80)
       // https://eslint.style/rules/js/max-len
       '@stylistic/js/max-len': [
-        'error', {ignoreRegExpLiterals: true, ignoreUrls: true}
+        'error',
+        {ignoreRegExpLiterals: true, ignoreUrls: true}
       ],
       // spaces in parenthesis (default: never)
       // https://eslint.style/rules/js/space-in-parens
@@ -157,12 +161,6 @@ export default [
       // space before blocks
       // https://eslint.style/rules/js/space-before-blocks
       '@stylistic/js/space-before-blocks': 'error',
-      // spaces inside brackets (default: never)
-      // https://eslint.style/rules/js/array-bracket-spacing
-      '@stylistic/js/array-bracket-spacing': 'error',
-      // spaces in curly (default: never)
-      // https://eslint.style/rules/js/object-curly-spacing
-      '@stylistic/js/object-curly-spacing': 'error',
       // no space in computed properties (default: never)
       // https://eslint.style/rules/js/computed-property-spacing
       '@stylistic/js/computed-property-spacing': 'error',
@@ -207,5 +205,55 @@ export default [
       // https://eslint.style/rules/js/no-floating-decimal
       '@stylistic/js/no-floating-decimal': 'error'
     },
+  },
+  {
+    // dwv is an embeddable library: no global objects in the source,
+    // use the app rootDocument option instead (see AGENTS.md)
+    files: ['src/**/*.js'],
+    ignores: ['src/decoders/pdfjs/**'],
+    rules: {
+      // https://eslint.org/docs/rules/no-restricted-globals
+      'no-restricted-globals': [
+        'error',
+        {
+          name: 'window',
+          message: 'dwv is embeddable: do not use the window global.'
+        },
+        {
+          name: 'document',
+          message: 'dwv is embeddable: use the app rootDocument option.'
+        },
+        {
+          name: 'globalThis',
+          message: 'dwv is embeddable: do not keep state on globals.'
+        }
+      ]
+    }
+  },
+  {
+    // log through the logger so that the embedding application
+    // and the tests can control the output
+    files: ['src/**/*.js'],
+    ignores: ['src/decoders/pdfjs/**', 'src/utils/logger.js'],
+    rules: {
+      // https://eslint.org/docs/rules/no-console
+      'no-console': 'error'
+    }
+  },
+  {
+    // types.js files are type only: typedefs and jsdoc @import,
+    // no runtime import or code (the empty export makes them modules)
+    files: ['src/**/types.js'],
+    rules: {
+      // https://eslint.org/docs/rules/no-restricted-syntax
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'Program > :not(ExportNamedDeclaration' +
+            '[declaration=null][source=null][specifiers.length=0])',
+          message: 'types.js is type only: use typedefs and jsdoc @import.'
+        }
+      ]
+    }
   }
 ];

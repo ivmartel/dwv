@@ -20,6 +20,10 @@ vi.mock('../../src/app/application.js', () => ({
 import {Scroll} from '../../src/tools/scroll.js';
 import {PositionSetTapBehavior} from '../../src/tools/behaviors/tapBehavior.js';
 
+/**
+ * @file Tests for the 'tools/scroll.js' file.
+ */
+
 describe('Scroll', () => {
 
   afterEach(() => {

@@ -20,6 +20,10 @@ import {BrushMode} from '../../src/tools/behaviors/brushMaskPaint.js';
 import {BrushDragBehavior} from
   '../../src/tools/behaviors/brushDragBehavior.js';
 
+/**
+ * @file Tests for the 'tools/brush.js' file.
+ */
+
 describe('Brush', () => {
   afterEach(() => {
     vi.restoreAllMocks();

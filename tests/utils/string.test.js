@@ -9,15 +9,13 @@ import {
 } from '../../src/utils/string.js';
 
 /**
- * Tests for the 'utils/string' file.
+ * @file Tests for the 'utils/string' file.
  */
 
 describe('utils', () => {
 
   /**
    * Tests for {@link capitaliseFirstLetter}.
-   *
-   * @function module:tests/utils~capitalisefirstletter
    */
   test('CapitaliseFirstLetter', () => {
     // undefined
@@ -47,8 +45,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link startsWith}.
-   *
-   * @function module:tests/utils~startswith
    */
   test('StartsWith', () => {
     // undefined
@@ -102,8 +98,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link endsWith}.
-   *
-   * @function module:tests/utils~endswith
    */
   test('EndsWith', () => {
     // undefined
@@ -145,8 +139,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link getFlags}.
-   *
-   * @function module:tests/utils~getflags
    */
   test('getFlags', () => {
     // empty
@@ -189,8 +181,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link replaceFlags}.
-   *
-   * @function module:tests/utils~replaceflags
    */
   test('ReplaceFlags', () => {
     // empty/null
@@ -212,6 +202,13 @@ describe('utils', () => {
       replaceFlags(str, values),
       'Resistance:33.00 ohm.',
       'ReplaceFlags surrounded');
+    // real with reference
+    str = '{a}';
+    values = {a: {value: 33, unit: 'unit.mm', reference: 'detector'}};
+    assert.equal(
+      replaceFlags(str, values),
+      '33.00 mm (detector)',
+      'ReplaceFlags real with reference');
     // real no unit
     str = '{a}';
     values = {a: {value: 33}};
@@ -243,8 +240,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link getFileExtension}.
-   *
-   * @function module:tests/utils~getfileextension
    */
   test('getFileExtension', () => {
     // undefined

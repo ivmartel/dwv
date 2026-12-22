@@ -1,12 +1,19 @@
 import {describe, test, assert, vi, afterEach} from 'vitest';
-import {
-  getElementsFromSimpleTagValues
-} from '../../src/dicom/simpleTagValues.js';
 import {getReferencedSeriesUID} from '../../src/dicom/dicomImage.js';
 import {getSegment} from '../../src/dicom/dicomSegment.js';
-import {safeGetAll} from '../../src/dicom/dataElement.js';
+import {safeGet, safeGetAll} from '../../src/dicom/dataElement.js';
+import {
+  DicomParser,
+  getDwvVersion,
+  getDwvUIDPrefix
+} from '../../src/dicom/dicomParser.js';
+import {DicomWriter} from '../../src/dicom/dicomWriter.js';
 import {ImageFactory} from '../../src/image/imageFactory.js';
-import {MaskFactory, mergeMaskImages} from '../../src/image/maskFactory.js';
+import {
+  MaskFactory,
+  mergeMaskImages,
+  getDicomSegDimensionOrganization
+} from '../../src/image/maskFactory.js';
 import {MaskImage} from '../../src/image/maskImage.js';
 import {SegmentCollection} from '../../src/image/segmentCollection.js';
 import {Geometry} from '../../src/image/geometry.js';
@@ -15,11 +22,13 @@ import {Spacing} from '../../src/image/spacing.js';
 import {Point3D} from '../../src/math/point.js';
 import * as loggerModule from '../../src/utils/logger.js';
 
-/**
- * @import {Image} from '../../src/image/image.js';
- */
-
-import {generateDataElements} from '../../dev/dicom/dicomGenerator.js';
+import {
+  getImageReferences,
+  getStructureElementsList,
+  getStructureSegConfig,
+  segReferenceStructures,
+  singleSliceStructure
+} from '../../dev/dicom/dataStructures.js';
 
 import syntheticImgData from '/tests/data/synthetic-img.json';
 import syntheticSegData from '/tests/data/synthetic-seg.json';
@@ -29,7 +38,7 @@ import syntheticSegData from '/tests/data/synthetic-seg.json';
 const syntheticData = [...syntheticImgData, ...syntheticSegData];
 
 /**
- * Tests for the 'image/maskFactory.js' file.
+ * @file Tests for the 'image/maskFactory.js' file.
  */
 
 // ---------------------------------------------------------------------------
@@ -37,13 +46,16 @@ const syntheticData = [...syntheticImgData, ...syntheticSegData];
 // ---------------------------------------------------------------------------
 
 /**
- * Parse synthetic SEG config tags into DICOM data elements.
+ * Generate the DICOM data elements of a synthetic config the way the
+ * synthetic data page does (explicit VR little endian, single slice,
+ * with the default patient, instance ids and date tags).
  *
  * @param {object} config A synthetic-data entry.
  * @returns {Record<string, object>} DICOM data elements.
  */
 function configToElements(config) {
-  return getElementsFromSimpleTagValues(structuredClone(config.tags));
+  return getStructureElementsList(
+    config, '1.2.840.10008.1.2.1', singleSliceStructure)[0];
 }
 
 /**
@@ -53,10 +65,7 @@ function configToElements(config) {
  */
 function buildRefImage() {
   const config = syntheticData.find(c => c.name === 'test-img-00');
-  const tags = config.tags;
-  tags.TransferSyntaxUID = '1.2.840.10008.1.2.1';
-  const genOptions = {pixelGeneratorName: 'string'};
-  const elements = generateDataElements(tags, genOptions)[0];
+  const elements = configToElements(config);
   const buffer = elements['7FE00010'].value;
   const factory = new ImageFactory();
   return factory.create(elements, buffer, 1);
@@ -70,13 +79,59 @@ function buildRefImage() {
  */
 function buildMaskImage(configName) {
   const config = syntheticData.find(c => c.name === configName);
-  const tags = structuredClone(config.tags);
-  tags.TransferSyntaxUID = '1.2.840.10008.1.2.1';
-  const genOptions = {segmentSquares: config.segmentSquares};
-  const elements = generateDataElements(tags, genOptions)[0];
+  const elements = configToElements(config);
   const buffer = elements['7FE00010'].value;
   const factory = new MaskFactory();
   return factory.create(elements, buffer, buildRefImage());
+}
+
+/**
+ * Build the reference image of a structure from the test-img-00
+ * config: one slice per file or per frame.
+ *
+ * @param {object} structure The structure, see segReferenceStructures.
+ * @returns {Image} The reference image.
+ */
+function buildStructureRefImage(structure) {
+  const config = syntheticData.find(c => c.name === 'test-img-00');
+  const elementsList = getStructureElementsList(
+    config, '1.2.840.10008.1.2.1', structure);
+  const factory = new ImageFactory();
+  let image;
+  for (const elements of elementsList) {
+    const buffer = elements['7FE00010'].value;
+    const numberOfFrames = structure.numberOfFrames ?? 1;
+    const frameSize = buffer.length / numberOfFrames;
+    for (let f = 0; f < numberOfFrames; ++f) {
+      const frameImage = numberOfFrames === 1
+        ? factory.create(elements, buffer, elementsList.length)
+        : factory.create(elements,
+          buffer.subarray(f * frameSize, (f + 1) * frameSize),
+          elementsList.length, f);
+      if (typeof image === 'undefined') {
+        image = frameImage;
+      } else {
+        image.appendSlice(frameImage);
+      }
+    }
+  }
+  return image;
+}
+
+/**
+ * Get the data elements of a SEG config referencing the test-img-00
+ * image in a given structure, as listed in the synthetic data page.
+ *
+ * @param {string} configName The single slice SEG config name.
+ * @param {object} structure The structure, see segReferenceStructures.
+ * @returns {Record<string, object>} DICOM data elements.
+ */
+function getStructureSegElements(configName, structure) {
+  const config = syntheticData.find(c => c.name === configName);
+  const refConfig = syntheticData.find(c => c.name === 'test-img-00');
+  const index = segReferenceStructures.indexOf(structure);
+  const segConfig = getStructureSegConfig(config, refConfig, structure, index);
+  return configToElements(segConfig);
 }
 
 /**
@@ -124,10 +179,7 @@ describe('MaskFactory', () => {
 
   test('create: throws for incomplete per-frame functional groups', () => {
     const config = syntheticData.find(c => c.name === 'test-seg-00');
-    const tags = structuredClone(config.tags);
-    tags.TransferSyntaxUID = '1.2.840.10008.1.2.1';
-    const genOptions = {segmentSquares: config.segmentSquares};
-    const elements = generateDataElements(tags, genOptions)[0];
+    const elements = configToElements(config);
     // remove the FrameContentSequence of the first per-frame item
     const perFrameSq = safeGetAll(elements, '52009230');
     delete perFrameSq[0]['00209111'];
@@ -354,6 +406,536 @@ describe('MaskFactory', () => {
       }
     });
 
+  test('toDicom: defaults to the image meta segments', () => {
+    const image = buildMaskImage('test-seg-00');
+    const outElements =
+      new MaskFactory().toDicom(image, undefined, buildRefImage());
+    const outSegs = getSegmentsFromElements(outElements);
+    assert.deepEqual(
+      outSegs.map(seg => seg.number),
+      image.getMeta().custom.segments.map(seg => seg.number),
+      'output segments are the meta ones'
+    );
+  });
+
+  test('toDicom: throws without segments', () => {
+    const image = buildMaskImage('test-seg-00');
+    delete image.getMeta().custom.segments;
+    assert.throws(
+      () => new MaskFactory().toDicom(image, undefined, buildRefImage()),
+      'Cannot create DICOM SEG without segments'
+    );
+  });
+
+  test('toDicom: throws without source image', () => {
+    const image = buildMaskImage('test-seg-00');
+    assert.throws(
+      () => new MaskFactory().toDicom(image, undefined, undefined),
+      'Cannot create DICOM SEG without source image'
+    );
+  });
+
+  test('toDicom: does not modify the image meta', () => {
+    const image = buildMaskImage('test-seg-00');
+    const metaBefore = {...image.getMeta()};
+    new MaskFactory().toDicom(
+      image, undefined, buildRefImage(), {SOPInstanceUID: '1.2.3'});
+    const meta = image.getMeta();
+    assert.deepEqual(
+      Object.keys(meta), Object.keys(metaBefore), 'same meta keys');
+    for (const key of Object.keys(metaBefore)) {
+      assert.equal(meta[key], metaBefore[key], `same meta ${key}`);
+    }
+  });
+
+  test('toDicom: slice thickness and lossy image compression', () => {
+    const factory = new MaskFactory();
+    const refImage = buildRefImage();
+    let outElements =
+      factory.toDicom(buildMaskImage('test-seg-00'), undefined, refImage);
+    const measures = safeGetAll(outElements, '52009229')[0]['00289110'];
+    assert.ok(
+      typeof measures.value[0]['00180050'] !== 'undefined',
+      'slice thickness is present'
+    );
+    assert.equal(
+      safeGet(outElements, '00282110'), '00', 'not lossy compressed');
+
+    // source image lossy compressed
+    refImage.getMeta().LossyImageCompression = '01';
+    outElements =
+      factory.toDicom(buildMaskImage('test-seg-00'), undefined, refImage);
+    assert.equal(
+      safeGet(outElements, '00282110'), '01', 'lossy from source');
+  });
+
+  /**
+   * Check the dimension organization and indices of a DICOM SEG.
+   *
+   * @param {Record<string, object>} elements The DICOM SEG elements.
+   * @param {string} orgUID The expected organization UID.
+   * @param {string[]} labels The expected index labels.
+   */
+  function checkDimensions(elements, orgUID, labels) {
+    const orgs = safeGetAll(elements, '00209221');
+    assert.equal(orgs.length, 1, 'one dimension organization');
+    assert.equal(orgs[0]['00209164'].value[0], orgUID, 'organization uid');
+    const indices = safeGetAll(elements, '00209222');
+    assert.deepEqual(
+      indices.map(item => item['00209164'].value[0]),
+      [orgUID, orgUID],
+      'index organization uids'
+    );
+    // segment number then position, with their functional groups
+    assert.deepEqual(
+      indices.map(item => item['00209165'].value[0]),
+      ['(0062,000B)', '(0020,0032)'],
+      'dimension index pointers'
+    );
+    assert.deepEqual(
+      indices.map(item => item['00209167'].value[0]),
+      ['(0062,000A)', '(0020,9113)'],
+      'functional group pointers'
+    );
+    assert.deepEqual(
+      indices.map(item => item['00209421'].value[0]),
+      labels,
+      'dimension description labels'
+    );
+    for (const frame of safeGetAll(elements, '52009230')) {
+      const values = frame['00209111'].value[0]['00209157'].value;
+      assert.equal(values.length, indices.length, 'one value per index');
+    }
+  }
+
+  /**
+   * Write a DICOM SEG and read it back as a mask.
+   *
+   * @param {Record<string, object>} elements The DICOM SEG elements.
+   * @param {Image} refImage The reference image.
+   * @returns {MaskImage} The read mask.
+   */
+  function writeAndRead(elements, refImage) {
+    const buffer = new DicomWriter().getBuffer(elements);
+    const parser = new DicomParser();
+    parser.parse(buffer);
+    const parsed = parser.getDicomElements();
+    return new MaskFactory().create(
+      parsed, parsed['7FE00010'].value[0], refImage);
+  }
+
+  const dwvOrgUID = getDicomSegDimensionOrganization()
+    .organizations.value[0].DimensionOrganizationUID;
+  const dwvLabels = ['ReferencedSegmentNumber', 'ImagePositionPatient'];
+
+  test('getDicomSegDimensionOrganization: valid uid', () => {
+    assert.equal(
+      dwvOrgUID, `${getDwvUIDPrefix()}.681051091011101.1`, 'uid value');
+    // UI: max 64 chars, numeric components without leading zero
+    assert.ok(dwvOrgUID.length <= 64, 'uid length');
+    assert.ok(
+      /^(0|[1-9]\d*)(\.(0|[1-9]\d*))*$/.test(dwvOrgUID), 'uid format');
+  });
+
+  test('toDicom: dwv dimensions without input indices', () => {
+    // remove the DimensionIndexSequence of test-seg-00
+    const refImage = buildRefImage();
+    const image = buildMaskImage('test-seg-00');
+    delete image.getMeta().DimensionIndexSequence;
+    const outElements =
+      new MaskFactory().toDicom(image, undefined, refImage);
+    checkDimensions(outElements, dwvOrgUID, dwvLabels);
+
+    const reloaded = writeAndRead(outElements, refImage);
+    assert.deepEqual(
+      Array.from(reloaded.getBuffer()),
+      Array.from(image.getBuffer()),
+      'same label map after reload'
+    );
+  });
+
+  test('toDicom: keeps the input segment and position indices', () => {
+    const refImage = buildRefImage();
+    const image = buildMaskImage('test-seg-00');
+    const meta = image.getMeta();
+    const orgUID = '1.2.3.99';
+    meta.DimensionOrganizationSequence = {
+      value: [{DimensionOrganizationUID: orgUID}]
+    };
+    // no functional group pointers in input
+    meta.DimensionIndexSequence = {
+      value: [
+        {
+          DimensionOrganizationUID: orgUID,
+          DimensionIndexPointer: '(0062,000B)',
+          DimensionDescriptionLabel: 'Segment'
+        },
+        {
+          DimensionOrganizationUID: orgUID,
+          DimensionIndexPointer: '(0020,0032)',
+          DimensionDescriptionLabel: 'Position'
+        }
+      ]
+    };
+    const outElements =
+      new MaskFactory().toDicom(image, undefined, refImage);
+    checkDimensions(outElements, orgUID, ['Segment', 'Position']);
+
+    // read back: indices are kept, with their functional groups
+    const reloaded = writeAndRead(outElements, refImage);
+    assert.deepEqual(
+      Array.from(reloaded.getBuffer()),
+      Array.from(image.getBuffer()),
+      'same label map after reload'
+    );
+    assert.deepEqual(
+      reloaded.getMeta().DimensionIndexSequence.value.map(
+        item => item.FunctionalGroupPointer),
+      ['(0062,000A)', '(0020,9113)'],
+      'read functional group pointers'
+    );
+  });
+
+  test('toDicom: dwv dimensions for other input indices', () => {
+    const refImage = buildRefImage();
+    const image = buildMaskImage('test-seg-00');
+    const meta = image.getMeta();
+    const orgUID = '1.2.3.99';
+    meta.DimensionOrganizationSequence = {
+      value: [{DimensionOrganizationUID: orgUID}]
+    };
+    // stack id then position: not written by dwv
+    meta.DimensionIndexSequence = {
+      value: [
+        {
+          DimensionOrganizationUID: orgUID,
+          DimensionIndexPointer: '(0020,9056)'
+        },
+        {
+          DimensionOrganizationUID: orgUID,
+          DimensionIndexPointer: '(0020,0032)'
+        }
+      ]
+    };
+    const outElements =
+      new MaskFactory().toDicom(image, undefined, refImage);
+    checkDimensions(outElements, dwvOrgUID, dwvLabels);
+  });
+
+  test('toDicom: default content label and description', () => {
+    // remove the content label and description of test-seg-00
+    const image = buildMaskImage('test-seg-00');
+    delete image.getMeta().ContentLabel;
+    delete image.getMeta().ContentDescription;
+    const outElements = new MaskFactory().toDicom(
+      image, undefined, buildRefImage());
+    assert.equal(
+      safeGet(outElements, '00700080'), 'SEGMENTATION', 'content label');
+    // type 2: present, empty
+    assert.ok(
+      typeof outElements['00700081'] !== 'undefined',
+      'content description is present'
+    );
+    assert.equal(
+      safeGet(outElements, '00700081'), '', 'empty description');
+  });
+
+  test('toDicom: instance number and position reference indicator', () => {
+    const refImage = buildRefImage();
+    // test-img-00 has no position reference indicator, remove the
+    //   generator instance number and the position reference
+    //   indicator from test-seg-00
+    const noNumberImage = buildMaskImage('test-seg-00');
+    delete noNumberImage.getMeta().InstanceNumber;
+    delete noNumberImage.getMeta().PositionReferenceIndicator;
+    let outElements =
+      new MaskFactory().toDicom(noNumberImage, undefined, refImage);
+    assert.equal(
+      Number(safeGet(outElements, '00200013')), 1, 'default instance number');
+    // type 2: present, empty
+    assert.equal(
+      safeGet(outElements, '00201040'), '', 'empty position reference');
+
+    // position reference indicator from the source image
+    refImage.getMeta().PositionReferenceIndicator = 'XY';
+    const noPositionRefImage = buildMaskImage('test-seg-00');
+    delete noPositionRefImage.getMeta().PositionReferenceIndicator;
+    outElements = new MaskFactory().toDicom(
+      noPositionRefImage, undefined, refImage);
+    assert.equal(
+      safeGet(outElements, '00201040'), 'XY', 'source position reference');
+
+    // mask values win
+    const image = buildMaskImage('test-seg-00');
+    image.getMeta().InstanceNumber = '3';
+    image.getMeta().PositionReferenceIndicator = 'SN';
+    outElements = new MaskFactory().toDicom(image, undefined, refImage);
+    assert.equal(
+      Number(safeGet(outElements, '00200013')), 3, 'mask instance number');
+    assert.equal(
+      safeGet(outElements, '00201040'), 'SN', 'mask position reference');
+  });
+
+  test('toDicom: instance and series identification', () => {
+    const refImage = buildRefImage();
+    const image = buildMaskImage('test-seg-00');
+    const meta = image.getMeta();
+    // no input series
+    delete meta.SeriesInstanceUID;
+    delete meta.SeriesNumber;
+
+    const factory = new MaskFactory();
+    const outElements = factory.toDicom(image, undefined, refImage);
+    const sopUID = safeGet(outElements, '00080018');
+    assert.ok(sopUID.startsWith('2.25.'), 'generated sop uid');
+    assert.equal(
+      safeGet(outElements, '00020003'), sopUID, 'media storage uid');
+    const seriesUID = safeGet(outElements, '0020000E');
+    assert.ok(seriesUID.startsWith('2.25.'), 'generated series uid');
+    assert.notEqual(seriesUID, sopUID, 'series and sop uids differ');
+    assert.equal(
+      Number(safeGet(outElements, '00200011')), 1, 'default series number');
+
+    // a new instance at each call
+    const outElements2 = factory.toDicom(image, undefined, refImage);
+    assert.notEqual(
+      safeGet(outElements2, '00080018'), sopUID, 'new sop uid');
+
+    // input series is kept
+    meta.SeriesInstanceUID = '1.2.3.77';
+    meta.SeriesNumber = '5';
+    const outElements3 = factory.toDicom(image, undefined, refImage);
+    assert.equal(
+      safeGet(outElements3, '0020000E'), '1.2.3.77', 'input series uid');
+    assert.equal(
+      Number(safeGet(outElements3, '00200011')), 5, 'input series number');
+
+    // extra tags win, media storage follows the sop instance uid
+    const outElements4 = factory.toDicom(
+      image, undefined, refImage, {SOPInstanceUID: '1.2.3.88'});
+    assert.equal(
+      safeGet(outElements4, '00080018'), '1.2.3.88', 'extra sop uid');
+    assert.equal(
+      safeGet(outElements4, '00020003'), '1.2.3.88', 'extra media uid');
+  });
+
+  test('toDicom: dwv equipment, not the input one', () => {
+    const refImage = buildRefImage();
+    const image = buildMaskImage('test-seg-00');
+    // input mask equipment
+    const meta = image.getMeta();
+    meta.Manufacturer = 'other';
+    meta.ManufacturerModelName = 'other model';
+    meta.DeviceSerialNumber = '42';
+    meta.SoftwareVersions = '9.9';
+    let outElements = new MaskFactory().toDicom(image, undefined, refImage);
+    assert.equal(safeGet(outElements, '00080070'), 'dwv', 'manufacturer');
+    assert.equal(safeGet(outElements, '00081090'), 'DWV', 'model name');
+    assert.equal(safeGet(outElements, '00181000'), '1', 'serial number');
+    assert.equal(
+      safeGet(outElements, '00181020'), getDwvVersion(), 'software versions');
+
+    // application equipment via extra tags
+    outElements = new MaskFactory().toDicom(image, undefined, refImage, {
+      Manufacturer: 'app',
+      ManufacturerModelName: 'app model',
+      DeviceSerialNumber: 'A1',
+      SoftwareVersions: '1.0'
+    });
+    assert.equal(safeGet(outElements, '00080070'), 'app', 'app manufacturer');
+    assert.equal(
+      safeGet(outElements, '00081090'), 'app model', 'app model name');
+    assert.equal(safeGet(outElements, '00181000'), 'A1', 'app serial number');
+    assert.equal(
+      safeGet(outElements, '00181020'), '1.0', 'app software versions');
+  });
+
+  test('toDicom: keeps the input content label and description', () => {
+    const refImage = buildRefImage();
+    const image = buildMaskImage('test-seg-00');
+    image.getMeta().ContentLabel = 'LIVER_SEG';
+    image.getMeta().ContentDescription = 'Liver segmentation';
+    const outElements =
+      new MaskFactory().toDicom(image, undefined, refImage);
+    assert.equal(
+      safeGet(outElements, '00700080'), 'LIVER_SEG', 'content label');
+    assert.equal(
+      safeGet(outElements, '00700081'), 'Liver segmentation',
+      'content description');
+
+    // kept when read back
+    const meta = writeAndRead(outElements, refImage).getMeta();
+    assert.equal(meta.ContentLabel, 'LIVER_SEG', 'read content label');
+    assert.equal(
+      meta.ContentDescription, 'Liver segmentation',
+      'read content description');
+
+    // extra tags win
+    const extraElements = new MaskFactory().toDicom(
+      image, undefined, refImage, {ContentLabel: 'OTHER'});
+    assert.equal(
+      safeGet(extraElements, '00700080'), 'OTHER', 'extra content label');
+  });
+
+
+  // -------------------------------------------------------------------------
+  // Multi-frame, multi-slice, multi-frame multi-slice and multi-frame
+  // multi-volume references: test-seg-00 and test-seg-01 spread over the
+  // slices of the first time point (or volume) of test-img-00 (see
+  // getStructureSegConfig), for ex with 5 slices: segment 1 on slices
+  // 0 to 2, segment 2 on slices 2 to 4.
+  // -------------------------------------------------------------------------
+
+  /**
+   * Get the slices of each segment of an input SEG: the z of its frames.
+   *
+   * @param {Record<string, object>} elements The SEG data elements.
+   * @returns {Map<number, Set<number>>} The slice z set per segment number.
+   */
+  function getSegmentSlices(elements) {
+    const res = new Map();
+    for (const frame of safeGetAll(elements, '52009230')) {
+      const number = frame['0062000A'].value[0]['0062000B'].value[0];
+      const z = Number(frame['00209113'].value[0]['00200032'].value[2]);
+      if (!res.has(number)) {
+        res.set(number, new Set());
+      }
+      res.get(number).add(z);
+    }
+    return res;
+  }
+
+  /**
+   * Check the segment voxels of a mask: each segment square is on the
+   * slices of its input frames only.
+   *
+   * @param {MaskImage} image The mask image.
+   * @param {object} config The single slice SEG config.
+   * @param {Map<number, Set<number>>} segmentSlices The slices per segment,
+   *   see getSegmentSlices.
+   * @param {number} numberOfSlices The number of image slices.
+   * @param {string} label The assert label.
+   */
+  function checkStructureMask(
+    image, config, segmentSlices, numberOfSlices, label) {
+    const size = image.getGeometry().getSize();
+    assert.equal(size.get(2), numberOfSlices, `${label} number of slices`);
+    const segments = config.tags.SegmentSequence.value;
+    const squares = segments.map(
+      (segment) => config.segmentSquares[String(segment.SegmentNumber)]);
+    for (let s = 0; s < segments.length; ++s) {
+      const number = segments[s].SegmentNumber;
+      // a voxel of the segment square not in the other squares
+      const square = squares[s];
+      const isInOther = (i, j) => squares.some((other, o) => o !== s &&
+        i >= other.minI && i < other.maxI && j >= other.minJ && j < other.maxJ);
+      const [i, j] = isInOther(square.minI, square.minJ)
+        ? [square.maxI - 1, square.maxJ - 1] : [square.minI, square.minJ];
+      assert.isFalse(isInOther(i, j), `${label} segment ${number} voxel`);
+      for (let k = 0; k < numberOfSlices; ++k) {
+        const offset = k * size.getDimSize(2) + j * size.get(0) + i;
+        if (segmentSlices.get(number).has(k)) {
+          assert.equal(image.getBuffer()[offset], number,
+            `${label} segment ${number} on slice ${k}`);
+        } else {
+          assert.notEqual(image.getBuffer()[offset], number,
+            `${label} no segment ${number} on slice ${k}`);
+        }
+      }
+    }
+  }
+
+  for (const structure of segReferenceStructures) {
+    const refConfig = syntheticData.find(c => c.name === 'test-img-00');
+    // the source image references, in file then frame order
+    const imageRefs = getImageReferences(refConfig, structure);
+    const numberOfSlices =
+      new Set(imageRefs.map((ref) => ref.position.join())).size;
+
+    for (const configName of ['test-seg-00', 'test-seg-01']) {
+      const label = `${configName} ${structure.short}`;
+
+      test(`create: ${label}`, () => {
+        // overlapping segments are logged
+        vi.spyOn(loggerModule.logger, 'warn').mockImplementation(() => {});
+        const config = syntheticData.find(c => c.name === configName);
+        const elements = getStructureSegElements(configName, structure);
+        const image = new MaskFactory().create(
+          elements, elements['7FE00010'].value,
+          buildStructureRefImage(structure));
+        const segmentSlices = getSegmentSlices(elements);
+        checkStructureMask(
+          image, config, segmentSlices, numberOfSlices, label);
+        // the segment squares overlap in test-seg-01, on the slices
+        // that have both segments
+        const sharedSlices = [...segmentSlices.get(1)]
+          .filter((z) => segmentSlices.get(2).has(z));
+        assert.equal(image.getHasOverlap(),
+          configName === 'test-seg-01' && sharedSlices.length !== 0,
+          `${label} overlap`);
+      });
+    }
+
+    test(`toDicom: one position dimension index per position ${
+      structure.short} - #DWV-REQ-IO-05-003 Write DICOM SEG`, () => {
+      const refImage = buildStructureRefImage(structure);
+      const elements = getStructureSegElements('test-seg-00', structure);
+      const image = new MaskFactory().create(
+        elements, elements['7FE00010'].value, refImage);
+      const outElements = new MaskFactory().toDicom(
+        image, getSegmentsFromElements(elements), refImage);
+
+      // one frame per segment and slice with data
+      const segmentSlices = getSegmentSlices(elements);
+      const expectedSegmentSlices = [...segmentSlices.entries()]
+        .flatMap(([number, slices]) => [...slices].map((z) => [number, z]))
+        .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const frames = safeGetAll(outElements, '52009230');
+      const segmentSliceList = frames.map((frame) => [
+        frame['0062000A'].value[0]['0062000B'].value[0],
+        Number(frame['00209113'].value[0]['00200032'].value[2])
+      ]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      assert.deepEqual(segmentSliceList, expectedSegmentSlices,
+        'segment slices');
+
+      const zByIndex = new Map();
+      const sourceUids = new Set();
+      for (const frame of frames) {
+        const index = frame['00209111'].value[0]['00209157'].value[1];
+        const z = Number(frame['00209113'].value[0]['00200032'].value[2]);
+        // the source is the first image (time point or volume) at the
+        // frame position
+        const expected = imageRefs.find((ref) => ref.position[2] === z);
+        // DerivationImageSequence > SourceImageSequence
+        const source = frame['00089124'].value[0]['00082112'].value[0];
+        const sourceUid = source['00081155'].value[0];
+        sourceUids.add(sourceUid);
+        assert.equal(sourceUid, expected.sopInstanceUid,
+          `source image for z ${z}`);
+        if (typeof expected.frameNumber === 'undefined') {
+          assert.isUndefined(source['00081160'],
+            `no source frame for z ${z}`);
+        } else {
+          assert.equal(Number(source['00081160'].value[0]),
+            expected.frameNumber, `source frame for z ${z}`);
+        }
+        if (zByIndex.has(index)) {
+          assert.equal(z, zByIndex.get(index), `same z for index ${index}`);
+        } else {
+          zByIndex.set(index, z);
+        }
+      }
+      assert.deepEqual(Array.from(zByIndex.keys()).sort(),
+        Array.from({length: numberOfSlices}, (_, i) => i + 1),
+        'one index per position, from 1');
+      // ReferencedSeriesSequence > ReferencedInstanceSequence:
+      // each source instance once
+      const refInstances = safeGetAll(outElements, '00081115')[0]['0008114A']
+        .value.map((item) => item['00081155'].value[0]);
+      assert.deepEqual(refInstances.toSorted(), [...sourceUids].toSorted(),
+        'referenced instances');
+    });
+  }
 });
 
 // ---------------------------------------------------------------------------

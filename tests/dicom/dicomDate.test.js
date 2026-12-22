@@ -13,15 +13,13 @@ import {
 } from '../../src/dicom/dicomDate.js';
 
 /**
- * Tests for the 'dicom/dicomDate.js' file.
+ * @file Tests for the 'dicom/dicomDate.js' file.
  */
 
 describe('dicom', () => {
 
   /**
    * Tests for {@link getDateObj}.
-   *
-   * @function module:tests/dicom~getdateobj
    */
   test('getDateObj', () => {
     const da00 = getDateObj(undefined);
@@ -43,8 +41,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getTimeObj}.
-   *
-   * @function module:tests/dicom~gettimeobj
    */
   test('getTimeObj', () => {
     const tm00 = getTimeObj(undefined);
@@ -65,7 +61,10 @@ describe('dicom', () => {
 
     const tm13 = getTimeObj({value: ['193610.012345']});
     const tmTheo13 = {
-      hours: 19, minutes: 36, seconds: 10, milliseconds: 12.345
+      hours: 19,
+      minutes: 36,
+      seconds: 10,
+      milliseconds: 12.345
     };
     assert.deepEqual(tm13, tmTheo13, 'test time #13');
 
@@ -84,8 +83,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getTimeInSeconds}.
-   *
-   * @function module:tests/dicom~gettimeinseconds
    */
   test('getTimeInSeconds', () => {
     assert.isUndefined(getTimeInSeconds(undefined), 'test time #00');
@@ -109,8 +106,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getDate}.
-   *
-   * @function module:tests/dicom~getdate
    */
   test('getDate', () => {
     const da00 = getDate(undefined);
@@ -145,8 +140,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getDateTimeObj}.
-   *
-   * @function module:tests/dicom~getdatetimeobj
    */
   test('getDatetimeObj', () => {
     const dt00 = getDateTimeObj(undefined);
@@ -212,8 +205,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link dateToDateObj}.
-   *
-   * @function module:tests/dicom~datetodateobj
    */
   test('dateToDateObj', () => {
     assert.equal(dateToDateObj(), undefined, 'dateToDateObj #00');
@@ -232,8 +223,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link dateToTimeObj}.
-   *
-   * @function module:tests/dicom~datetotimeobj
    */
   test('dateToTimeObj', () => {
     assert.equal(dateToTimeObj(), undefined, 'dateToTimeObj #00');
@@ -262,8 +251,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getDicomDate}.
-   *
-   * @function module:tests/dicom~getdicomdate
    */
   test('getDicomDate', () => {
     assert.equal(getDicomDate(), undefined, 'getDicomDate #00');
@@ -278,8 +265,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getDicomTime}.
-   *
-   * @function module:tests/dicom~getdicomtime
    */
   test('getDicomTime', () => {
     assert.equal(getDicomTime(), undefined, 'getDicomTime #00');
@@ -294,8 +279,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getDicomDateTime}.
-   *
-   * @function module:tests/dicom~getdicomdatetime
    */
   test('getDicomDateTime', () => {
     assert.equal(getDicomDateTime(), undefined, 'getDicomDateTime #00');

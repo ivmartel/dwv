@@ -3,15 +3,13 @@ import {Point2D} from '../../src/math/point.js';
 import {Path} from '../../src/math/path.js';
 
 /**
- * Tests for the 'math/path.js' file.
+ * @file Tests for the 'math/path.js' file.
  */
 
 describe('math', () => {
 
   /**
    * Tests for {@link Path}.
-   *
-   * @function module:tests/math~pathClass
    */
   test('Path class - #DWV-REQ-UI-07-004 Draw free hand', () => {
     const path0 = new Path();

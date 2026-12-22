@@ -4,15 +4,13 @@ import {Index} from '../../src/math/index.js';
 import {Ellipse, getEllipseIndices} from '../../src/math/ellipse.js';
 
 /**
- * Tests for the 'math/ellipse.js' file.
+ * @file Tests for the 'math/ellipse.js' file.
  */
 
 describe('math', () => {
 
   /**
    * Tests for {@link Ellipse}.
-   *
-   * @function module:tests/math~ellipseClass
    */
   test('Ellipse class - #DWV-REQ-UI-07-003 Draw ellipse',
     () => {
@@ -49,8 +47,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link Ellipse} quantification.
-   *
-   * @function module:tests/math~ellipseQuantification
    */
   test('Ellipse quantification - #DWV-REQ-UI-07-003 Draw ellipse',
     () => {
@@ -72,6 +68,9 @@ describe('math', () => {
         },
         getLengthUnit() {
           return 'unit.mm';
+        },
+        getLengthReference() {
+          return undefined;
         }
       };
       const theoQuant0 = {
@@ -95,8 +94,6 @@ describe('math', () => {
 
   /**
    * Tests for getEllipseIndices.
-   *
-   * @function module:tests/math~getellipseindices
    */
   test('getEllipseIndices', () => {
     const center00 = new Index([1, 1]);

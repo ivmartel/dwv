@@ -3,16 +3,13 @@ import {describe, test, assert} from 'vitest';
 import {DicomDataLoader} from '../../src/io/dicomDataLoader.js';
 
 /**
- * Tests for the 'io/dicomDataLoader.js' file.
+ * @file Tests for the 'io/dicomDataLoader.js' file.
  */
-/** @module tests/io */
 
 describe('io', () => {
 
   /**
    * Tests for {@link DicomDataLoader} events with single frame data.
-   *
-   * @function module:tests/io~dicomDataLoaderCanloadurl
    */
   test(
     'DICOM data loader canloadurl - ' +

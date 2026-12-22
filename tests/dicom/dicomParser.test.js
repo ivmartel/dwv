@@ -19,7 +19,8 @@ import {
 } from '../../src/dicom/dicomParser.js';
 import {
   Tag,
-  getPixelDataTag
+  getPixelDataTag,
+  getAnyPixelDataElement
 } from '../../src/dicom/dicomTag.js';
 import {getFileListFromDicomDir} from '../../src/dicom/dicomDir.js';
 import {DicomWriter} from '../../src/dicom/dicomWriter.js';
@@ -28,6 +29,11 @@ import {
   transferSyntaxKeywords
 } from '../../src/dicom/dictionary.js';
 import {generateDataElements} from '../../dev/dicom/dicomGenerator.js';
+import {
+  getStructureElementsList,
+  singleSliceStructure
+} from '../../dev/dicom/dataStructures.js';
+import syntheticImgData from '/tests/data/synthetic-img.json';
 import {b64urlToArrayBuffer} from './utils.js';
 
 import dwvTestSimple from '../data/dwv-test-simple.dcm?inline';
@@ -35,15 +41,13 @@ import dwvTestSequence from '../data/dwv-test-sequence.dcm?inline';
 import dwvDicomDir from '../data/DICOMDIR?inline';
 
 /**
- * Tests for the 'dicom/dicomParser.js' file.
+ * @file Tests for the 'dicom/dicomParser.js' file.
  */
 
 describe('dicom', () => {
 
   /**
    * Tests for {@link getImplementationClassUID}.
-   *
-   * @function module:tests/dicom~getimplementationclassuid
    */
   test('getImplementationClassUID', () => {
     // check UI
@@ -69,12 +73,22 @@ describe('dicom', () => {
     const classUID20 = `${getDwvUIDPrefix()}.4.5.6.99.19`;
     const version21 = getDwvVersionFromImplementationClassUID(classUID20);
     assert.deepEqual(version20, version21, 'Implementation class test #2');
+
+    // test #3: with rc
+    const version30 = '4.5.6-rc.2';
+    const classUID30 = `${getDwvUIDPrefix()}.4.5.6.98.2`;
+    const version31 = getDwvVersionFromImplementationClassUID(classUID30);
+    assert.deepEqual(version30, version31, 'Implementation class test #3');
+
+    // test #4: no confusion with a 99 version number
+    const version40 = '0.99.0';
+    const classUID40 = `${getDwvUIDPrefix()}.0.99.0`;
+    const version41 = getDwvVersionFromImplementationClassUID(classUID40);
+    assert.deepEqual(version40, version41, 'Implementation class test #4');
   });
 
   /**
    * Tests for {@link compareVersions}.
-   *
-   * @function module:tests/dicom~compareversions
    */
   test('compareVersions', () => {
     const versions00 = '0.0.0';
@@ -108,13 +122,17 @@ describe('dicom', () => {
       '1.5.0-beta.2',
       '0.1.5-beta.4',
       '0.0.6',
-      '0.0.6-beta.3'
+      '0.0.6-beta.3',
+      '0.1.5-rc.1',
+      '0.1.5-rc.2'
     ];
     const theoVersions10 = [
       '0.0.6-beta.3',
       '0.0.6',
       '0.1.5-beta.3',
       '0.1.5-beta.4',
+      '0.1.5-rc.1',
+      '0.1.5-rc.2',
       '0.1.5',
       '1.5.0-beta.2',
       '1.5.0'
@@ -125,8 +143,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link isVersionInBounds}.
-   *
-   * @function module:tests/dicom~isversioninbounds
    */
   test('isVersionInBounds', () => {
     assert.ok(
@@ -146,8 +162,6 @@ describe('dicom', () => {
   /**
    * Tests for {@link DicomParser} using simple DICOM data.
    * Using remote file for CI integration.
-   *
-   * @function module:tests/dicom~simpleDicomParsing
    */
   test('Simple DICOM parsing - #DWV-REQ-IO-01-001 Load DICOM file(s)',
     () => {
@@ -203,8 +217,6 @@ describe('dicom', () => {
   /**
    * Tests for {@link DicomParser} using simple DICOM data.
    * Using remote file for CI integration.
-   *
-   * @function module:tests/dicom~simpleDicomParsingUntilTag
    */
   test('Simple DICOM parsing until tag',
     () => {
@@ -268,8 +280,6 @@ describe('dicom', () => {
   /**
    * Tests for {@link DicomParser} using sequence test DICOM data.
    * Using remote file for CI integration.
-   *
-   * @function module:tests/dicom~dicomSequenceParsing
    */
   test('DICOM sequence parsing - #DWV-REQ-IO-01-001 Load DICOM file(s)',
     () => {
@@ -405,8 +415,6 @@ describe('dicom', () => {
   /**
    * Tests for SpecificCharacterSet ISO 2022 IR 149 (Korean) with
    * code extensions.
-   *
-   * @function module:tests/dicom~charSetCodeExtensions
    */
   test('SpecificCharacterSet ISO 2022 IR 149 with code extensions', () => {
     const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {});
@@ -433,9 +441,157 @@ describe('dicom', () => {
   });
 
   /**
-   * Tests for {@link cleanString}.
+   * Tests for {@link DicomParser} with a File Meta Information without
+   * its group length (0002,0000).
+   */
+  test('Missing meta group length - ' +
+    '#DWV-REQ-IO-08-001 Load DICOM without meta group length', () => {
+    const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {});
+
+    const sopClass = '1.2.840.10008.5.1.4.1.1.4';
+    const name = 'Doe^John';
+    // implicit VR little endian dataset element
+    const nameValue = toBytes(name);
+    const implicitName = toBytes(
+      [0x10, 0x00, 0x10, 0x00],
+      [nameValue.length, 0, 0, 0],
+      nameValue
+    );
+    const bytes = toBytes(
+      new Array(128).fill(0),
+      'DICM',
+      // no (0002,0000) nor (0002,0001)
+      toElementBytes(0x0002, 0x0002, 'UI', toBytes(sopClass)),
+      toElementBytes(0x0002, 0x0010, 'UI',
+        toBytes(transferSyntaxKeywords.ImplicitVRLittleEndian)),
+      implicitName
+    );
+
+    const dicomParser = new DicomParser();
+    dicomParser.parse(new Uint8Array(bytes).buffer);
+    const tags = dicomParser.getDicomElements();
+    assert.ok(typeof tags['00020000'] === 'undefined', 'No group length');
+    assert.equal(tags['00020002'].value[0], sopClass,
+      'MediaStorageSOPClassUID');
+    assert.equal(tags['00020010'].value[0],
+      transferSyntaxKeywords.ImplicitVRLittleEndian, 'TransferSyntaxUID');
+    assert.equal(tags['00100010'].value[0], name, 'PatientName');
+
+    assert.equal(warnSpy.mock.calls.length, 1, 'One warning');
+    warnSpy.mockRestore();
+  });
+
+  /**
+   * Get the little endian bytes of a 32 bits unsigned integer.
    *
-   * @function module:tests/dicom~cleanstring
+   * @param {number} value The value.
+   * @returns {number[]} The bytes.
+   */
+  const toUint32Bytes = (value) => [
+    value & 0xff,
+    (value >> 8) & 0xff,
+    (value >> 16) & 0xff,
+    (value >>> 24) & 0xff
+  ];
+
+  /**
+   * Get a sequence item, with an explicit length or with an undefined
+   *   length and an item delimitation item.
+   * Ref: [Item encoding]{@link https://dicom.nema.org/medical/dicom/2024a/output/chtml/part05/sect_7.5.html#sect_7.5.1}.
+   *
+   * @param {string} uid The item ReferencedSOPInstanceUID.
+   * @param {boolean} undefinedLength True for an undefined length item.
+   * @returns {number[]} The item bytes.
+   */
+  const toItemBytes = (uid, undefinedLength) => {
+    const value = toElementBytes(0x0008, 0x1155, 'UI', toBytes(uid));
+    const itemTag = [0xfe, 0xff, 0x00, 0xe0];
+    if (undefinedLength) {
+      const itemDelim = [0xfe, 0xff, 0x0d, 0xe0, 0, 0, 0, 0];
+      return toBytes(itemTag, toUint32Bytes(0xffffffff), value, itemDelim);
+    }
+    return toBytes(itemTag, toUint32Bytes(value.length), value);
+  };
+
+  /**
+   * Get an explicit VR little endian DICOM buffer with a
+   * ReferencedImageSequence followed by a PatientName.
+   *
+   * @param {number[]} items The sequence items bytes.
+   * @param {boolean} undefinedLength True for an undefined length sequence.
+   * @returns {ArrayBuffer} The DICOM buffer.
+   */
+  const getSequenceBuffer = (items, undefinedLength) => {
+    const meta = toElementBytes(0x0002, 0x0010, 'UI',
+      toBytes('1.2.840.10008.1.2.1 '));
+    let sequence;
+    if (undefinedLength) {
+      const seqDelim = [0xfe, 0xff, 0xdd, 0xe0, 0, 0, 0, 0];
+      sequence = toBytes([0x08, 0x00, 0x40, 0x11], 'SQ', [0, 0],
+        toUint32Bytes(0xffffffff), items, seqDelim);
+    } else {
+      sequence = toBytes([0x08, 0x00, 0x40, 0x11], 'SQ', [0, 0],
+        toUint32Bytes(items.length), items);
+    }
+    const bytes = toBytes(
+      new Array(128).fill(0),
+      'DICM',
+      toElementBytes(0x0002, 0x0000, 'UL', [meta.length, 0, 0, 0]),
+      meta,
+      sequence,
+      toElementBytes(0x0010, 0x0010, 'PN', toBytes('Doe^John'))
+    );
+    return new Uint8Array(bytes).buffer;
+  };
+
+  /**
+   * Tests for {@link DicomParser} with sequences mixing explicit and
+   *   undefined length items.
+   * Ref: [Sequence delimitation]{@link https://dicom.nema.org/medical/dicom/2024a/output/chtml/part05/sect_7.5.2.html}.
+   */
+  test('DICOM sequence parsing with mixed length items', () => {
+    const uids = ['1.2.3.1', '1.2.3.22', '1.2.3.333', '1.2.3.4444'];
+    const items = toBytes(
+      toItemBytes(uids[0], false),
+      toItemBytes(uids[1], true),
+      toItemBytes(uids[2], false),
+      toItemBytes(uids[3], true)
+    );
+    for (const undefinedLength of [true, false]) {
+      const parser = new DicomParser();
+      parser.parse(getSequenceBuffer(items, undefinedLength));
+      const elements = parser.getDicomElements();
+      const name = undefinedLength ? 'undefined' : 'explicit';
+
+      const seq = elements['00081140'].value;
+      assert.equal(seq.length, uids.length, `${name} sequence length`);
+      for (let i = 0; i < uids.length; ++i) {
+        assert.equal(seq[i]['00081155'].value[0], uids[i],
+          `${name} sequence item${i} ReferencedSOPInstanceUID`);
+        assert.equal(seq[i].FFFEE000.undefinedLength === true, i % 2 === 1,
+          `${name} sequence item${i} undefined length`);
+      }
+      // the element after the sequence is read correctly
+      assert.equal(elements['00100010'].value[0], 'Doe^John',
+        `${name} sequence following PatientName`);
+
+      // write and parse again
+      const writer = new DicomWriter();
+      const roundTripParser = new DicomParser();
+      roundTripParser.parse(writer.getBuffer(elements));
+      const roundTripSeq =
+        roundTripParser.getDicomElements()['00081140'].value;
+      assert.equal(roundTripSeq.length, uids.length,
+        `${name} round trip sequence length`);
+      for (let i = 0; i < uids.length; ++i) {
+        assert.equal(roundTripSeq[i]['00081155'].value[0], uids[i],
+          `${name} round trip item${i} ReferencedSOPInstanceUID`);
+      }
+    }
+  });
+
+  /**
+   * Tests for {@link cleanString}.
    */
   test('cleanString', () => {
     // undefined
@@ -495,8 +651,6 @@ describe('dicom', () => {
   /**
    * Tests for {@link DicomParser} using DICOMDIR data.
    * Using remote file for CI integration.
-   *
-   * @function module:tests/dicom~dicomdirParsing
    */
   test('DICOMDIR parsing - #DWV-REQ-IO-02-004 Load DICOMDIR URL',
     () => {
@@ -590,8 +744,6 @@ describe('dicom', () => {
 
   /**
    * Tests for 32 bits integer pixel data parsing.
-   *
-   * @function module:tests/dicom~integer32PixelData
    */
   test('32 bits integer pixel data parsing', () => {
     // unsigned: values above 16 bits
@@ -621,8 +773,6 @@ describe('dicom', () => {
 
   /**
    * Tests for float pixel data parsing.
-   *
-   * @function module:tests/dicom~floatPixelData
    */
   test('Float pixel data parsing', () => {
     const values = new Float32Array([-1.5, 0, 0.25, 1234.5]);
@@ -639,8 +789,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getTypedArrayLike}.
-   *
-   * @function module:tests/dicom~getTypedArrayLike
    */
   test('getTypedArrayLike', () => {
     const arrays = [
@@ -664,8 +812,6 @@ describe('dicom', () => {
   /**
    * Tests for {@link getTransferSyntaxName} and
    *   {@link getSyntaxDecompressionName}.
-   *
-   * @function module:tests/dicom~transferSyntax
    */
   test('transferSyntax', () => {
     // known syntax
@@ -694,12 +840,57 @@ describe('dicom', () => {
 
   /**
    * Tests for the dictionary edition.
-   *
-   * @function module:tests/dicom~dictionary
    */
   test('dictionary', () => {
     // FrameType (0008,9007) VM is 4-5 since 2024a
     assert.equal(dictionary['0008']['9007'][1], '4-5', 'FrameType VM');
+  });
+
+  // 8 bits colour data with an odd number of bytes: the written pixel
+  // data ends with a padding byte that the parser must not return
+  test('padded 8 bits colour pixel data', () => {
+    const config = structuredClone(syntheticImgData[2]);
+    config.tags.Rows = 5;
+    config.tags.Columns = 7;
+    const elements = getStructureElementsList(
+      config, '1.2.840.10008.1.2.1', singleSliceStructure)[0];
+    const values = getAnyPixelDataElement(elements).value;
+    assert.equal(values.length, 5 * 7 * 3, 'unpadded generated values');
+
+    const buffer = new DicomWriter().getBuffer(elements);
+    const dicomParser = new DicomParser();
+    dicomParser.parse(buffer);
+    const parsed = dicomParser.getDicomElements()['7FE00010'].value[0];
+    assert.deepEqual(
+      Array.from(parsed), Array.from(values),
+      'pixel data without the padding byte');
+  });
+
+  // a compressed item that is one byte longer than the image size
+  // is not padded, the parser must return all of it
+  test('encapsulated 8 bits colour pixel data', () => {
+    const config = structuredClone(syntheticImgData[2]);
+    config.tags.Rows = 5;
+    config.tags.Columns = 7;
+    // JPEG baseline
+    const elements = getStructureElementsList(
+      config, '1.2.840.10008.1.2.4.50', singleSliceStructure)[0];
+    const fragment = new Uint8Array(5 * 7 * 3 + 1).fill(1);
+    // end of image marker
+    fragment.set([0xFF, 0xD9], fragment.length - 2);
+    const pixelElement = getAnyPixelDataElement(elements);
+    pixelElement.vr = 'OB';
+    pixelElement.undefinedLength = true;
+    pixelElement.value = [fragment];
+
+    const buffer = new DicomWriter().getBuffer(elements);
+    const dicomParser = new DicomParser();
+    dicomParser.parse(buffer);
+    const parsed = dicomParser.getDicomElements()['7FE00010'].value;
+    // first item is the basic offset table
+    assert.deepEqual(
+      Array.from(parsed[parsed.length - 1]), Array.from(fragment),
+      'complete compressed item');
   });
 
 });

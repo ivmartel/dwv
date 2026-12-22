@@ -5,9 +5,8 @@ import {
 } from '../../src/app/undoController.js';
 
 /**
- * Tests for the 'app/undoController.js' file.
+ * @file Tests for the 'app/undoController.js' file.
  */
-/** @module tests/app */
 
 /**
  * Test command that records its execute/undo calls.

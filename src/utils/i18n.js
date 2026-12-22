@@ -28,6 +28,15 @@ export const i18n = {
       };
       res = units[props[1]];
     }
+    // length references look like 'reference.detector'
+    if (props.length === 2 &&
+      props[0] === 'reference') {
+      const references = {
+        // projection radiography: size at the detector
+        detector: 'detector'
+      };
+      res = references[props[1]];
+    }
     return res;
   }
 

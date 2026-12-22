@@ -12,16 +12,13 @@ import {
 } from '../../src/utils/array.js';
 
 /**
- * Tests for the 'utils/array' file.
+ * @file Tests for the 'utils/array' file.
  */
-/** @module tests/utils */
 
 describe('utils', () => {
 
   /**
    * Tests for {@link toStringId}.
-   *
-   * @function module:tests/utils~tostringid
    */
   test('toStringId', () => {
     // test #00: all dims
@@ -85,8 +82,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link arrayMap}.
-   *
-   * @function module:tests/utils~arraymap
    */
   test('arrayMap', () => {
     // basic case
@@ -134,8 +129,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link arrayContains}.
-   *
-   * @function module:tests/utils~arraycontains
    */
   test('arrayContains', () => {
     assert.notOk(arrayContains(undefined, undefined), 'contains test #000');
@@ -200,8 +193,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link arraySortEquals}.
-   *
-   * @function module:tests/utils~arraysortequals
    */
   test('arraySortEquals', () => {
     // null
@@ -275,7 +266,7 @@ describe('utils', () => {
   str10 += '\r\n';
   str10 += '------WebKitFormBoundaryvef1fLxmoUdYZWXp--\r\n';
 
-  /* eslint-disable @stylistic/js/array-element-newline */
+  /* eslint-disable @stylistic/js/list-style */
   const multipart10 = {
     str: str10,
     parts: [
@@ -305,7 +296,7 @@ describe('utils', () => {
       }
     ]
   };
-  /* eslint-enable @stylistic/js/array-element-newline */
+  /* eslint-enable @stylistic/js/list-style */
 
   // with preamble and epilogue
   let str11 = 'preamble\r\n';
@@ -357,8 +348,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link parseMultipart}.
-   *
-   * @function module:tests/utils~parseMultipart
    */
   test('Parse multipart - #DWV-REQ-IO-02-002 Load DICOM multipart URL',
     () => {

@@ -3,15 +3,13 @@ import {Point2D} from '../../src/math/point.js';
 import {Protractor} from '../../src/math/protractor.js';
 
 /**
- * Tests for the 'math/protractor.js' file.
+ * @file Tests for the 'math/protractor.js' file.
  */
 
 describe('math', () => {
 
   /**
    * Tests for {@link Protractor}.
-   *
-   * @function module:tests/math~protractorClass
    */
   test('Protractor class - #DWV-REQ-UI-07-005 Draw protractor',
     () => {
@@ -34,8 +32,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link Rectangle} quantification.
-   *
-   * @function module:tests/math~protractorQuantification
    */
   test('Protractor quantification - #DWV-REQ-UI-07-005 Draw protractor',
     () => {

@@ -31,6 +31,10 @@ import {Image} from '../../src/image/image.js';
 import {Point3D} from '../../src/math/point.js';
 
 /**
+ * @file Tests for the 'tools/filter.js' file.
+ */
+
+/**
  * Small greyscale image for filter runs (3×3 matches convolution kernels).
  *
  * @param {number[]} values Pixel values row-major.

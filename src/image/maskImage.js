@@ -1,5 +1,6 @@
 import {Index} from '../math/index.js';
 import {REAL_WORLD_EPSILON} from '../math/number.js';
+import {getLengthValue, getNumberValue} from '../math/units.js';
 import {Size} from './size.js';
 import {valueRange} from './iterator.js';
 import {LabelingThread} from './labelingThread.js';
@@ -424,6 +425,7 @@ export class MaskImage extends Image {
     const geometry = this.getGeometry();
     const spacing = geometry.getSpacing();
     const lengthUnit = this.getMeta().lengthUnit;
+    const lengthReference = this.getMeta().lengthReference;
     let pixelVolume = 1;
     let volumeUnit = 'unit.pixel';
     if (lengthUnit === 'unit.mm') {
@@ -440,10 +442,8 @@ export class MaskImage extends Image {
       label.centroid = geometry.indexToWorld(
         new Index(label.centroidIndex));
       // add volume
-      label.volume = {
-        value: label.count * pixelVolume,
-        unit: volumeUnit
-      };
+      label.volume = getNumberValue(
+        label.count * pixelVolume, volumeUnit, lengthReference);
       // add unit to values
       let majorDiameter;
       let minorDiameter;
@@ -457,22 +457,16 @@ export class MaskImage extends Image {
       }
       label.diameters = {
         major: {
-          diameter: {
-            value: majorDiameter,
-            unit: lengthUnit
-          }
+          diameter: getLengthValue(
+            majorDiameter, lengthUnit, lengthReference)
         },
         minor: {
-          diameter: {
-            value: minorDiameter,
-            unit: lengthUnit
-          }
+          diameter: getLengthValue(
+            minorDiameter, lengthUnit, lengthReference)
         }
       };
-      label.height = {
-        value: label.height,
-        unit: lengthUnit
-      };
+      label.height = getLengthValue(
+        label.height, lengthUnit, lengthReference);
     }
     // sort by volume then by id
     /** @type {Label[]} */

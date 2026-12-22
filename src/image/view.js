@@ -827,10 +827,12 @@ export class View extends EventTarget {
    * Get the image origin for a image UID.
    *
    * @param {string} uid The UID.
+   * @param {number} [frameNumber] The 1-based DICOM frame number,
+   *   to find the frame of a multi-frame instance.
    * @returns {Point3D|undefined} The origin.
    */
-  getOriginForImageUid(uid) {
-    return this.#image.getOriginForImageUid(uid);
+  getOriginForImageUid(uid, frameNumber) {
+    return this.#image.getOriginForImageUid(uid, frameNumber);
   }
 
   /**

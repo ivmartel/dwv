@@ -14,6 +14,8 @@ A text editor can be enough to play with javascript, I use [VSCodium](https://vs
 
 ## Debugging
 
+The [dev pages](/tutorials/dev-pages) (launched with `yarn start`) provide a test viewer, visual checks and DICOM tools to try and debug the library.
+
 Browsers do provide very extensive debugging tools:
 
 - Chrome: {Settings Icon} > Tools > Developer tools (or `F12`)
@@ -25,6 +27,24 @@ For the application behaviour, check these tools:
 
 - Google [lighthouse](https://developers.google.com/web/tools/lighthouse)
 - [Using service workers](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers) from mozilla
+
+## Testing
+
+The synthetic DICOM data the tests read (images, SEG, RTSTRUCT, KOS and SR
+defined in the `tests/data/synthetic-*.json` configs, used mainly by the
+DICOM read/write and the factory tests) is available in the synthetic data
+dev page (`dev/dicom/pages/synthetic-data.html`, see
+[DICOM tools](/tutorials/dev-pages#dicom-tools)): it is generated with the
+same configs and, for the tests that use `getStructureElementsList`,
+`getStructureBuffers` or `getStructureSegConfig` (the multi-slice and
+multi-frame SEG), the same code, so the data of a failing test can be
+opened in a test viewer or downloaded to be checked manually.
+
+The page does not have the DICOM the tests write: the SEG, RTSTRUCT,
+Surface Segmentation and SR created by the factories `toDicom` from masks
+or annotations built in the test (the SEG listed in the page are the
+`synthetic-seg.json` inputs and their multi-slice and multi-frame
+versions), nor the other data built directly in a test.
 
 ## Release tasks
 
@@ -39,7 +59,7 @@ For the application behaviour, check these tools:
     1. review changes
     1. run the `resources/scripts/finish-release` script with the release and next version
 1.  Create release from [github releases](https://github.com/ivmartel/dwv/releases) (creates the tag)
-1.  Create the doc for the release `yarn run doc` and push it on the `gh-pages` branch
+1.  Create the doc for the release `yarn run doc`, check its links with `yarn run doc-check` and push it on the `gh-pages` branch
 1.  Publish npm package: `npm publish` in the main directory on the `master` branch
 1.  Check the examples: on class doc or [examples](/tutorials/examples)
 1.  Create snapshots

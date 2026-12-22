@@ -19,7 +19,7 @@ import {
 import syntheticData from '/tests/data/synthetic-img.json';
 
 /**
- * Tests for the 'dicom/dicomGeometry.js' file.
+ * @file Tests for the 'dicom/dicomGeometry.js' file.
  */
 
 describe('getFramesGeometry', () => {

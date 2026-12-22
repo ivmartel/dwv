@@ -18,20 +18,16 @@ import {
 } from '../../src/math/orientation.js';
 
 /**
- * Tests for the 'math/point.js' file.
+ * @file Tests for the 'math/point.js' file.
  */
 
 describe('math', () => {
 
   /**
    * Tests for {@link Matrix33} factories.
-   *
-   * @function module:tests/math~orientationMatrixFactories
    */
   test('orientation matrix factories', () => {
-    const theo00 = new Matrix33([
-      1, 0, 0, 0, 1, 0, 0, 0, 1
-    ]);
+    const theo00 = new Matrix33([1, 0, 0, 0, 1, 0, 0, 0, 1]);
 
     // test #01
     const m01 = getMatrixFromName(Orientation.Axial);
@@ -39,16 +35,12 @@ describe('math', () => {
 
     // test #02
     const m02 = getMatrixFromName(Orientation.Coronal);
-    const theo02 = new Matrix33([
-      1, 0, 0, 0, 0, 1, 0, -1, 0
-    ]);
+    const theo02 = new Matrix33([1, 0, 0, 0, 0, 1, 0, -1, 0]);
     assert.ok(m02.equals(theo02), 'Matrix33 factory coronal');
 
     // test #03
     const m03 = getMatrixFromName(Orientation.Sagittal);
-    const theo03 = new Matrix33([
-      0, 0, -1, 1, 0, 0, 0, -1, 0
-    ]);
+    const theo03 = new Matrix33([0, 0, -1, 1, 0, 0, 0, -1, 0]);
     assert.ok(m03.equals(theo03), 'Matrix33 factory sagittal');
 
     // test #04
@@ -58,8 +50,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link Matrix33} getOrientationFromCosines.
-   *
-   * @function module:tests/math~getorientationfromcosines
    */
   test('getOrientationFromCosines', () => {
     // axial
@@ -86,8 +76,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link Matrix33} getOrientationStringLPS.
-   *
-   * @function module:tests/math~getorientationstringlps
    */
   test('getOrientationStringLPS', () => {
     // axial
@@ -135,8 +123,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link getOrientationName}.
-   *
-   * @function module:tests/math~getorientationname
    */
   test('getOrientationName', () => {
     const test00 = [1, 0, 0, 0, 1, 0];
@@ -176,13 +162,13 @@ describe('math', () => {
   /**
    * All the axis aligned orientation codes.
    */
-  /* eslint-disable @stylistic/js/array-element-newline */
+  /* eslint-disable @stylistic/js/list-style */
   const allCodes = [
     'LPS', 'LAI', 'RPI', 'RAS', 'ALS', 'ARI', 'PLI', 'PRS',
     'LSA', 'LIP', 'RSP', 'RIA', 'ILA', 'IRP', 'SLP', 'SRA',
     'PSL', 'PIR', 'ASR', 'AIL', 'IAR', 'IPL', 'SAL', 'SPR'
   ];
-  /* eslint-enable @stylistic/js/array-element-newline */
+  /* eslint-enable @stylistic/js/list-style */
 
   /**
    * View target orientation names (undefined for none).
@@ -219,8 +205,6 @@ describe('math', () => {
   /**
    * Tests for {@link getOrientationStringLPS}: all the 24 axis
    *   aligned codes.
-   *
-   * @function module:tests/math~getorientationstringlpsall
    */
   test('getOrientationStringLPS all codes', () => {
     for (const code of allCodes) {
@@ -232,8 +216,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link getDisplayOrientation}.
-   *
-   * @function module:tests/math~getdisplayorientation
    */
   test('getDisplayOrientation', () => {
     const axial = getOrientationFromCosines(getCosinesFromCode('LAI'));
@@ -254,8 +236,6 @@ describe('math', () => {
   /**
    * Tests for {@link getViewFlips}: same canvas flips as the
    *   previous hard coded flip flags table.
-   *
-   * @function module:tests/math~getviewflipstable
    */
   test('getViewFlips previous table', () => {
     // previous flip flags table: offset x, y and scale x, y, z flags
@@ -316,8 +296,6 @@ describe('math', () => {
   /**
    * Tests for {@link getViewFlips}: the displayed axes are the
    *   display orientation ones for all codes and views.
-   *
-   * @function module:tests/math~getviewflipsall
    */
   test('getViewFlips all codes', () => {
     for (const code of allCodes) {

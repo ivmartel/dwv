@@ -8,7 +8,7 @@ import {ColourMap} from './luts.js';
 import {safeGet, safeGetAll} from '../dicom/dataElement.js';
 import {
   getImage2DSize,
-  getPixelSpacing,
+  getLengthInfo,
   getTagPixelUnit,
   getPhotometricInterpretation,
   isMonochrome,
@@ -66,6 +66,8 @@ const TagKeys = {
  * Meta tag keys.
  */
 const MetaTagKeys = {
+  // sop common
+  SpecificCharacterSet: '00080005',
   // patient
   PatientName: '00100010',
   PatientID: '00100020',
@@ -78,6 +80,7 @@ const MetaTagKeys = {
   StudyID: '00200010',
   StudyDescription: '00081030',
   ReferringPhysicianName: '00080090',
+  AccessionNumber: '00080050',
   // general series
   SeriesDate: '00080021',
   SeriesTime: '00080031',
@@ -85,8 +88,10 @@ const MetaTagKeys = {
   SeriesNumber: '00200011',
   // frame of reference
   FrameOfReferenceUID: '00200052',
+  PositionReferenceIndicator: '00201040',
   // general equipment
   Manufacturer: '00080070',
+  InstitutionName: '00080080',
   ManufacturerModelName: '00081090',
   DeviceSerialNumber: '00181000',
   SoftwareVersions: '00181020',
@@ -384,8 +389,6 @@ export class ImageFactory {
 
     // number of pixels
     const numberOfPixels = geometry.getSize().getTotalSize();
-    // needed for unit
-    const spacing2D = getPixelSpacing(dataElements);
 
     // SOP Instance UID
     const sopInstanceUid = safeGetLocal(TagKeys.SOPInstanceUID);
@@ -396,7 +399,7 @@ export class ImageFactory {
       logger.warn(`Badly sized pixel buffer: ${
         pixelBuffer.length } != ${bufferSize}`);
       if (bufferSize < pixelBuffer.length) {
-        pixelBuffer = pixelBuffer.slice(0, numberOfPixels);
+        pixelBuffer = pixelBuffer.slice(0, bufferSize);
       } else {
         throw new Error('Underestimated buffer size, can\'t fix it...');
       }
@@ -404,6 +407,10 @@ export class ImageFactory {
 
     // image
     const image = new Image(geometry, pixelBuffer, [sopInstanceUid]);
+    // 1-based DICOM frame number
+    if (typeof frameNumber !== 'undefined') {
+      image.setImageFrameNumbers([frameNumber + 1]);
+    }
 
     // PhotometricInterpretation
     const photo = getPhotometricInterpretation(dataElements);
@@ -502,11 +509,11 @@ export class ImageFactory {
       }
     }
 
-    // length unit
-    if (typeof spacing2D === 'undefined') {
-      meta.lengthUnit = 'unit.pixel';
-    } else {
-      meta.lengthUnit = 'unit.mm';
+    // length unit and reference
+    const lengthInfo = getLengthInfo(dataElements);
+    meta.lengthUnit = lengthInfo.unit;
+    if (typeof lengthInfo.reference !== 'undefined') {
+      meta.lengthReference = lengthInfo.reference;
     }
 
     // window level presets

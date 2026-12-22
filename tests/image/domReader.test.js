@@ -6,7 +6,7 @@ import {
 } from '../../src/image/domReader.js';
 
 /**
- * Tests for the 'image/domReader.js' file.
+ * @file Tests for the 'image/domReader.js' file.
  */
 
 // ---------------------------------------------------------------------------
@@ -166,8 +166,6 @@ describe('image', () => {
 
   /**
    * Tests that getViewFromDOMImage returns data and preserves origin as source.
-   *
-   * @function module:tests/image~domReaderImageSource
    */
   test('getViewFromDOMImage returns data and source', () => {
     const origin = 'http://example.com/img.png';
@@ -175,12 +173,26 @@ describe('image', () => {
 
     assert.ok(result.data, 'result has data');
     assert.equal(result.source, origin, 'source equals origin');
+    // still image: single frame, no frame number
+    assert.isUndefined(result.data.image.getImageFrameNumber(),
+      'no frame number');
+  });
+
+  /**
+   * Tests that getViewFromDOMImage asks for a read optimised context.
+   */
+  test('getViewFromDOMImage uses willReadFrequently', () => {
+    getViewFromDOMImage(makeDomImage(2, 2), 'http://x.com/img.png', 0);
+
+    assert.deepEqual(
+      mockCanvas.getContext.mock.calls,
+      [['2d', {willReadFrequently: true}]],
+      'getContext called with willReadFrequently'
+    );
   });
 
   /**
    * Tests that meta info fields are populated correctly for a URL origin.
-   *
-   * @function module:tests/image~domReaderImageUrlInfo
    */
   test('getViewFromDOMImage with URL origin sets info fields', () => {
     const origin = 'http://example.com/img.png';
@@ -198,8 +210,6 @@ describe('image', () => {
 
   /**
    * Tests that meta info fields are populated correctly for a File origin.
-   *
-   * @function module:tests/image~domReaderImageFileInfo
    */
   test('getViewFromDOMImage with File origin sets info fields', () => {
     const file = new File(['x'], 'photo.png', {type: 'image/png'});
@@ -219,8 +229,6 @@ describe('image', () => {
 
   /**
    * Tests that index defaults to 0 when not supplied.
-   *
-   * @function module:tests/image~domReaderImageDefaultIndex
    */
   test('getViewFromDOMImage defaults imageUid to 0 when index is falsy', () => {
     const {data} = getViewFromDOMImage(
@@ -231,8 +239,6 @@ describe('image', () => {
 
   /**
    * Tests that the created image has RGB photometric interpretation.
-   *
-   * @function module:tests/image~domReaderImagePhotometric
    */
   test('getViewFromDOMImage creates RGB image', () => {
     const {data} = getViewFromDOMImage(
@@ -245,8 +251,6 @@ describe('image', () => {
 
   /**
    * Tests that alpha is stripped: the image buffer holds only RGB bytes.
-   *
-   * @function module:tests/image~domReaderImageStripAlpha
    */
   test('getViewFromDOMImage strips alpha channel from pixel data', () => {
     const rgbaData = makeRgbaData(4); // 2×2
@@ -264,8 +268,6 @@ describe('image', () => {
 
   /**
    * Tests that SeriesInstanceUID is set in the image meta.
-   *
-   * @function module:tests/image~domReaderImageSeriesUid
    */
   test('getViewFromDOMImage sets SeriesInstanceUID in image meta', () => {
     const origin = 'http://x.com/img.png';
@@ -284,8 +286,6 @@ describe('image', () => {
 
   /**
    * Tests that onloaditem fires on the first seeked event (URL origin).
-   *
-   * @function module:tests/image~domReaderVideoLoaditemUrl
    */
   test(
     'getViewFromDOMVideo calls onloaditem on first seek (URL origin)',
@@ -313,8 +313,6 @@ describe('image', () => {
 
   /**
    * Tests that onloaditem fires on the first seeked event (File origin).
-   *
-   * @function module:tests/image~domReaderVideoLoaditemFile
    */
   test(
     'getViewFromDOMVideo calls onloaditem on first seek (File origin)',
@@ -336,9 +334,25 @@ describe('image', () => {
   );
 
   /**
+   * Tests that getViewFromDOMVideo asks for a read optimised context.
+   */
+  test('getViewFromDOMVideo uses willReadFrequently', () => {
+    const video = new MockVideo(2, 2, 0.01); // 1 frame
+
+    getViewFromDOMVideo(
+      video, vi.fn(), vi.fn(), vi.fn(), vi.fn(), 'http://x.com/clip.mp4', 0
+    );
+    video.fireSeeked();
+
+    assert.deepEqual(
+      mockCanvas.getContext.mock.calls,
+      [['2d', {willReadFrequently: true}]],
+      'getContext called with willReadFrequently'
+    );
+  });
+
+  /**
    * Tests that onprogress fires for every frame.
-   *
-   * @function module:tests/image~domReaderVideoProgress
    */
   test('getViewFromDOMVideo calls onprogress for each frame', () => {
     const origin = 'http://x.com/clip.mp4';
@@ -363,8 +377,6 @@ describe('image', () => {
 
   /**
    * Tests that onload and onloadend fire after the last frame.
-   *
-   * @function module:tests/image~domReaderVideoLoadEnd
    */
   test(
     'getViewFromDOMVideo fires onload and onloadend after last frame',
@@ -387,8 +399,6 @@ describe('image', () => {
 
   /**
    * Tests multi-frame: appendFrameBuffer called and listener removed at end.
-   *
-   * @function module:tests/image~domReaderVideoMultiframe
    */
   test(
     'getViewFromDOMVideo appends frames and removes listener when done',

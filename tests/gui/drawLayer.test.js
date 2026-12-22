@@ -12,7 +12,7 @@ import {Point, Point2D, Point3D} from '../../src/math/point.js';
 import Konva from 'konva';
 
 /**
- * Tests for the 'gui/drawLayer.js' file.
+ * @file Tests for the 'gui/drawLayer.js' file.
  */
 
 /**

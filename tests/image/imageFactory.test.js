@@ -4,6 +4,7 @@ import {Geometry} from '../../src/image/geometry.js';
 import {Size} from '../../src/image/size.js';
 import {Spacing} from '../../src/image/spacing.js';
 import {Point3D} from '../../src/math/point.js';
+import {Index} from '../../src/math/index.js';
 import {
   dataStructures,
   getStructureElementsList,
@@ -13,6 +14,7 @@ import {
   unsortedMultiframeMultiVolumeStructure,
   unsortedMultiframeMultiVolumeBValueStructure
 } from '../../dev/dicom/dataStructures.js';
+import {defaultPatientInfo} from '../../dev/dicom/dicomGenerator.js';
 import {logger} from '../../src/utils/logger.js';
 import {getAnyPixelDataElement} from '../../src/dicom/dicomTag.js';
 
@@ -29,7 +31,7 @@ const creationCases = [
 ];
 
 /**
- * Tests for the 'image/imageFactory.js' file.
+ * @file Tests for the 'image/imageFactory.js' file.
  */
 
 /**
@@ -69,6 +71,62 @@ function createFramesImage(
   return image;
 }
 
+/**
+ * Check that the image UID and frame number of each image slice
+ * reference the file frame holding the slice pixels, and locate the
+ * slice (origin and volume index).
+ *
+ * @param {object} image The image.
+ * @param {object[]} fileElementsList The files data elements.
+ * @param {boolean} isMultiFrame True if the files are multi-frame.
+ */
+function checkFrameReferences(image, fileElementsList, isMultiFrame) {
+  const geometry = image.getGeometry();
+  const size = geometry.getSize();
+  const hasTime = size.length() > 3;
+  const numberOfTimes = hasTime ? size.get(3) : 1;
+  const sliceSize = size.getDimSize(2);
+  const buffer = image.getBuffer();
+  const references = new Set();
+  for (let t = 0; t < numberOfTimes; ++t) {
+    for (let k = 0; k < size.get(2); ++k) {
+      const values = hasTime ? [0, 0, k, t] : [0, 0, k];
+      const index = new Index(values);
+      const label = `slice ${k} time ${t}`;
+      const uid = image.getImageUid(index);
+      const frameNumber = image.getImageFrameNumber(index);
+      if (isMultiFrame) {
+        assert.isNumber(frameNumber, `${label} frame number`);
+      } else {
+        assert.isUndefined(frameNumber, `${label} no frame number`);
+      }
+      references.add(`${uid}-${frameNumber}`);
+      // the referenced file frame holds the slice pixels
+      const elements = fileElementsList.find(
+        (item) => item['00080018'].value[0] === uid);
+      const fileBuffer = elements['7FE00010'].value;
+      const frameIndex = isMultiFrame ? frameNumber - 1 : 0;
+      const offset = image.getSecondaryOffset(index) * sliceSize;
+      assert.deepEqual(
+        Array.from(buffer.subarray(offset, offset + sliceSize)),
+        Array.from(fileBuffer.subarray(
+          frameIndex * sliceSize, (frameIndex + 1) * sliceSize)),
+        `${label} pixels`);
+      // the reference locates the slice
+      assert.deepEqual(
+        image.getOriginForImageUid(uid, frameNumber).getValues(),
+        geometry.getOrigins()[k].getValues(),
+        `${label} origin`);
+      assert.equal(
+        image.getVolumeIndexForImageUid(uid, frameNumber),
+        hasTime ? t : 0,
+        `${label} volume index`);
+    }
+  }
+  assert.equal(
+    references.size, size.get(2) * numberOfTimes, 'unique references');
+}
+
 // ---------------------------------------------------------------------------
 // Tests
 // ---------------------------------------------------------------------------
@@ -88,11 +146,14 @@ describe('ImageFactory', () => {
     let warning;
     let image;
     let buffer;
+    let sopInstanceUid;
 
     beforeAll(() => {
       const elements = getStructureElementsList(
         config, '1.2.840.10008.1.2.1', singleSliceStructure)[0];
       buffer = getAnyPixelDataElement(elements).value;
+      // SOPInstanceUID may be generated (not in the config)
+      sopInstanceUid = elements['00080018'].value[0];
 
       const factory = new ImageFactory();
       warning = factory.checkElements(elements);
@@ -148,7 +209,7 @@ describe('ImageFactory', () => {
         'StudyInstanceUID');
       assert.equal(meta.SeriesInstanceUID, tags.SeriesInstanceUID,
         'SeriesInstanceUID');
-      assert.equal(meta.PatientID, tags.PatientID, 'PatientID');
+      assert.equal(meta.PatientID, defaultPatientInfo.PatientID, 'PatientID');
       assert.equal(meta.sliceCapacity, 1, 'sliceCapacity');
     });
 
@@ -182,7 +243,7 @@ describe('ImageFactory', () => {
 
     test('create: SOPInstanceUID used as frame UID', () => {
       assert.ok(
-        image.includesImageUid(tags.SOPInstanceUID),
+        image.includesImageUid(sopInstanceUid),
         'SOPInstanceUID is in image UIDs'
       );
     });
@@ -304,6 +365,13 @@ describe('ImageFactory', () => {
       }
     });
 
+    test('image UID and frame number reference each slice', () => {
+      checkFrameReferences(
+        image,
+        fileElementsList,
+        typeof structure.numberOfFrames !== 'undefined');
+    });
+
     test('each file SOPInstanceUID is included as an image UID', () => {
       for (const elements of fileElementsList) {
         const uid = elements['00080018'].value[0];
@@ -384,6 +452,18 @@ describe('ImageFactory', () => {
       assert.deepEqual(
         Array.from(image.getBuffer()), Array.from(sortedBuffer),
         'sorted buffer');
+    });
+
+    test('frames image: frame numbers of the sorted slices', () => {
+      const image = createFramesImage(
+        new ImageFactory(), elements, 1, order.length);
+      for (let k = 0; k < order.length; ++k) {
+        assert.equal(
+          image.getImageFrameNumber(new Index([0, 0, k])),
+          order.indexOf(k) + 1,
+          `slice ${k} frame number`);
+      }
+      checkFrameReferences(image, [elements], true);
     });
 
     test('frame image: one slice at the frame position', () => {
@@ -509,6 +589,7 @@ describe('ImageFactory', () => {
       assert.deepEqual(
         Array.from(image.getBuffer()), Array.from(expectedBuffer),
         'buffer in volume then spatial order');
+      checkFrameReferences(image, [elements], true);
     });
 
   });
@@ -531,6 +612,55 @@ describe('ImageFactory', () => {
         image.getGeometry().getInitialTime(), {id: {value: f}},
         `frame ${f} time`);
     }
+    warnSpy.mockRestore();
+  });
+
+  // 8 bits colour data with an odd number of bytes: the pixel data
+  // ends with a padding byte that the image must not keep
+  test('padded colour pixel data', () => {
+    const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {});
+    const config = structuredClone(syntheticData[2]);
+    config.tags.Rows = 5;
+    config.tags.Columns = 7;
+    const elements = getStructureElementsList(
+      config, '1.2.840.10008.1.2.1', singleSliceStructure)[0];
+    const values = getAnyPixelDataElement(elements).value;
+    assert.equal(values.length, 5 * 7 * 3, 'unpadded generated values');
+    const padded = new Uint8Array(values.length + 1);
+    padded.set(values);
+    const image = new ImageFactory().create(elements, padded, 1);
+    assert.deepEqual(
+      Array.from(image.getBuffer()), Array.from(values),
+      'buffer without the padding byte');
+    warnSpy.mockRestore();
+  });
+
+  // projection data: Imager Pixel Spacing without Pixel Spacing
+  test('create: length unit with ImagerPixelSpacing', () => {
+    const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {});
+    const config = syntheticData[0];
+    const elements = getStructureElementsList(
+      config, '1.2.840.10008.1.2.1', singleSliceStructure)[0];
+    const buffer = getAnyPixelDataElement(elements).value;
+    const spacing = elements['00280030'];
+    delete elements['00280030'];
+    elements['00181164'] = {value: spacing.value, vr: 'DS'};
+
+    // raw imager spacing: size at the detector
+    const image0 = new ImageFactory().create(elements, buffer, 1);
+    assert.equal(image0.getMeta().lengthUnit, 'unit.mm',
+      'raw ImagerPixelSpacing gives mm');
+    assert.equal(image0.getMeta().lengthReference, 'detector',
+      'raw ImagerPixelSpacing gives detector reference');
+
+    // corrected imager spacing: estimated size in the patient
+    elements['00181114'] = {value: [2], vr: 'DS'};
+    const image1 = new ImageFactory().create(elements, buffer, 1);
+    assert.equal(image1.getMeta().lengthUnit, 'unit.mm',
+      'corrected ImagerPixelSpacing gives mm');
+    assert.isUndefined(image1.getMeta().lengthReference,
+      'corrected ImagerPixelSpacing gives no reference');
+
     warnSpy.mockRestore();
   });
 

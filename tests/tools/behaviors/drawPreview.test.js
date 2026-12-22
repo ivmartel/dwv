@@ -12,6 +12,10 @@ import {makeMockLayerGroup, makeMockViewLayer} from './utils.js';
 import * as loggerModule from '../../../src/utils/logger.js';
 
 /**
+ * @file Tests for the 'tools/behaviors/drawPreview.js' file.
+ */
+
+/**
  * @returns {object} Minimal app stub for {@link DrawPreview}.
  */
 function makeDrawPreviewApp() {

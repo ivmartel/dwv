@@ -74,6 +74,10 @@ import {ViewLayer} from '../../../src/gui/viewLayer.js';
 import {MouseEventButtons} from '../../../src/tools/layerGroupPointer.js';
 import * as loggerModule from '../../../src/utils/logger.js';
 
+/**
+ * @file Tests for the 'tools/behaviors/brushDragBehavior.js' file.
+ */
+
 describe('BrushDragBehavior', () => {
   /**
    * Minimal app stub with `getData` for series metadata.

@@ -28,6 +28,7 @@ import {
 } from './dicomSpatialCoordinate3D.js';
 import {safeGet, safeGetAll} from './dataElement.js';
 import {MeasuredValue} from './dicomMeasuredValue.js';
+import {logger} from '../utils/logger.js';
 
 /**
  * @import {DataElement} from './dataElement.js';
@@ -214,7 +215,7 @@ export class DicomSRContent {
     res += ` = ${this.value.toString()}`;
 
     for (const item of this.contentSequence) {
-      res += `\n${prefix}- ${item.toString(`${prefix}`)}  `;
+      res += `\n${prefix}- ${item.toString(`${prefix}  `)}`;
     }
 
     return res;
@@ -299,7 +300,7 @@ export function getSRContent(dataElements) {
       content.value =
         safeGet(dataElements, TagKeys[valueTagName]);
     } else {
-      console.warn(`Unsupported input ValueType: ${valueType}`);
+      logger.warn(`Unsupported input ValueType: ${valueType}`);
     }
   }
 
@@ -371,7 +372,7 @@ export function getDicomSRContentItem(content) {
     if (typeof valueTagName !== 'undefined') {
       contentItem[valueTagName] = content.value;
     } else {
-      console.warn(`Unsupported output ValueType: ${content.valueType}`);
+      logger.warn(`Unsupported output ValueType: ${content.valueType}`);
     }
   }
 

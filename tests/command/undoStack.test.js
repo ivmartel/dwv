@@ -2,7 +2,7 @@ import {describe, test, assert} from 'vitest';
 import {UndoStack} from '../../src/command/undoStack.js';
 
 /**
- * Tests for the 'command/undoStack' file.
+ * @file Tests for the 'command/undoStack' file.
  */
 
 describe('utils', () => {
@@ -24,8 +24,6 @@ describe('utils', () => {
 
   /**
    * Tests for {@link UndoStack}.
-   *
-   * @function module:tests/utils~undostack
    */
   test('UndoStack - #DWV-REQ-UI-08-002 Draw action undo/redo',
     () => {

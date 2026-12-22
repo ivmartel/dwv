@@ -10,7 +10,7 @@ import {
 } from '../../src/dicom/simpleTagValues.js';
 
 /**
- * Tests for the 'dicom/dicomFunctionalGroup.js' file.
+ * @file Tests for the 'dicom/dicomFunctionalGroup.js' file.
  */
 
 describe('dicom', () => {
@@ -36,7 +36,11 @@ describe('dicom', () => {
       derivationImages: [
         {
           sourceImages: funcGroupSimpleElements.DerivationImageSequence
-            .value[0].SourceImageSequence.value
+            .value[0].SourceImageSequence.value.map((item) => ({
+              referencedSOPClassUID: item.ReferencedSOPClassUID,
+              referencedSOPInstanceUID: item.ReferencedSOPInstanceUID,
+              referencedFrameNumber: item.ReferencedFrameNumber
+            }))
         }
       ],
       refSegmentNumber:
@@ -58,8 +62,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link DicomFunctionalGroup} using simple DICOM data.
-   *
-   * @function module:tests/dicom~dicomFunctionalGroupClass
    */
   test('DICOM segment functional group class', () => {
     const dimIndex0 = [1, 1];
@@ -94,6 +96,30 @@ describe('dicom', () => {
       refSegmentNumber: refSegmentNumber0
     };
     testFunctionalGroup(funcGroup01, 'Test #01');
+
+    // source image frame number (multi-frame source image)
+    const funcGroup02 = {
+      dimIndex: dimIndex0,
+      imagePosPat: imagePosPat0,
+      derivationImages: [
+        {
+          sourceImages: [
+            {
+              referencedSOPClassUID: '1.2.840.10008.5.1.4.1.1.4.1',
+              referencedSOPInstanceUID: '1.2.3.4',
+              referencedFrameNumber: 3
+            }
+          ]
+        }
+      ],
+      refSegmentNumber: 1
+    };
+    testFunctionalGroup(funcGroup02, 'Test #02');
+    // a different frame number is not equal
+    const funcGroup03 = structuredClone(funcGroup02);
+    funcGroup03.derivationImages[0].sourceImages[0].referencedFrameNumber = 2;
+    assert.isFalse(isEqualFunctionalGroup(funcGroup02, funcGroup03),
+      'Test #03 different frame number');
   });
 
 });

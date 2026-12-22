@@ -29,6 +29,7 @@ const prefixes = {
   addSegment: 'add-segment-',
   saveSeg: 'save-seg-',
   saveRtss: 'save-rtss-',
+  saveSurface: 'save-surface-',
   info: 'info-',
   details: 'details-',
   li: 'li-'
@@ -378,21 +379,21 @@ export class SegmentationList {
   }
 
   /**
-   * Save a segmentation as SEG or RTSS.
+   * Save a segmentation as SEG, RTSS or Surface Segmentation.
    *
    * @param {number} segmentationId The segmentation id.
-   * @param {boolean} asRtss Whether to save as RTSS.
+   * @param {string} format The output format: 'seg', 'rtss' or 'surface'.
    */
-  #saveSegmentation(segmentationId, asRtss) {
+  #saveSegmentation(segmentationId, format) {
     let blob;
     try {
-      blob = this.#segService.getSegmentationAsDicom(segmentationId, asRtss);
+      blob = this.#segService.getSegmentationAsDicom(segmentationId, format);
     } catch (error) {
       logger.error(error.message);
       alert(error.message);
       return;
     }
-    const suffix = asRtss ? 'rtss' : 'seg';
+    const suffix = format;
 
     // temporary link to download
     const element = document.createElement('a');
@@ -538,14 +539,21 @@ export class SegmentationList {
     saveSegButton.title = 'Save SEG';
     saveSegButton.id = getHtmlId(prefixes.saveSeg, segmentationName);
     saveSegButton.onclick = () => {
-      this.#saveSegmentation(segmentationId, false);
+      this.#saveSegmentation(segmentationId, 'seg');
     };
 
     const saveRtssButton = getButton('Save');
     saveRtssButton.title = 'Save RTSS';
     saveRtssButton.id = getHtmlId(prefixes.saveRtss, segmentationName);
     saveRtssButton.onclick = () => {
-      this.#saveSegmentation(segmentationId, true);
+      this.#saveSegmentation(segmentationId, 'rtss');
+    };
+
+    const saveSurfaceButton = getButton('Save');
+    saveSurfaceButton.title = 'Save Surface Segmentation';
+    saveSurfaceButton.id = getHtmlId(prefixes.saveSurface, segmentationName);
+    saveSurfaceButton.onclick = () => {
+      this.#saveSegmentation(segmentationId, 'surface');
     };
 
     // add button
@@ -564,6 +572,7 @@ export class SegmentationList {
     if (this.#withRtss) {
       actionGroupDiv.appendChild(saveRtssButton);
     }
+    actionGroupDiv.appendChild(saveSurfaceButton);
     actionGroupDiv.appendChild(addButton);
 
     // segment list (filled by the segmentation rendering)

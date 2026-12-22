@@ -6,15 +6,13 @@ import {
 import {Point} from '../../src/math/point.js';
 
 /**
- * Tests for the 'math/index.js' file.
+ * @file Tests for the 'math/index.js' file.
  */
 
 describe('math', () => {
 
   /**
    * Tests for {@link Index}.
-   *
-   * @function module:tests/math~indexClass
    */
   test('Index class', () => {
     // error cases
@@ -134,8 +132,6 @@ describe('math', () => {
 
   /**
    * Tests for {@link getZeroIndex}.
-   *
-   * @function module:tests/math~indexGetzeroindex
    */
   test('Index getZeroIndex', () => {
     const i0 = getZeroIndex(3);

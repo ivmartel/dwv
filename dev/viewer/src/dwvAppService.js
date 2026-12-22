@@ -7,9 +7,12 @@ import {getSRContent} from '../../../src/dicom/dicomSRContent.js';
 import {custom} from '../../../src/app/custom.js';
 import {logger} from '../../../src/utils/logger.js';
 import {WindowLevel} from '../../../src/image/windowLevel.js';
-import {DicomWriter} from '../../../src/dicom/dicomWriter.js';
+import {DicomWriter, getUID} from '../../../src/dicom/dicomWriter.js';
 import {MaskFactory} from '../../../src/image/maskFactory.js';
 import {RtStructFactory} from '../../../src/image/rtStructFactory.js';
+import {
+  SurfaceSegmentationFactory
+} from '../../../src/image/surfaceSegmentationFactory.js';
 
 import {overlayConfig} from './overlays.js';
 
@@ -262,18 +265,18 @@ export class DwvAppService extends EventTarget {
       const message = event.detail.error.message;
       const isRenderError = typeof message !== 'undefined' &&
         message.startsWith('Render error');
-      // abort load
+      // abort load, or only the data of the error if any
       if (!isRenderError) {
-        this.#app.abortLoad(event.detail.dataid);
+        this.#app.abortLoad(event.detail.loadid, event.detail.dataid);
       }
     });
     this.#app.addEventListener('loadstart', (event) => {
       // log
       console.log('%c----------------', 'color: teal;');
       console.log(
-        `load source data:${event.detail.dataid}`, event.detail.source);
+        `load source:${event.detail.loadid}`, event.detail.source);
       // timer
-      console.time(`load-data-${event.detail.dataid}`);
+      console.time(`load-${event.detail.loadid}`);
       // update load counters
       if (this.#numberOfDataToLoad === this.#numberOfLoadendData) {
         this.#numberOfDataToLoad = 0;
@@ -289,7 +292,7 @@ export class DwvAppService extends EventTarget {
     });
     this.#app.addEventListener('loadprogress', (event) => {
       if (event.detail.total > 0) {
-        this.#dataLoadProgress[event.detail.dataid] =
+        this.#dataLoadProgress[event.detail.loadid] =
           Math.ceil((event.detail.loaded / event.detail.total) * 100);
         const sumReducer = function (sum, value) {
           return sum + value;
@@ -300,6 +303,11 @@ export class DwvAppService extends EventTarget {
       }
       this.#redispatch(event);
     });
+    this.#app.addEventListener('loaddata', (event) => {
+      console.log(
+        `load ${event.detail.loadid}: new data ${event.detail.dataid}`);
+      this.#redispatch(event);
+    });
     this.#app.addEventListener('loaditem', (event) => {
       if (typeof event.detail.warn !== 'undefined') {
         console.warn('load-warn', event.detail.warn);
@@ -308,17 +316,19 @@ export class DwvAppService extends EventTarget {
     this.#app.addEventListener('loadend', (event) => {
       // update load counter
       ++this.#numberOfLoadendData;
-      console.timeEnd(`load-data-${event.detail.dataid}`);
+      console.timeEnd(`load-${event.detail.loadid}`);
       // remove abort shortcut
       document.removeEventListener('keydown', abortShortcut);
       this.#redispatch(event);
     });
     this.#app.addEventListener('load', (event) => {
-      // log meta data
-      this.#logMetaData(event.detail.dataid);
-      // render if not done yet
-      if (!viewOnFirstLoadItem) {
-        this.#app.getStageController().render(event.detail.dataid);
+      for (const dataId of event.detail.dataids) {
+        // log meta data
+        this.#logMetaData(dataId);
+        // render if not done yet
+        if (!viewOnFirstLoadItem) {
+          this.#app.getStageController().render(dataId);
+        }
       }
       this.#redispatch(event);
     });
@@ -557,16 +567,18 @@ export class DwvAppService extends EventTarget {
   // segmentation
 
   /**
-   * Save a segmentation or RTSS: trigger a file download.
+   * Save a segmentation as SEG, RTSS or Surface Segmentation:
+   *   trigger a file download.
    *
    * @param {MaskImage} maskImage The mask data.
    * @param {string} fileName The file name.
-   * @param {boolean} asRtss Whether to save as RTSS.
+   * @param {string} [format] The output format: 'seg' (default),
+   *   'rtss' or 'surface'.
    */
-  saveMaskImage(maskImage, fileName, asRtss = false) {
+  saveMaskImage(maskImage, fileName, format = 'seg') {
     let blob;
     try {
-      blob = this.getMaskImageAsDicom(maskImage, asRtss);
+      blob = this.getMaskImageAsDicom(maskImage, format);
     } catch (error) {
       logger.error(error.message);
       alert(error.message);
@@ -583,15 +595,16 @@ export class DwvAppService extends EventTarget {
   }
 
   /**
-   * Get a mask image as a DICOM SEG or RTSS blob.
+   * Get a mask image as a DICOM SEG, RTSS or Surface Segmentation blob.
    *
    * @param {MaskImage} maskImage The mask data.
-   * @param {boolean} asRtss Whether to save as RTSS.
+   * @param {string} [format] The output format: 'seg' (default),
+   *   'rtss' or 'surface'.
    * @returns {Blob} The DICOM blob.
    * @throws {Error} If the referenced image is not found
    *   or the writing fails.
    */
-  getMaskImageAsDicom(maskImage, asRtss = false) {
+  getMaskImageAsDicom(maskImage, format = 'seg') {
     const dataCtrl = this.#app.getDataController();
     const refSeriesUID = maskImage.getMaskReferencedSeriesUID();
     if (typeof refSeriesUID === 'undefined') {
@@ -607,20 +620,24 @@ export class DwvAppService extends EventTarget {
     }
     // dicom elements
     let fac;
-    if (asRtss) {
+    if (format === 'rtss') {
       fac = new RtStructFactory();
+    } else if (format === 'surface') {
+      fac = new SurfaceSegmentationFactory();
     } else {
       fac = new MaskFactory();
     }
+    // new instance and series at each save
+    const sopUID = getUID();
     const dicomElements = fac.toDicom(
       maskImage,
       maskImage.getMeta().custom.segments,
       sourceData.image,
       {
-        MediaStorageSOPInstanceUID: '1.2.3.4.5.6.1000',
-        SeriesInstanceUID: '1.2.3.4.5.6',
+        MediaStorageSOPInstanceUID: sopUID,
+        SeriesInstanceUID: getUID(),
         SeriesNumber: '1',
-        SOPInstanceUID: '1.2.3.4.5.6.1000',
+        SOPInstanceUID: sopUID,
       }
     );
     // create writer with default rules

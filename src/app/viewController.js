@@ -50,7 +50,7 @@ export class ViewController {
   /**
    * Third dimension player ID (created by setInterval).
    *
-   * @type {ReturnType<typeof setInterval>|undefined}
+   * @type {number|undefined}
    */
   #playerID;
 
@@ -144,6 +144,39 @@ export class ViewController {
    */
   getSopClassUid() {
     return this.#view.getImage().getMeta().SOPClassUID;
+  }
+
+  /**
+   * Get the image UID at a position.
+   *
+   * @param {Point} position The position.
+   * @returns {string} The UID.
+   */
+  getImageUidFromPosition(position) {
+    return this.#view.getImage().getImageUid(
+      this.getIndexFromPosition(position));
+  }
+
+  /**
+   * Get the DICOM frame number, in its multi-frame instance, of the
+   * image at a position.
+   *
+   * @param {Point} position The position.
+   * @returns {number|undefined} The 1-based frame number, undefined
+   *   for a single frame instance.
+   */
+  getImageFrameNumberFromPosition(position) {
+    return this.#view.getImage().getImageFrameNumber(
+      this.getIndexFromPosition(position));
+  }
+
+  /**
+   * Get the image frame of reference UID.
+   *
+   * @returns {string|undefined} The uid.
+   */
+  getFrameOfReferenceUID() {
+    return this.#view.getImage().getMeta().FrameOfReferenceUID;
   }
 
   /**
@@ -245,10 +278,54 @@ export class ViewController {
    * Get the image origin for a image UID.
    *
    * @param {string} uid The UID.
+   * @param {number} [frameNumber] The 1-based DICOM frame number,
+   *   to find the frame of a multi-frame instance.
    * @returns {Point3D|undefined} The origin.
    */
-  getOriginForImageUid(uid) {
-    return this.#view.getOriginForImageUid(uid);
+  getOriginForImageUid(uid, frameNumber) {
+    return this.#view.getOriginForImageUid(uid, frameNumber);
+  }
+
+  /**
+   * Check if the input UID and, for multi-frame instances, frame number
+   * reference a single image of the view image. False if the UID is
+   * repeated over slices (not DICOM conformant) or not present.
+   *
+   * @param {string} uid The image UID (SOP Instance UID).
+   * @param {number} [frameNumber] The 1-based DICOM frame number.
+   * @returns {boolean} True if the reference is unique.
+   */
+  isImageUidUnique(uid, frameNumber) {
+    return this.#view.getImage().isImageUidUnique(uid, frameNumber);
+  }
+
+  /**
+   * Get the DICOM frame number of the image with the input UID:
+   * the lowest frame number of the UID images, in the input volume
+   * if provided.
+   *
+   * @param {string} uid The image UID (SOP Instance UID).
+   * @param {number} [volumeIndex] The volume index (4th dimension).
+   * @returns {number|undefined} The 1-based frame number, undefined
+   *   for a single frame instance or if the UID is not part of
+   *   the image.
+   */
+  getImageFrameNumberForImageUid(uid, volumeIndex) {
+    return this.#view.getImage().getImageFrameNumberForImageUid(
+      uid, volumeIndex);
+  }
+
+  /**
+   * Get the volume index (4th dimension) of the image with the input UID.
+   *
+   * @param {string} uid The image UID (SOP Instance UID).
+   * @param {number} [frameNumber] The 1-based DICOM frame number,
+   *   to find the frame of a multi-frame instance.
+   * @returns {number|undefined} The volume index, undefined if the
+   *   UID is not part of the image.
+   */
+  getVolumeIndexForImageUid(uid, frameNumber) {
+    return this.#view.getImage().getVolumeIndexForImageUid(uid, frameNumber);
   }
 
   /**
@@ -274,7 +351,9 @@ export class ViewController {
         new Vector3D(res.get(0), res.get(1), res.get(2))
       );
       res = new Index([
-        vector.getX(), vector.getY(), vector.getZ()
+        vector.getX(),
+        vector.getY(),
+        vector.getZ()
       ]);
     }
     return res;
@@ -436,6 +515,17 @@ export class ViewController {
    */
   getLengthUnit() {
     return this.#view.getImage().getMeta().lengthUnit;
+  }
+
+  /**
+   * Get the image length reference: the plane where the lengths are
+   *   valid when it is not the patient, for example 'detector' for
+   *   projection images with an uncorrected Imager Pixel Spacing.
+   *
+   * @returns {string|undefined} The reference.
+   */
+  getLengthReference() {
+    return this.#view.getImage().getMeta().lengthReference;
   }
 
   /**
@@ -816,7 +906,7 @@ export class ViewController {
       const canScroll3D = size.canScroll3D();
       const helper = this.getPositionHelper();
 
-      this.#playerID = setInterval(() => {
+      const playerID = setInterval(() => {
         let canDoMore;
         if (canScroll3D) {
           canDoMore = helper.incrementPositionAlongScroll();
@@ -838,6 +928,10 @@ export class ViewController {
           this.setCurrentPosition(geometry.indexToWorld(index));
         }
       }, milliseconds);
+      // setInterval returns a number with the DOM types but a
+      // NodeJS.Timeout with the node ones (for ex in the IDE)
+      this.#playerID = /** @type {number} */ (
+        /** @type {unknown} */ (playerID));
     } else {
       this.stop();
     }

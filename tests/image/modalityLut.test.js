@@ -6,15 +6,13 @@ import {
 import {RescaleSlopeAndIntercept} from '../../src/image/rsi.js';
 
 /**
- * Tests for the 'image/modalityLut.js' file.
+ * @file Tests for the 'image/modalityLut.js' file.
  */
 
 describe('image', () => {
 
   /**
    * Tests for {@link isLutBitsStored}.
-   *
-   * @function module:tests/image~isLutBitsStored
    */
   test('isLutBitsStored', () => {
     assert.ok(isLutBitsStored(8), 'isLutBitsStored 8');
@@ -27,8 +25,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link ModalityLut}.
-   *
-   * @function module:tests/image~modalityLutClass
    */
   test('ModalityLut class', () => {
     const idRsi = new RescaleSlopeAndIntercept(1, 0);

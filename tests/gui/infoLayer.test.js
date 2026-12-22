@@ -4,7 +4,7 @@ import {InfoLayer} from '../../src/gui/infoLayer.js';
 import {getLayerDivId} from '../../src/gui/layerGroup.js';
 
 /**
- * Tests for the 'gui/infoLayer.js' file.
+ * @file Tests for the 'gui/infoLayer.js' file.
  */
 
 /**

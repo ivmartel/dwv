@@ -1,12 +1,13 @@
 /* eslint-disable @stylistic/js/max-len */
+// patient name [sex]      series desciption (modality)
+// patient dob                    study date study time
 export const overlayConfig = {
   US: [
     {tags: ['00100010', '00100040'], pos: 'tl', format: '{v0} [{v1}]'},
     {tags: ['00100030'], pos: 'tl'},
 
-    {tags: ['00080070', '00081090'], pos: 'tr', format: '{v0} {v1}'},
+    {tags: ['0008103E', '00080060'], pos: 'tr', format: '{v0} ({v1})'},
     {tags: ['00080020', '00080030'], pos: 'tr', format: '{v0} {v1}'},
-    {tags: ['00080060'], pos: 'tr'},
 
     {event: 'wlchange', pos: 'bl', format: 'WC: {v0}', precision: 'round'},
     {event: 'wlchange', pos: 'bl', format: 'WW: {v1}', precision: 'round'},
@@ -35,9 +36,8 @@ export const overlayConfig = {
     {tags: ['00100010', '00100040'], pos: 'tl', format: '{v0} [{v1}]'},
     {tags: ['00100030'], pos: 'tl'},
 
-    {tags: ['00080070', '00081090'], pos: 'tr', format: '{v0} {v1}'},
+    {tags: ['0008103E', '00080060'], pos: 'tr', format: '{v0} ({v1})'},
     {tags: ['00080020', '00080030'], pos: 'tr', format: '{v0} {v1}'},
-    {tags: ['00080060'], pos: 'tr'},
 
     {event: 'wlchange', pos: 'bl', format: 'WC: {v0}', precision: 'round'},
     {event: 'wlchange', pos: 'bl', format: 'WW: {v1}', precision: 'round'},

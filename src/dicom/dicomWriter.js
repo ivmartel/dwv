@@ -1,3 +1,4 @@
+import {toMaxLengthString} from '../math/number.js';
 import {
   is32bitVLVR,
   isCharSetStringVR,
@@ -22,7 +23,6 @@ import {
   getTagFromDictionary,
 } from './dicomTagInfo.js';
 import {
-  getDwvUIDPrefix,
   getImplementationClassUID,
   getImplementationVersionName,
   isImplicitTransferSyntax,
@@ -33,9 +33,6 @@ import {DataElement} from './dataElement.js';
 import {DataWriter} from './dataWriter.js';
 import {DataReader} from './dataReader.js';
 import {logger} from '../utils/logger.js';
-
-// local generated uid counter
-let _uidCount = 0;
 
 /**
  * Writer rule actions.
@@ -282,44 +279,28 @@ function findWriterRangeRule(rangeRules, key) {
 }
 
 /**
- * Get a UID for a DICOM tag.
+ * Get a new unique UID.
  *
- * Note: Use {@link https://github.com/uuidjs/uuid}?
+ * The UID is a UUID derived UID: the '2.25' root followed by a
+ *   39 digits random number (without leading zero), 44 characters
+ *   in total. As for a UUID, the size of the random part makes
+ *   the chance of a collision negligible, even across sessions.
+ * The random digits are generated with `Math.random`: a UID needs
+ *   to be unique, not unpredictable, and `Math.random` is available
+ *   in any context (browser, secure or not, worker, node).
  *
  * Ref:
- * - {@link http://dicom.nema.org/medical/dicom/2024a/output/chtml/part05/chapter_9.html},
- * - {@link http://dicomiseasy.blogspot.com/2011/12/chapter-4-dicom-objects-in-chapter-3.html},
- * - {@link https://stackoverflow.com/questions/46304306/how-to-generate-unique-dicom-uid}.
+ * - {@link https://dicom.nema.org/medical/dicom/2024a/output/chtml/part05/chapter_9.html},
+ * - {@link https://dicom.nema.org/medical/dicom/2024a/output/chtml/part05/sect_B.2.html}.
  *
- * @param {string} tagName The input tag.
- * @returns {string} The corresponding UID.
+ * @returns {string} The UID.
  */
-export function getUID(tagName) {
-  const prefix = `${getDwvUIDPrefix()}.`;
-  // date (only numbers), do not keep milliseconds
-  const date = (new Date()).toISOString().replace(/\D/g, '');
-  const datePart = `.${ date.substring(0, 14)}`;
-  // count
-  _uidCount += 1;
-  const countPart = `.${_uidCount}`;
-
-  // uid = prefix . tag . date . count
-  let uid = prefix;
-
-  // limit tag part to not exceed 64 length
-  const nonTagLength = prefix.length + countPart.length + datePart.length;
-  const leni = Math.min(tagName.length, 64 - nonTagLength);
-  if (leni > 1) {
-    let tagNumber = '';
-    for (let i = 0; i < leni; ++i) {
-      tagNumber += tagName.charCodeAt(i);
-    }
-    uid += tagNumber.substring(0, leni);
+export function getUID() {
+  // first digit: not zero
+  let uid = `2.25.${Math.floor(1 + Math.random() * 9)}`;
+  for (let i = 0; i < 38; ++i) {
+    uid += Math.floor(Math.random() * 10);
   }
-
-  // finish
-  uid += datePart + countPart;
-
   return uid;
 }
 
@@ -345,6 +326,12 @@ function isTypedArrayVr(vr) {
   return typeof vrType !== 'undefined' &&
     vrType !== 'string';
 }
+
+/**
+ * Maximum length of a Decimal String (DS) value, in bytes.
+ * Ref: {@link https://dicom.nema.org/medical/dicom/2024a/output/chtml/part05/sect_6.2.html#table_6.2-1}.
+ */
+const DS_MAX_LENGTH = 16;
 
 /**
  * Is the input VR a string VR.
@@ -400,6 +387,32 @@ function uint8ArrayPush(arr, value) {
   newArr.set(arr);
   newArr.set(value, arr.length);
   return newArr;
+}
+
+/**
+ * Get a VR to write in explicit VR for a dictionary pseudo VR
+ * (xs, xx or ox), matching how the value is written.
+ *
+ * @param {string} vr The element VR.
+ * @param {Array|ArrayBufferView} value The element value.
+ * @param {number} [bitsAllocated] The bits allocated.
+ * @returns {string} The VR to write.
+ */
+function getExplicitVr(vr, value, bitsAllocated) {
+  if (vr === 'xs') {
+    const isSigned = value instanceof Int16Array ||
+      (Array.isArray(value) && value.some((item) => item < 0));
+    return isSigned ? 'SS' : 'US';
+  } else if (vr === 'xx') {
+    return 'OW';
+  } else if (vr === 'ox') {
+    let is8bits = bitsAllocated === 8;
+    if (ArrayBuffer.isView(value)) {
+      is8bits = value instanceof Uint8Array || value instanceof Int8Array;
+    }
+    return is8bits ? 'OB' : 'OW';
+  }
+  return vr;
 }
 
 /**
@@ -870,6 +883,14 @@ export class DicomWriter {
       if (item.length === 0) {
         continue;
       }
+      // possible local bitsAllocated (as in #setElementValue)
+      let itemBitsAllocated = bitsAllocated;
+      const bitsElement = item.find((subItem) =>
+        subItem.tag.getKey() === TagKeys.BitsAllocated);
+      if (typeof bitsElement !== 'undefined' &&
+        typeof bitsElement.value !== 'undefined') {
+        itemBitsAllocated = bitsElement.value[0];
+      }
       // item element (create new to not modify original)
       let undefinedLength = false;
       const itemTag = item.find((subItem) => isItemTagWithNoVR(subItem));
@@ -888,7 +909,7 @@ export class DicomWriter {
         if (!isItemTagWithNoVR(subItem) &&
           !isItemDelimitationItemTag(subItem.tag)) {
           byteOffset = this.#writeDataElement(
-            writer, subItem, byteOffset, isImplicit, bitsAllocated);
+            writer, subItem, byteOffset, isImplicit, itemBitsAllocated);
         }
       }
       // item delimitation
@@ -986,7 +1007,7 @@ export class DicomWriter {
         }
       } else if (element.vr === 'SQ') {
         byteOffset = this.#writeDataElementItems(
-          writer, byteOffset, value, isImplicit);
+          writer, byteOffset, value, isImplicit, bitsAllocated);
       } else if (element.vr === 'AT') {
         for (const valueItem of value) {
           const hexString = String(valueItem);
@@ -997,10 +1018,17 @@ export class DicomWriter {
           const atValue = [dec1, dec2];
           byteOffset = writer.writeUint16Array(byteOffset, atValue);
         }
-      } else if (element.vr === 'xs') {
+      } else if (element.vr === 'xs' || element.vr === 'xx') {
         // TODO would be better to use pixelRepresentation in if
         if (value instanceof Int16Array) {
           byteOffset = writer.writeInt16Array(byteOffset, value);
+        } else {
+          byteOffset = writer.writeUint16Array(byteOffset, value);
+        }
+      } else if (element.vr === 'ox') {
+        // as read by the parser
+        if (bitsAllocated === 8) {
+          byteOffset = writer.writeUint8Array(byteOffset, value);
         } else {
           byteOffset = writer.writeUint16Array(byteOffset, value);
         }
@@ -1156,8 +1184,11 @@ export class DicomWriter {
       byteOffset = this.#writePixelDataElementValue(
         writer, element, byteOffset, value, isImplicit, bitsAllocated);
     } else {
+      // plain array ox values are written according to bitsAllocated
+      const isOxArray = element.vr === 'ox' && !ArrayBuffer.isView(value);
       byteOffset = this.#writeDataElementValue(
-        writer, element, byteOffset, value, isImplicit);
+        writer, element, byteOffset, value, isImplicit,
+        isOxArray || element.vr === 'SQ' ? bitsAllocated : undefined);
     }
 
     // sequence delimitation item for sequence with undefined length
@@ -1479,12 +1510,22 @@ export class DicomWriter {
         }
       }
     } else {
+      // dictionary pseudo VRs are not valid in explicit VR
+      if (!isImplicit) {
+        element.vr = getExplicitVr(element.vr, value, bitsAllocated);
+      }
       // pad if necessary
       if (isVrToPad(element.vr)) {
         const padStr = getVrPad(element.vr);
         // encode string
         // TODO: not sure for UN...
         if (isStringVr(element.vr)) {
+          if (element.vr === 'DS') {
+            value = value.map(function (item) {
+              return typeof item === 'undefined' || item === null
+                ? item : toMaxLengthString(item, DS_MAX_LENGTH);
+            });
+          }
           let pad;
           if (isCharSetStringVR(element.vr)) {
             value = this.#encodeSpecialString(value.join('\\'));
@@ -1504,8 +1545,22 @@ export class DicomWriter {
       // calculate byte size
       if (element.vr === 'AT') {
         size = 4 * value.length;
-      } else if (element.vr === 'xs') {
+      } else if (element.vr === 'xs' || element.vr === 'xx') {
         size = value.length * Uint16Array.BYTES_PER_ELEMENT;
+      } else if (element.vr === 'ox' && !isAnyPixelDataTag(element.tag)) {
+        // as written by #writeDataElementValue
+        if (ArrayBuffer.isView(value)) {
+          size = value.byteLength;
+        } else if (bitsAllocated === 8) {
+          size = value.length;
+        } else {
+          size = value.length * Uint16Array.BYTES_PER_ELEMENT;
+        }
+        // even length
+        if (!isEven(size)) {
+          value = padOBValue(value);
+          ++size;
+        }
       } else if (isTypedArrayVr(element.vr) || element.vr === 'ox') {
         if (isAnyPixelDataTag(element.tag) &&
           Array.isArray(value)) {

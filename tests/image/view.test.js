@@ -10,17 +10,15 @@ import {RescaleSlopeAndIntercept} from '../../src/image/rsi.js';
 import {WindowLevel} from '../../src/image/windowLevel.js';
 
 /**
- * Tests for the 'image/view.js' file.
+ * @file Tests for the 'image/view.js' file.
  */
 
 describe('image', () => {
 
   /**
    * Tests for {@link View} listeners.
-   *
-   * @function module:tests/image~viewWlchangeEvent
    */
-  test('View wlchange event - #DWV-REQ-UI-03-001 Change image window/level',
+  test('View wlchange event - #DWV-REQ-UI-03-001 Window/level change event',
     () => {
       // create an image
       const size0 = 4;
@@ -59,8 +57,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link View} getImage meta.
-   *
-   * @function module:tests/image~playbackMilliseconds
    */
   test('Playback milliseconds', () => {
     // create an image
@@ -101,8 +97,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link View} generateImageData MONO.
-   *
-   * @function module:tests/image~generateDataMono
    */
   test('Generate data MONO - #DWV-REQ-UI-02-001 Display image',
     () => {
@@ -132,22 +126,14 @@ describe('image', () => {
       // call generate data
       view0.generateImageData(imageData);
       // TODO proper data?
-      const theoData0 = [0,
-        0,
-        0,
-        255,
-        128,
-        128,
-        128,
-        255,
-        255,
-        255,
-        255,
-        255,
-        255,
-        255,
-        255,
-        255];
+      /* eslint-disable @stylistic/js/list-style */
+      const theoData0 = [
+        0, 0, 0, 255,
+        128, 128, 128, 255,
+        255, 255, 255, 255,
+        255, 255, 255, 255
+      ];
+      /* eslint-enable @stylistic/js/list-style */
       let testContent0 = true;
       for (let i = 0; i < size0 * size0 * 4; ++i) {
         if (theoData0[i] !== imageData.data[i]) {
@@ -161,8 +147,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link View} generateImageData MONO with RSI.
-   *
-   * @function module:tests/image~generateDataMonoWithRsi
    */
   test('Generate data MONO with RSI - #DWV-REQ-UI-02-001 Display image',
     () => {
@@ -193,22 +177,14 @@ describe('image', () => {
       // call generate data
       view0.generateImageData(imageData);
       // TODO proper data?
-      const theoData0 = [0,
-        0,
-        0,
-        255,
-        102,
-        102,
-        102,
-        255,
-        204,
-        204,
-        204,
-        255,
-        255,
-        255,
-        255,
-        255];
+      /* eslint-disable @stylistic/js/list-style */
+      const theoData0 = [
+        0, 0, 0, 255,
+        102, 102, 102, 255,
+        204, 204, 204, 255,
+        255, 255, 255, 255
+      ];
+      /* eslint-enable @stylistic/js/list-style */
       let testContent0 = true;
       for (let i = 0; i < size0 * size0 * 4; ++i) {
         if (theoData0[i] !== imageData.data[i]) {
@@ -223,8 +199,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link View} generateImageData MONO with float data.
-   *
-   * @function module:tests/image~generateDataMonoFloat
    */
   test('Generate data MONO float - #DWV-REQ-UI-02-001 Display image',
     () => {
@@ -281,8 +255,6 @@ describe('image', () => {
   /**
    * Tests for {@link View} generateImageData MONO with 32 bits
    *   integer data.
-   *
-   * @function module:tests/image~generateDataMonoInt32
    */
   test('Generate data MONO int32 - #DWV-REQ-UI-02-001 Display image',
     () => {
@@ -340,8 +312,6 @@ describe('image', () => {
   /**
    * Tests for {@link View} generateImageData MONO with integer data
    *   and no bits stored.
-   *
-   * @function module:tests/image~generateDataMonoNoBitsStored
    */
   test('Generate data MONO no bits stored - #DWV-REQ-UI-02-001 Display image',
     () => {
@@ -408,8 +378,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link View} generateImageData RGB.
-   *
-   * @function module:tests/image~generateDataRgb
    */
   test('Generate data RGB - #DWV-REQ-UI-02-001 Display image',
     () => {
@@ -446,22 +414,14 @@ describe('image', () => {
       // call generate data
       view0.generateImageData(imageData);
       // check data content
-      const theoData0 = [0,
-        0,
-        0,
-        255,
-        85,
-        85,
-        85,
-        255,
-        170,
-        170,
-        170,
-        255,
-        255,
-        255,
-        255,
-        255];
+      /* eslint-disable @stylistic/js/list-style */
+      const theoData0 = [
+        0, 0, 0, 255,
+        85, 85, 85, 255,
+        170, 170, 170, 255,
+        255, 255, 255, 255
+      ];
+      /* eslint-enable @stylistic/js/list-style */
       let testContent0 = true;
       for (let i = 0; i < size0 * size0 * 4; ++i) {
         if (theoData0[i] !== imageData.data[i]) {
@@ -508,8 +468,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link View} generateImageData timing.
-   *
-   * @function module:tests/image~generateDataTiming
    */
   test('Generate data timing - #DWV-REQ-UI-02-001 Display image',
     () => {
@@ -562,8 +520,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link View} initial index.
-   *
-   * @function module:tests/image~viewInitialIndex
    */
   test('View initial index', () => {
     const imgSpacing = new Spacing([1, 1, 1]);

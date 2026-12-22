@@ -35,7 +35,7 @@ class FakeResamplingWorker {
 }
 
 /**
- * Tests for the 'image/image.js' file.
+ * @file Tests for the 'image/image.js' file.
  */
 
 describe('image', () => {
@@ -91,8 +91,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Image} getValue.
-   *
-   * @function module:tests/image~imageGetvalue
    */
   test('Image getValue', () => {
     const zeroStats = {min: 0, max: 0, mean: 0, stdDev: 0};
@@ -168,8 +166,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Image} histogram.
-   *
-   * @function module:tests/image~imageHistogram
    */
   test('Image histogram', () => {
     // create a simple image
@@ -223,8 +219,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Image} append.
-   *
-   * @function module:tests/image~imageAppendSlice
    */
   test('Image append slice', () => {
     /**
@@ -365,8 +359,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Image} append slice window presets merge.
-   *
-   * @function module:tests/image~imageAppendSliceWindowPresets
    */
   test('Image append slice window presets', () => {
     const size = 2;
@@ -429,8 +421,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Image} convolute2D.
-   *
-   * @function module:tests/image~imageConvolute2d
    */
   test('Image convolute2D', () => {
     // create a simple image
@@ -471,8 +461,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Image} transform.
-   *
-   * @function module:tests/image~imageTransform
    */
   test('Image transform', () => {
     // create a simple image
@@ -526,8 +514,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Image} compose.
-   *
-   * @function module:tests/image~imageCompose
    */
   test('Image compose', () => {
     // create two simple images
@@ -565,8 +551,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link ImageFactory}.
-   *
-   * @function module:tests/image~imagefactory
    */
   test('ImageFactory', () => {
     const zeroStats = {min: 0, max: 0, mean: 0, stdDev: 0};
@@ -621,8 +605,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Image} hasValues and getOffsets.
-   *
-   * @function module:tests/image~hasvaluesGetoffsets
    */
   test('hasValues', () => {
     const size0 = 3;
@@ -679,8 +661,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Image} clone.
-   *
-   * @function module:tests/image~clone
    */
   test('clone', () => {
     const size00 = 3;
@@ -739,8 +719,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Image#resample} of an image with volume ids.
-   *
-   * @function module:tests/image~imageResampleVolumeIds
    */
   test('Image resample keeps volume ids', async () => {
     vi.stubGlobal('Worker', FakeResamplingWorker);
@@ -766,13 +744,13 @@ describe('image', () => {
       image.setMeta({PixelRepresentation: 0});
 
       // 90 degrees rotation around Z
-      /* eslint-disable @stylistic/js/array-element-newline */
+      /* eslint-disable @stylistic/js/list-style */
       const orientation = new Matrix33([
         0, -1, 0,
         1, 0, 0,
         0, 0, 1
       ]);
-      /* eslint-enable @stylistic/js/array-element-newline */
+      /* eslint-enable @stylistic/js/list-style */
       const complete = new Promise(resolve => {
         image.addEventListener('imageresamplingcomplete', resolve);
       });
@@ -807,8 +785,6 @@ describe('image', () => {
 
   /**
    * Tests for {@link Image#getRescaledValuesAtPosition}.
-   *
-   * @function module:tests/image~getRescaledValuesAtPosition
    */
   test('Image getRescaledValuesAtPosition', () => {
     // 2x2x2 image, 2 volumes with ids 50 and 1000
@@ -894,6 +870,159 @@ describe('image', () => {
     rgb.setMeta({PixelRepresentation: 0});
     const res7 = rgb.getRescaledValuesAtPosition(new Point([0, 0, 0]));
     assert.deepEqual(res7, [], 'rgb');
+  });
+
+  /**
+   * Tests for {@link Image#getVolumeIndexForImageUid}.
+   */
+  test('Image getVolumeIndexForImageUid', () => {
+    const spacing = new Spacing([1, 1, 1]);
+
+    // 4D: 2 slices, 3 volumes
+    const volumeIds = [0, 1, 2].map(value => ({id: {
+      source: 'TemporalPositionIdentifier',
+      value,
+      tagKey: '00200100'
+    }}));
+    const geometry4D = new Geometry(
+      [new Point3D(0, 0, 0)], new Size([2, 2, 1]), spacing,
+      undefined, volumeIds[0]);
+    geometry4D.appendOrigin(new Point3D(0, 0, 1), 1, 0);
+    for (let v = 1; v < 3; ++v) {
+      geometry4D.appendFrame(new Point3D(0, 0, 0), volumeIds[v]);
+      geometry4D.appendOrigin(new Point3D(0, 0, 1), 1, v);
+    }
+    const uids4D = ['v0s0', 'v0s1', 'v1s0', 'v1s1', 'v2s0', 'v2s1'];
+    const image4D = new Image(
+      geometry4D, new Uint8Array(4 * uids4D.length), uids4D);
+    assert.equal(image4D.getVolumeIndexForImageUid('v0s0'), 0, 'first');
+    assert.equal(image4D.getVolumeIndexForImageUid('v1s1'), 1, 'middle');
+    assert.equal(image4D.getVolumeIndexForImageUid('v2s0'), 2, 'last');
+    // consistent with getImageUid
+    for (let v = 0; v < 3; ++v) {
+      for (let k = 0; k < 2; ++k) {
+        const uid = image4D.getImageUid(new Index([0, 0, k, v]));
+        assert.equal(image4D.getVolumeIndexForImageUid(uid), v,
+          `getImageUid round trip ${k}, ${v}`);
+      }
+    }
+    assert.isUndefined(
+      image4D.getVolumeIndexForImageUid('unknown'), 'unknown 4D');
+
+    // 3D: 3 slices
+    const geometry3D = new Geometry(
+      [new Point3D(0, 0, 0)], new Size([2, 2, 1]), spacing);
+    geometry3D.appendOrigin(new Point3D(0, 0, 1), 1);
+    geometry3D.appendOrigin(new Point3D(0, 0, 2), 2);
+    const uids3D = ['s0', 's1', 's2'];
+    const image3D = new Image(
+      geometry3D, new Uint8Array(4 * uids3D.length), uids3D);
+    for (const uid of uids3D) {
+      assert.equal(image3D.getVolumeIndexForImageUid(uid), 0, `3D ${uid}`);
+    }
+    assert.isUndefined(
+      image3D.getVolumeIndexForImageUid('unknown'), 'unknown 3D');
+
+    // single uid for all slices (multi-frame)
+    const imageSingle = new Image(
+      geometry3D, new Uint8Array(4 * 3), ['single']);
+    assert.equal(
+      imageSingle.getVolumeIndexForImageUid('single'), 0, 'single uid');
+    assert.isUndefined(
+      imageSingle.getVolumeIndexForImageUid('unknown'), 'unknown single');
+  });
+
+  /**
+   * Tests for {@link Image#getImageFrameNumber} and the frame number
+   * of {@link Image#getOriginForImageUid}: frames of a multi-frame
+   * instance share their UID.
+   */
+  test('Image frame numbers of a multi-frame instance', () => {
+    const spacing = new Spacing([1, 1, 1]);
+    const sliceSize = new Size([2, 2, 1]);
+    /**
+     * Get one frame image.
+     *
+     * @param {number} z The frame z position.
+     * @param {number} frameNumber The 1-based frame number.
+     * @returns {Image} The frame image.
+     */
+    const getFrame = function (z, frameNumber) {
+      const frame = new Image(
+        new Geometry([new Point3D(0, 0, z)], sliceSize, spacing),
+        new Uint8Array(4), ['mf']);
+      frame.setImageFrameNumbers([frameNumber]);
+      frame.setMeta({sliceCapacity: 3});
+      return frame;
+    };
+    // frames are not stored in slice order:
+    // frame 1 at z=2, frame 2 at z=0, frame 3 at z=1
+    const image = getFrame(2, 1);
+    image.appendSlice(getFrame(0, 2));
+    image.appendSlice(getFrame(1, 3));
+
+    const expectedFrameNumbers = [2, 3, 1];
+    for (let k = 0; k < 3; ++k) {
+      const index = new Index([0, 0, k]);
+      assert.equal(image.getImageUid(index), 'mf', `uid ${k}`);
+      assert.equal(image.getImageFrameNumber(index),
+        expectedFrameNumbers[k], `frame number ${k}`);
+    }
+    for (const [frameNumber, z] of [[1, 2], [2, 0], [3, 1]]) {
+      assert.ok(
+        image.getOriginForImageUid('mf', frameNumber).equals(
+          new Point3D(0, 0, z)),
+        `origin of frame ${frameNumber}`);
+      assert.equal(image.getVolumeIndexForImageUid('mf', frameNumber), 0,
+        `volume index of frame ${frameNumber}`);
+    }
+    // no frame number: lowest frame number
+    assert.ok(image.getOriginForImageUid('mf').equals(new Point3D(0, 0, 2)),
+      'origin without frame number');
+    assert.equal(image.getImageFrameNumberForImageUid('mf'), 1,
+      'frame number for uid');
+    assert.isUndefined(image.getImageFrameNumberForImageUid('unknown'),
+      'frame number for unknown uid');
+    // clone keeps the frame numbers
+    const clone = image.clone();
+    assert.equal(clone.getImageFrameNumber(new Index([0, 0, 2])), 1,
+      'clone frame number');
+    // clone does not share the frame numbers
+    clone.setMeta({sliceCapacity: 4});
+    clone.appendSlice(getFrame(3, 4));
+    assert.equal(clone.getImageFrameNumber(new Index([0, 0, 3])), 4,
+      'clone appended frame number');
+    for (let k = 0; k < 3; ++k) {
+      assert.equal(image.getImageFrameNumber(new Index([0, 0, k])),
+        expectedFrameNumbers[k], `original frame number after clone ${k}`);
+    }
+
+    // video: frames appended as buffers share the image UID
+    const video = new Image(
+      new Geometry([new Point3D(0, 0, 0)], sliceSize, spacing,
+        undefined, {id: {value: 0}}),
+      new Uint8Array(4), ['video']);
+    video.setImageFrameNumbers([1]);
+    video.setMeta({sliceCapacity: 3});
+    video.appendFrameBuffer(new Uint8Array(4), 1);
+    video.appendFrameBuffer(new Uint8Array(4), 2);
+    for (let t = 0; t < 3; ++t) {
+      const index = new Index([0, 0, 0, t]);
+      assert.equal(video.getImageUid(index), 'video', `video uid ${t}`);
+      assert.equal(video.getImageFrameNumber(index), t + 1,
+        `video frame number ${t}`);
+      assert.equal(video.getVolumeIndexForImageUid('video', t + 1), t,
+        `video volume index ${t}`);
+      assert.equal(video.getImageFrameNumberForImageUid('video', t), t + 1,
+        `video frame number for volume ${t}`);
+    }
+
+    // single frame instances: no frame number
+    const single = new Image(
+      new Geometry([new Point3D(0, 0, 0)], sliceSize, spacing),
+      new Uint8Array(4), ['sf']);
+    assert.isUndefined(single.getImageFrameNumber(new Index([0, 0, 0])),
+      'single frame');
   });
 
 });

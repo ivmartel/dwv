@@ -2,16 +2,13 @@ import {describe, test, assert} from 'vitest';
 import {BucketQueue} from '../../src/math/bucketQueue.js';
 
 /**
- * Tests for the 'math/bucketQueue.js' file.
+ * @file Tests for the 'math/bucketQueue.js' file.
  */
-/** @module tests/math */
 
 describe('math', () => {
 
   /**
    * Tests for {@link BucketQueue}.
-   *
-   * @function module:tests/math~bucketqueueClass
    */
   test('BucketQueue class', () => {
     const queue00 = new BucketQueue();

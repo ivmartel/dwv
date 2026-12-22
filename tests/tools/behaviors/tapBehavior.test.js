@@ -12,6 +12,10 @@ import {
 } from './utils.js';
 import * as loggerModule from '../../../src/utils/logger.js';
 
+/**
+ * @file Tests for the 'tools/behaviors/tapBehavior.js' file.
+ */
+
 describe('tools/behaviors', () => {
   describe('TapBehavior', () => {
     let behavior;

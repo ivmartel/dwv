@@ -4,7 +4,7 @@ import {RescaleSlopeAndIntercept} from '../../src/image/rsi.js';
 import {getStats} from '../../src/math/stats.js';
 
 /**
- * Tests for the 'image/imageHistogram.js' file.
+ * @file Tests for the 'image/imageHistogram.js' file.
  */
 
 const idRsi = new RescaleSlopeAndIntercept(1, 0);

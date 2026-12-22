@@ -154,13 +154,13 @@ export class SharpenFilter {
    */
   update() {
     const image = this.getOriginalImage();
-    /* eslint-disable @stylistic/js/array-element-newline */
+    /* eslint-disable @stylistic/js/list-style */
     return image.convolute2D([
       0, -1, 0,
       -1, 5, -1,
       0, -1, 0
     ]);
-    /* eslint-enable @stylistic/js/array-element-newline */
+    /* eslint-enable @stylistic/js/list-style */
   }
 
 } // class Sharpen
@@ -210,7 +210,7 @@ export class SobelFilter {
    */
   update() {
     const image = this.getOriginalImage();
-    /* eslint-disable @stylistic/js/array-element-newline */
+    /* eslint-disable @stylistic/js/list-style */
     const gradX = image.convolute2D([
       1, 0, -1,
       2, 0, -2,
@@ -221,7 +221,7 @@ export class SobelFilter {
       0, 0, 0,
       -1, -2, -1
     ]);
-    /* eslint-enable @stylistic/js/array-element-newline */
+    /* eslint-enable @stylistic/js/list-style */
     return gradX.compose(gradY, function (x, y) {
       return Math.sqrt(x * x + y * y);
     });

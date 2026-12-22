@@ -12,6 +12,10 @@ import {
 import {DataElement} from '../../src/dicom/dataElement.js';
 import {DicomCode} from '../../src/dicom/dicomCode.js';
 
+/**
+ * @file Tests for the 'dicom/dicomSRContent.js' file.
+ */
+
 // Tag keys used in tests (must match module TagKeys)
 const TagKeys = {
   ContentTemplateSequence: '0040A504',
@@ -28,8 +32,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getContentTemplate} undefined.
-   *
-   * @function module:tests/dicom~getcontenttemplate
    */
   test('getContentTemplate', () => {
     const mapping = new DataElement('CS');
@@ -53,8 +55,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link DicomSRContent} toString and hasHeader.
-   *
-   * @function module:tests/dicom~dicomsrcontentTostringHasheader
    */
   test('DicomSRContent toString hasHeader', () => {
     const content = new DicomSRContent(ValueTypes.text);
@@ -75,6 +75,15 @@ describe('dicom', () => {
     assert.include(s, 'Length');
     assert.include(s, '12 mm');
 
+    // depth: one indent level per nesting
+    const grandChild = new DicomSRContent(ValueTypes.text);
+    grandChild.value = {toString: () => 'grand child'};
+    child.contentSequence.push(grandChild);
+    const lines = content.toString().split('\n');
+    assert.equal(lines.length, 3, 'one line per content');
+    assert.equal(lines[1], '- TEXT:  = child', 'child line');
+    assert.equal(lines[2], '  - TEXT:  = grand child', 'grand child line');
+
     assert.ok(content.hasHeader(
       ValueTypes.text,
       code,
@@ -93,8 +102,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link isEqualContentItem}.
-   *
-   * @function module:tests/dicom~isequalcontentitem
    */
   test('isEqualContentItem', () => {
     const a = {x: 1, y: 2};
@@ -106,8 +113,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getSRContent}.
-   *
-   * @function module:tests/dicom~getsrcontent
    */
   test('getSRContent', () => {
     const vt = new DataElement('CS');
@@ -153,8 +158,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getDicomSRContentItem}.
-   *
-   * @function module:tests/dicom~getdicomsrcontentitem
    */
   test('getDicomSRContentItem', () => {
     const content = getSRContentFromValue(
@@ -172,8 +175,6 @@ describe('dicom', () => {
 
   /**
    * Tests for {@link getSRContent} with code value type.
-   *
-   * @function module:tests/dicom~getsrcontentCode
    */
   test('getSRContent CODE', () => {
     const vt = new DataElement('CS');

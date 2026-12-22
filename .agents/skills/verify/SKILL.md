@@ -125,6 +125,34 @@ Read `git diff HEAD` and look for:
   fixtures from `tests/data` rather than new large binaries where possible.
 - **No stray changes**: `tmp/`, `build/` and debug `console.log`
   calls stay out of the change.
+- **AGENTS.md constraints**: check the diff against the Project and
+  Architecture sections of `AGENTS.md` (lint already catches globals and
+  runtime code in `types.js`), and flag any `*-arch.md` or `dev-pages.md`
+  tutorial the change makes outdated.
+
+### Correctness review of the diff
+
+Tests and CI can pass on code that renders a plausible but wrong image or
+writes invalid DICOM. In the changed code, look for:
+
+- **DICOM parsing and writing**: tag, VR and length handling, explicit vs
+  implicit VR, endianness, undefined lengths and sequence delimiters, odd
+  lengths and padding, private tags, character sets. Check against the
+  2024a standard with the `dicom` skill, not from memory.
+- **Pixel data**: typed array type and signedness, bits allocated/stored,
+  planar configuration, photometric interpretation, rescale
+  slope/intercept, multi-frame indexing (0-based frame index vs 1-based
+  DICOM frame number), compressed frames and the decoder workers.
+- **Geometry**: orientation, origin, spacing, index vs world coordinates,
+  slice ordering, MPR planes. A sign or axis swap may not fail any test.
+- **Written objects** (SR, SEG, RTSTRUCT...): required modules and
+  attributes for the IOD, references to the source instances (SOP Instance
+  UID, frame numbers), new UIDs where they must be unique.
+- **Async and events**: promises never awaited or rejected, listeners added
+  but never removed, events dispatched before listeners can attach, abort
+  and error paths of the loaders.
+- **Memory**: large buffers copied where a view would do, or kept alive
+  after a layer, view or data is removed.
 
 ## 4. Optional: see it running
 
@@ -138,5 +166,5 @@ not, say that visual behaviour was not checked.
 End with a short table, one row per step: `install` / `lint` / `test-ci`
 (with the 4 coverage numbers, and whether the output had logs) / `build` /
 `doc` / `api drift` /
-`conventions` / `manual`, each marked pass, fail or skipped, with a reason
+`conventions` / `correctness` / `manual`, each marked pass, fail or skipped, with a reason
 for anything not a pass. Include the first error of any failing step verbatim.

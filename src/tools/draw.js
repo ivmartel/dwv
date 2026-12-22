@@ -191,7 +191,9 @@ export class Draw extends LayerGroupPointer {
    */
   getEventNames() {
     return [
-      'annotationupdate', 'annotationselect', 'warn'
+      'annotationupdate',
+      'annotationselect',
+      'warn'
     ];
   }
 

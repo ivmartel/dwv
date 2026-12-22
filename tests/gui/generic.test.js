@@ -6,9 +6,8 @@ import {
 } from '../../src/gui/generic.js';
 
 /**
- * Tests for the 'gui/generic.js' file.
+ * @file Tests for the 'gui/generic.js' file.
  */
-/** @module tests/gui */
 
 /**
  * Create a mock document whose canvases pass or fail
@@ -36,8 +35,6 @@ describe('gui', () => {
 
   /**
    * Tests for {@link canCreateCanvas}.
-   *
-   * @function module:tests/gui~cancreatecanvas
    */
   test('canCreateCanvas', () => {
     assert.equal(canCreateCanvas(1, 1, document), true,
@@ -68,11 +65,8 @@ describe('gui', () => {
       'Cannot create 512*0 canvas');
   });
 
-
   /**
    * Tests for {@link CanvasSizeChecker}.
-   *
-   * @function module:tests/gui~canvassizechecker
    */
   test('CanvasSizeChecker', () => {
     const checker = new CanvasSizeChecker();
