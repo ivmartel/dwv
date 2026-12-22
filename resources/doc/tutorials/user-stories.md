@@ -122,10 +122,10 @@ Writing segmentations and annotations to DICOM files: SEG, RTSTRUCT, Surface Seg
 Note: for more details about which parts of the DICOM standard are supported, see the DICOM [conformance](../conformance/) page.
 
 ### DWV-REQ-IO-05-003 Write DICOM SEG
-The user can save a segmentation as a DICOM Segmentation (SEG) file. The segmentation is saved as a binary segmentation that references the image it was created on. Each segment keeps its number, label and colour.
+The user can save a segmentation as a DICOM Segmentation (SEG) file. The segmentation is saved as a binary segmentation that references the image it was created on: each frame references the image (and frame, for a multi-frame image) of its slice. Each segment keeps its number, label and colour.
 
 ### DWV-REQ-IO-05-004 Write DICOM RTSTRUCT
-The user can save a segmentation as a DICOM RT Structure Set (RTSTRUCT) file. The segments are converted to closed planar contours (one or more per slice) that reference the image the segmentation was created on. Each segment is saved as a Region Of Interest (ROI) that keeps its number, name and colour.
+The user can save a segmentation as a DICOM RT Structure Set (RTSTRUCT) file. The segments are converted to closed planar contours (one or more per slice) that reference the image the segmentation was created on: each contour references the image (and frame, for a multi-frame image) of its slice. Each segment is saved as a Region Of Interest (ROI) that keeps its number, name and colour.
 
 ### DWV-REQ-IO-05-005 Write DICOM SR annotations
 The user can save annotations as a DICOM Structured Report (SR) file following the TID 1500 Measurement Report template. Each annotation is saved with its shape, its label, its measures and quantifications, and a reference to the image it was drawn on.
@@ -136,7 +136,7 @@ The user can save a segmentation as a DICOM Surface Segmentation file. Each conn
 ## io-dicom-in
 Specification: [DICOM input](/tutorials/io-spec#dicom-input) (input/output specification).
 
-Support of the loaded DICOM content, whatever its source: multi-volume data, segmentations and annotations.
+Support of the loaded DICOM content, whatever its source: file meta information, multi-volume data, segmentations and annotations.
 
 Note: for more details about which parts of the DICOM standard are supported, see the DICOM [conformance](../conformance/) page.
 
@@ -151,6 +151,9 @@ The user can load annotations from a DICOM Structured Report (SR) file following
 
 ### DWV-REQ-IO-07-001 Load DICOM multi-volume data
 The user can load data that contains multiple volumes of the same geometry, for example a time series or a diffusion acquisition with multiple b-values. The data can be provided as multiple single-frame files or as one multi-frame file. The volumes are identified using DICOM tags such as Temporal Position Identifier, Temporal Position Index or Diffusion b-value. The embedding application can change the list of tags used.
+
+### DWV-REQ-IO-08-001 Load DICOM without meta group length
+The user can load a DICOM file whose File Meta Information does not contain the File Meta Information Group Length `(0002,0000)`, required by the standard but omitted by some devices.
 
 ## ui
 Specification: [integration](/tutorials/display-spec#integration), [image display](/tutorials/display-spec#image-display) (display specification).
