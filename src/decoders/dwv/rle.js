@@ -38,38 +38,23 @@ export class RleDecoder {
     // first value of the RLE header is the number of segments
     const numberOfSegments = inputDataView.getInt32(0, true);
 
+    // colour-by-pixel output: the samples of a pixel are next to each other
+    const isInterleaved = samplesPerPixel !== 1 && planarConfiguration === 0;
     // index increment in output array
-    let outputIndexIncrement = 1;
-    let incrementFactor = 1;
-    if (samplesPerPixel !== 1 && planarConfiguration === 0) {
-      incrementFactor *= samplesPerPixel;
-    }
-    if (bpe !== 1) {
-      incrementFactor *= bpe;
-    }
-    outputIndexIncrement *= incrementFactor;
+    const outputIndexIncrement = isInterleaved ? samplesPerPixel * bpe : bpe;
+    // index increment between the first values of two samples
+    const sampleIndexIncrement = isInterleaved ? bpe : sliceSize * bpe;
 
     // loop on segments
-    let outputIndex = 0;
+    let outputIndex;
     let inputIndex;
-    let remainder;
-    let maxOutputIndex = 0;
-    let groupOutputIndex = 0;
     for (let segment = 0; segment < numberOfSegments; ++segment) {
-      // handle special cases:
-      // - more than one sample per pixel: one segment per channel
-      // - 16bits: sort high and low bytes
-      if (incrementFactor !== 1) {
-        remainder = segment % incrementFactor;
-        if (remainder === 0) {
-          groupOutputIndex = maxOutputIndex;
-        }
-        outputIndex = groupOutputIndex + remainder;
-        // 16bits data
-        if (bpe === 2) {
-          outputIndex += (remainder % bpe ? -1 : 1);
-        }
-      }
+      // one segment per byte of each sample, most significant byte first:
+      // start from the segment number since the previous segment can
+      // end with a padding byte
+      const sample = Math.floor(segment / bpe);
+      outputIndex = sample * sampleIndexIncrement +
+        bpe - 1 - segment % bpe;
 
       // RLE header: list of segment sizes
       const segmentStartIndex =
@@ -107,10 +92,6 @@ export class RleDecoder {
             outputIndex += outputIndexIncrement;
           }
         }
-      }
-
-      if (outputIndex > maxOutputIndex) {
-        maxOutputIndex = outputIndex;
       }
     }
 
