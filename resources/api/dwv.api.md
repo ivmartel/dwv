@@ -1245,7 +1245,7 @@ export class Protractor {
     getCentroid(): Point2D;
     getLength(): number;
     getPoint(index: number): Point2D | undefined;
-    quantify(_viewController: ViewController, _flags: string[]): Record<string, NumberValue>;
+    quantify(viewController: ViewController): Record<string, NumberValue>;
 }
 
 // @public
