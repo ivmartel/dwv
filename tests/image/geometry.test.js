@@ -439,6 +439,158 @@ describe('image', () => {
   });
 
   /**
+   * Tests for {@link Geometry} conversions of unevenly spaced and of
+   * tilted (stacked away from their normal) slices: the conversions
+   * of a slice index to a position and back are inverse.
+   */
+  test('Geometry conversions with uneven or tilted slices', () => {
+    const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {});
+    const numberOfSlices = 48;
+    const tilt = 0.26;
+    const tiltedOrientation = getOrientationFromCosines(
+      [1, 0, 0, 0, Math.cos(tilt), Math.sin(tilt)]);
+    const testData = [
+      {name: 'even', gap: 0, orientation: getIdentityMat33()},
+      {name: 'wider gap', gap: 10, orientation: getIdentityMat33()},
+      {name: 'narrower gap', gap: -4, orientation: getIdentityMat33()},
+      {name: 'even tilted', gap: 0, orientation: tiltedOrientation},
+      {name: 'wider gap tilted', gap: 10, orientation: tiltedOrientation}
+    ];
+    for (const {name, gap, orientation} of testData) {
+      const origins = [];
+      for (let k = 0; k < numberOfSlices; ++k) {
+        origins.push(new Point3D(0, 0, k * 5 + (k > 30 ? gap : 0)));
+      }
+      const geometry = new Geometry(
+        origins,
+        new Size([512, 512, numberOfSlices]),
+        new Spacing([0.8, 0.8, 5]),
+        orientation
+      );
+      geometry.updateSliceSpacing();
+      for (let k = 0; k < numberOfSlices; ++k) {
+        const origin = geometry.indexToWorld(new Index([0, 0, k])).get3D();
+        assert.ok(origin.isSimilar(origins[k], 1e-6),
+          `${name}: origin of slice ${k}`);
+        for (const [i, j] of [[0, 0], [256, 256], [500, 20], [20, 500]]) {
+          const index = new Index([i, j, k]);
+          const position = geometry.indexToWorld(index);
+          assert.deepEqual(geometry.worldToIndex(position).getValues(),
+            index.getValues(), `${name}: worldToIndex of ${index}`);
+          assert.ok(geometry.worldToPoint(position).isSimilar(
+            new Point3D(i, j, k), 1e-6), `${name}: worldToPoint of ${index}`);
+        }
+      }
+      // positions before the first or after the last slice are out of bounds
+      assert.notOk(geometry.isInBounds(
+        geometry.indexToWorld(new Index([0, 0, -1]))), `${name}: before`);
+      assert.notOk(geometry.isInBounds(geometry.indexToWorld(
+        new Index([0, 0, numberOfSlices]))), `${name}: after`);
+      for (const z of [
+        -3,
+        -1,
+        -0.7,
+        numberOfSlices - 0.3,
+        numberOfSlices,
+        numberOfSlices + 2
+      ]) {
+        const point = new Point3D(3, 4, z);
+        const position = new Point(geometry.pointToWorld(point).getValues());
+        assert.ok(geometry.worldToPoint(position).isSimilar(point, 1e-6),
+          `${name}: worldToPoint of outside z ${z}`);
+        assert.notOk(geometry.isInBounds(position),
+          `${name}: outside z ${z} is out of bounds`);
+      }
+      // fractional z
+      for (let k = 0; k < numberOfSlices; ++k) {
+        for (const offset of [-0.4, -0.1, 0.1, 0.4]) {
+          const point = new Point3D(3, 4, k + offset);
+          const position = new Point(geometry.pointToWorld(point).getValues());
+          assert.ok(geometry.worldToPoint(position).isSimilar(point, 1e-6),
+            `${name}: worldToPoint of fractional z ${k + offset}`);
+          assert.equal(geometry.worldToIndex(position).get(2), k,
+            `${name}: worldToIndex of fractional z ${k + offset}`);
+        }
+      }
+    }
+    warnSpy.mockRestore();
+  });
+
+  /**
+   * Tests for {@link Geometry} conversions of a fractional z across
+   * gaps: interpolated between the neighbouring origins.
+   */
+  test('Geometry conversions of a fractional z across a gap', () => {
+    // mean spacing: 10
+    const origins = [0, 5, 10, 15, 40].map(z => new Point3D(0, 0, z));
+    const geometry = new Geometry(
+      origins, new Size([8, 8, 5]), new Spacing([1, 1, 10]));
+    const testData = [
+      {z: 0.5, worldZ: 2.5, slices: [0, 1]},
+      {z: 2.4, worldZ: 12, slices: [2]},
+      {z: 3.2, worldZ: 20, slices: [3]},
+      {z: 3.499, worldZ: 27.475, slices: [3]},
+      {z: 3.5, worldZ: 27.5, slices: [3, 4]},
+      {z: 3.501, worldZ: 27.525, slices: [4]},
+      {z: 3.8, worldZ: 35, slices: [4]},
+      // extrapolated with the spacing
+      {z: -0.2, worldZ: -2, slices: [0]},
+      {z: 4.2, worldZ: 42, slices: [4]}
+    ];
+    for (const {z, worldZ, slices} of testData) {
+      const point = new Point3D(3, 4, z);
+      const position = geometry.pointToWorld(point);
+      assert.ok(position.isSimilar(new Point3D(3, 4, worldZ), 1e-6),
+        `pointToWorld of z ${z}`);
+      const worldPoint = new Point(position.getValues());
+      assert.ok(geometry.worldToPoint(worldPoint).isSimilar(point, 1e-6),
+        `worldToPoint of z ${z}`);
+      assert.include(slices, geometry.worldToIndex(worldPoint).get(2),
+        `worldToIndex of z ${z}`);
+    }
+  });
+
+  /**
+   * Tests for {@link Geometry} conversions of a root geometry: only the
+   * first origin is known, the other slices are extrapolated from it.
+   */
+  test('Geometry conversions with a single origin and many slices', () => {
+    const numberOfSlices = 5;
+    const origin = new Point3D(10, 20, 30);
+    const tilt = 0.26;
+    const orientations = [
+      getIdentityMat33(),
+      getOrientationFromCosines(
+        [1, 0, 0, 0, Math.cos(tilt), Math.sin(tilt)])
+    ];
+    for (const orientation of orientations) {
+      const geometry = new Geometry(
+        [origin],
+        new Size([8, 8, numberOfSlices]),
+        new Spacing([0.5, 0.5, 2]),
+        orientation
+      );
+      for (let k = -2; k < numberOfSlices + 2; ++k) {
+        const index = new Index([3, 4, k]);
+        const position = geometry.indexToWorld(index);
+        assert.deepEqual(geometry.worldToIndex(position).getValues(),
+          index.getValues(), `worldToIndex of ${index}`);
+        assert.equal(geometry.isInBounds(position),
+          k >= 0 && k < numberOfSlices, `isInBounds of ${index}`);
+      }
+      for (const z of [-2, -0.4, 0, 0.4, 1, 2.5, 4, 4.6, 5, 7]) {
+        const point = new Point3D(3, 4, z);
+        const position = geometry.pointToWorld(point);
+        const depth = orientation.getInverse().multiplyVector3D(
+          position.minus(origin)).getZ();
+        assert.closeTo(depth, z * 2, 1e-6, `depth of z ${z}`);
+        assert.ok(geometry.worldToPoint(new Point(position.getValues()))
+          .isSimilar(point, 1e-6), `worldToPoint of z ${z}`);
+      }
+    }
+  });
+
+  /**
    * Tests for {@link Geometry#getSliceIndex}.
    */
   test('Geometry getSliceIndex', () => {

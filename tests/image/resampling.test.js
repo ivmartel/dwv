@@ -422,6 +422,20 @@ describe('image', () => {
   });
 
   /**
+   * Tests for {@link generateResampledGeometry} with unevenly spaced
+   * slices: the resampling grid starts at the source origin.
+   */
+  test('generateResampledGeometry with uneven slices', () => {
+    const origins = [0, 5, 10, 25].map(z => new Point3D(0, 0, z));
+    const geometry = new Geometry(
+      origins, new Size([3, 3, 4]), new Spacing([1, 1, 5]));
+    geometry.updateSliceSpacing();
+    const resampled = generateResampledGeometry(
+      geometry, geometry.getOrientation());
+    assert.ok(resampled.getOrigin().isSimilar(origins[0], 1e-6));
+  });
+
+  /**
    * Tests that the resampling task start message holds a compact copy of
    * the frame data and transfers it.
    */

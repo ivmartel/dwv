@@ -25,6 +25,7 @@ import {ROI} from '../../src/math/roi.js';
 import {Matrix33} from '../../src/math/matrix.js';
 import {
   getCoronalMat33,
+  getSagittalMat33,
   getViewOrientation
 } from '../../src/math/orientation.js';
 import {Size} from '../../src/image/size.js';
@@ -1005,6 +1006,84 @@ describe('annotation', () => {
       assertPointClose(list[3].mathShape, new Point2D(4, 4), 'arrow');
       assertPointClose(list[3].referencePoints[0], new Point2D(9, 9),
         'arrow reference point');
+
+      // uneven and tilted volumes, coronal and sagittal views
+      const volumes = {
+        uneven: (k) => new Point3D(0, 0, 2 * k + (k % 3) * 0.5),
+        tilted: (k) => new Point3D(0, 0.5 * k, 2 * k)
+      };
+      const views = {coronal: getCoronalMat33(), sagittal: getSagittalMat33()};
+      const size = new Size([20, 20, 20]);
+      const spacing = new Spacing([0.5, 0.5, 2]);
+      const begin = new Point2D(2, 3);
+      const end = new Point2D(10, 7);
+      for (const [volumeName, getOrigin] of Object.entries(volumes)) {
+        const origins = [...Array(20).keys()].map(getOrigin);
+        const geometry = new Geometry(origins, size, spacing, identity);
+        // previous versions: first origin and mean slice spacing
+        const legacyGeometry =
+          new Geometry([origins[0]], size, spacing, identity);
+        for (const [viewName, view] of Object.entries(views)) {
+          const prefix = `${volumeName} ${viewName}`;
+          const viewOrientation = getViewOrientation(identity, view);
+          const helper = new PlaneHelper(geometry, viewOrientation);
+          const legacyHelper = new PlaneHelper(legacyGeometry, viewOrientation);
+          const testViewController = {
+            ...viewController,
+            getPlaneHelper: () => helper,
+            getPlanePoints: (position) => helper.getPlanePoints(position),
+            getIndexFromPosition: (position) => geometry.worldToIndex(position)
+          };
+          const planePoints = helper.getPlanePoints(new Point(
+            helper.getPositionFromPlanePoint(new Point2D(1, 1), 4)
+              .getValues()));
+
+          /**
+           * Check that a read ruler is set back on its view plane.
+           *
+           * @param {Annotation} viewRuler The read ruler.
+           * @param {string} message The message.
+           */
+          const assertRuler = function (viewRuler, message) {
+            viewRuler.setViewController(
+              /** @type {object} */ (testViewController));
+            assert.ok(viewRuler.mathShape instanceof Line, `${message} type`);
+            assertPointClose(viewRuler.mathShape.getBegin(), begin,
+              `${message} begin`);
+            assertPointClose(viewRuler.mathShape.getEnd(), end,
+              `${message} end`);
+            assert.equal(helper.getPlaneIndex(viewRuler.planePoints[0]), 4,
+              `${message} plane`);
+          };
+
+          // written with the slice origins
+          const drawn = getAnnotation(new Line(begin, end));
+          drawn.planePoints = planePoints;
+          drawn.setViewController(/** @type {object} */ (testViewController));
+          const read = roundTrip(getAnnotationGroup([drawn])).getList()[0];
+          assert.isFalse(read.patientGeometry.legacy, `${prefix} not legacy`);
+          assertRuler(read, prefix);
+
+          // written by previous versions, written again without view
+          const legacy = new Annotation();
+          legacy.referencedSopInstanceUID = REF_UID;
+          legacy.planePoints = planePoints;
+          legacy.patientGeometry = {
+            shape: {
+              graphicType: 'POLYLINE',
+              points: [begin, end].map((point) =>
+                legacyHelper.getPositionFromPlanePoint(new Point2D(
+                  point.getX() - 0.5, point.getY() - 0.5), 4)),
+              frameOfReferenceUID: forUid
+            },
+            legacy: true
+          };
+          const readLegacy =
+            roundTrip(getAnnotationGroup([legacy])).getList()[0];
+          assert.isTrue(readLegacy.patientGeometry.legacy, `${prefix} legacy`);
+          assertRuler(readLegacy, `${prefix} legacy`);
+        }
+      }
     });
 
   /**
