@@ -3319,7 +3319,7 @@ __metadata:
     vitest: "npm:^5.1.2"
     webpack: "npm:^5.113.0"
     webpack-cli: "npm:^7.3.3"
-    webpack-dev-server: "npm:^6.3.0"
+    webpack-dev-server: "npm:^6.4.1"
     webpack-merge: "npm:^6.0.1"
   languageName: unknown
   linkType: soft
@@ -8609,9 +8609,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"webpack-dev-server@npm:^6.3.0":
-  version: 6.3.0
-  resolution: "webpack-dev-server@npm:6.3.0"
+"webpack-dev-server@npm:^6.4.1":
+  version: 6.4.1
+  resolution: "webpack-dev-server@npm:6.4.1"
   dependencies:
     "@types/connect-history-api-fallback": "npm:^1.5.4"
     "@types/express": "npm:^5.0.6"
@@ -8642,7 +8642,7 @@ __metadata:
       optional: true
   bin:
     webpack-dev-server: bin/webpack-dev-server.js
-  checksum: 10c0/4aee036bc83721effc96a55fa5fb505b02ad4b09582247785b5b41ea10beb7b54ad2889fabe1c2708372b17662518fc0472a81a1612ec168c55e422073be8a20
+  checksum: 10c0/258de7b15b893ee3f33062f8d8cda8c9a8591fc25f30b69e2accaac47e5d592287ce6d7c82227f5cb0ea96b30ef38ab365f4f2a32fae7408c1ba6cf3dc782c77
   languageName: node
   linkType: hard
 
