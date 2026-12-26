@@ -201,6 +201,19 @@ describe('dicom', () => {
       time: {hours: 19, minutes: 36, seconds: 10, milliseconds: 12.345}
     };
     assert.deepEqual(dt17, dtTheo17, 'test time #17');
+
+    // UTC offset: & is '+' or '-'
+    const dt18 = getDateTimeObj({value: ['20230501193610.012345+0200']});
+    assert.deepEqual(dt18, dtTheo17, 'test time #18');
+
+    const dt19 = getDateTimeObj({value: ['20230501193610.012345-0500']});
+    assert.deepEqual(dt19, dtTheo17, 'test time #19');
+
+    const dt20 = getDateTimeObj({value: ['20230501+0100']});
+    assert.deepEqual(dt20, dtTheo12, 'test time #20');
+
+    const dt21 = getDateTimeObj({value: ['2023-0130']});
+    assert.deepEqual(dt21, dtTheo10, 'test time #21');
   });
 
   /**

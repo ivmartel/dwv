@@ -172,8 +172,8 @@ export function getDateTimeObj(element) {
   }
   // format: YYYYMMDDHHMMSS.FFFFFF&ZZXX
   const dtFullValue = element.value[0];
-  // remove offset (&ZZXX)
-  const dtValue = dtFullValue.split('&')[0];
+  // remove offset (&ZZXX, where & is '+' or '-')
+  const dtValue = dtFullValue.split(/[&+-]/)[0];
   const dateDataElement = new DataElement('DA');
   dateDataElement.value = [dtValue.substring(0, 8)];
   const dtDate = getDateObj(dateDataElement);
