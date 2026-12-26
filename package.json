@@ -42,7 +42,7 @@
     "@stylistic/eslint-plugin": "^6.1.0",
     "@vitest/coverage-v8": "^5.1.2",
     "benchmark": "^2.1.4",
-    "clean-jsdoc-theme": "^5.4.0",
+    "clean-jsdoc-theme": "^5.5.1",
     "diff": "^9.0.0",
     "diff2html": "^3.8.16",
     "eslint": "^10.17.0",
