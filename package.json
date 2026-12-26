@@ -50,7 +50,7 @@
     "globals": "^17.15.0",
     "html-webpack-plugin": "^5.6.8",
     "jsdoc": "^4.0.5",
-    "jsdom": "^31.0.1",
+    "jsdom": "^31.3.0",
     "linkinator": "^8.1.0",
     "typescript": "5.6.3",
     "vite": "^8.4.4",
