@@ -198,6 +198,66 @@ describe('decoders', () => {
           Array.from(decoded), [10, 20, 30, 40, 50, 60]);
       });
 
+      // each segment has an odd length and is padded with a zero
+      const paddedSegments = [
+        [1, 10, 20, 0],
+        [1, 30, 40, 0],
+        [1, 50, 60, 0]
+      ];
+
+      test('padded segments, planar configuration 0', () => {
+        const decoded = decode(
+          getRleFragment(paddedSegments),
+          {...metaRgb, planarConfiguration: 0});
+        assert.deepEqual(
+          Array.from(decoded), [10, 30, 50, 20, 40, 60]);
+      });
+
+      test('padded segments, planar configuration 1', () => {
+        const decoded = decode(
+          getRleFragment(paddedSegments),
+          {...metaRgb, planarConfiguration: 1});
+        assert.deepEqual(
+          Array.from(decoded), [10, 20, 30, 40, 50, 60]);
+      });
+
+    });
+
+    describe('RGB 16 bits', () => {
+
+      // two segments per sample, most significant byte first
+      // R: 0x0102, 0x0304, G: 0x0506, 0x0708, B: 0x090a, 0x0b0c
+      const segments = [
+        [1, 0x01, 0x03, 0],
+        [1, 0x02, 0x04, 0],
+        [1, 0x05, 0x07, 0],
+        [1, 0x06, 0x08, 0],
+        [1, 0x09, 0x0b, 0],
+        [1, 0x0a, 0x0c, 0]
+      ];
+      const metaRgb16 = {
+        bitsAllocated: 16,
+        isSigned: false,
+        samplesPerPixel: 3,
+        sliceSize: 2
+      };
+
+      test('planar configuration 0: interleaved', () => {
+        const decoded = decode(
+          getRleFragment(segments), {...metaRgb16, planarConfiguration: 0});
+        assert.deepEqual(
+          Array.from(decoded),
+          [0x0102, 0x0506, 0x090a, 0x0304, 0x0708, 0x0b0c]);
+      });
+
+      test('planar configuration 1: by plane', () => {
+        const decoded = decode(
+          getRleFragment(segments), {...metaRgb16, planarConfiguration: 1});
+        assert.deepEqual(
+          Array.from(decoded),
+          [0x0102, 0x0304, 0x0506, 0x0708, 0x090a, 0x0b0c]);
+      });
+
     });
 
   });
