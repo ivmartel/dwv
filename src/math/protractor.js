@@ -1,7 +1,7 @@
+import {Point2D} from './point.js';
 import {Line, getAngle, getDistanceToSegment} from './line.js';
 
 /**
- * @import {Point2D} from '../math/point.js';
  * @import {NumberValue} from './types.js';
  * @import {ViewController} from '../app/viewController.js';
  */
@@ -79,15 +79,20 @@ export class Protractor {
   /**
    * Quantify a path according to view information.
    *
-   * @param {ViewController} _viewController The associated view controller.
-   * @param {string[]} _flags A list of stat values to calculate.
+   * @param {ViewController} viewController The associated view controller.
    * @returns {Record<string, NumberValue>} A quantification object.
    */
-  quantify(_viewController, _flags) {
+  quantify(viewController) {
     let angle;
     if (this.#points.length === 3) {
-      const line0 = new Line(this.#points[0], this.#points[1]);
-      const line1 = new Line(this.#points[1], this.#points[2]);
+      // angle of the world lines: pixels can be anisotropic
+      const spacing2D = viewController.get2DSpacing();
+      const worldPoints = this.#points.map((point) => new Point2D(
+        point.getX() * spacing2D.x,
+        point.getY() * spacing2D.y
+      ));
+      const line0 = new Line(worldPoints[0], worldPoints[1]);
+      const line1 = new Line(worldPoints[1], worldPoints[2]);
       let angleNumber = getAngle(line0, line1);
       if (angleNumber > 180) {
         angleNumber = 360 - angleNumber;
