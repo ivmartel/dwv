@@ -4,6 +4,7 @@ import {Size} from '../../src/image/size.js';
 import {Spacing} from '../../src/image/spacing.js';
 import {Geometry} from '../../src/image/geometry.js';
 import {Image} from '../../src/image/image.js';
+import {ImageFactory} from '../../src/image/imageFactory.js';
 import {MaskImage} from '../../src/image/maskImage.js';
 import {View} from '../../src/image/view.js';
 import {RescaleSlopeAndIntercept} from '../../src/image/rsi.js';
@@ -465,6 +466,35 @@ describe('image', () => {
       assert.equal(testContent1, true, 'check image data planar');
     }
   );
+
+  /**
+   * Tests for {@link View} generateImageData PALETTE COLOR with
+   *   16 bits stored: the palette is scaled to 8 bits only once.
+   */
+  test('View generateImageData PALETTE COLOR - 16 bits stored', () => {
+    const elements = {
+      '00020010': {value: ['1.2.840.10008.1.2.1']},
+      '00280002': {value: [1]},
+      '00280004': {value: ['PALETTE COLOR']},
+      '00280010': {value: [1]},
+      '00280011': {value: [3]},
+      '00280100': {value: [16]},
+      '00280101': {value: [16]},
+      '00280103': {value: [0]},
+      '00281101': {value: [3, 0, 16]},
+      '00281201': {value: new Uint16Array([0xffff, 0x8000, 0])},
+      '00281202': {value: new Uint16Array([0, 0x4000, 0xffff])},
+      '00281203': {value: new Uint16Array([0x1000, 0, 0x2000])}
+    };
+    const image = new ImageFactory().create(
+      elements, new Uint16Array([0, 1, 2]), 1);
+    const imageData = {width: 3, height: 1, data: new Uint8ClampedArray(12)};
+    new View(image).generateImageData(imageData);
+    const pixels = Array.from(imageData.data);
+    assert.deepEqual(pixels.slice(0, 4), [255, 0, 16, 255], 'first pixel');
+    assert.deepEqual(pixels.slice(4, 8), [128, 64, 0, 255], 'second pixel');
+    assert.deepEqual(pixels.slice(8), [0, 255, 32, 255], 'third pixel');
+  });
 
   /**
    * Tests for {@link View} generateImageData timing.
