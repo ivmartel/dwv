@@ -1209,8 +1209,7 @@ export class View extends EventTarget {
             data,
             iterator,
             this.getAlphaFunction(),
-            image.getPaletteColourMap(),
-            image.getMeta().BitsStored === 16
+            image.getPaletteColourMap()
           );
         }
         break;
