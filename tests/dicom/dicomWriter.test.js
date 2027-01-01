@@ -1093,6 +1093,61 @@ describe('dicom', () => {
     }
   });
 
+  test('Write-read UN elements with a dictionary VR', () => {
+    const toBytes = (str) => new Uint8Array(
+      Array.from(str).map((c) => c.charCodeAt(0)));
+    // [key, raw bytes, expected value once fixed]
+    const unElements = [
+      // StudyDescription (LO): multiple values, trailing pad
+      ['00081030', toBytes('ABC\\DE '), ['ABC', 'DE']],
+      // PixelSpacing (DS): 16 characters max per value
+      [
+        '00280030',
+        toBytes('0.48828125\\0.48828125 '),
+        ['0.48828125', '0.48828125']
+      ],
+      // AcquisitionMatrix (US)
+      ['00181310', new Uint8Array([1, 0, 2, 0, 3, 0, 4, 0]), [1, 2, 3, 4]]
+    ];
+
+    const syntaxes = [
+      transferSyntaxKeywords.ExplicitVRLittleEndian,
+      transferSyntaxKeywords.ImplicitVRLittleEndian
+    ];
+    for (const syntax of syntaxes) {
+      const parser = new DicomParser();
+      parser.parse(b64urlToArrayBuffer(dwvTestAnonymise));
+      const elements = parser.getDicomElements();
+      elements['00020010'].value =
+        [transferSyntaxKeywords.ExplicitVRLittleEndian];
+      for (const [key, bytes] of unElements) {
+        const element = new DataElement('UN');
+        element.tag = getTagFromKey(key);
+        element.value = bytes;
+        elements[key] = element;
+      }
+      // write them as UN and check they are read as UN
+      const unWriter = new DicomWriter();
+      unWriter.setFixUnknownVR(false);
+      const unParser = new DicomParser();
+      unParser.parse(unWriter.getBuffer(elements));
+      const unTags = unParser.getDicomElements();
+      for (const [key] of unElements) {
+        assert.equal(unTags[key].vr, 'UN', `UN vr ${key}`);
+      }
+
+      // write them with their dictionary VR
+      unTags['00020010'].value = [syntax];
+      const newParser = new DicomParser();
+      newParser.parse(new DicomWriter().getBuffer(unTags));
+      const tags = newParser.getDicomElements();
+      for (const [key, , expected] of unElements) {
+        assert.deepEqual(tags[key].value, expected,
+          `value ${key} (${syntax})`);
+      }
+    }
+  });
+
   test('Write-read ambiguous VRs', () => {
     const syntaxes = [
       transferSyntaxKeywords.ExplicitVRLittleEndian,

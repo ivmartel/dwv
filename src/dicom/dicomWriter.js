@@ -27,7 +27,8 @@ import {
   getImplementationVersionName,
   isImplicitTransferSyntax,
   isBigEndianTransferSyntax,
-  getDataElementPrefixByteSize
+  getDataElementPrefixByteSize,
+  cleanString
 } from './dicomParser.js';
 import {DataElement} from './dataElement.js';
 import {DataWriter} from './dataWriter.js';
@@ -1638,9 +1639,17 @@ function checkAndFixUnknownVR(element, isLittleEndian) {
       element.vr = dictVr;
       // cast typed array value from Uint8 to vr type
       const vrType = vrTypes[element.vr];
-      if (typeof vrType !== 'undefined' &&
-        vrType !== 'Uint8' &&
-        vrType !== 'string') {
+      if (vrType === 'string') {
+        // decode the raw bytes as the parser does for string VRs
+        if (element.value instanceof Uint8Array) {
+          let str = '';
+          for (const byte of element.value) {
+            str += String.fromCharCode(byte);
+          }
+          element.value = cleanString(str).split('\\');
+        }
+      } else if (typeof vrType !== 'undefined' &&
+        vrType !== 'Uint8') {
         const data = getUint8ToVrValue(
           element.value, element.vr, isLittleEndian);
         if (typeof data !== 'undefined') {
